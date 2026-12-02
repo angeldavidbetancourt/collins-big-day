@@ -42,6 +42,19 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:4px}
 .bub.zebra .bb{background:#fffbe0}
 .bub.bear .bb{background:#ffe9d2}
 .bub.unicorn .bb{background:#ffe6f5}
+.bub.dolphin .bb{background:#dff7ff}
+.bub.elephant .bb{background:#e8f0ff}
+.bub.prompt .bb{background:#fff7c2;white-space:normal;max-width:min(92vw,28em);text-align:center}
+
+/* ---------- lesson strip: the word or sum she is learning ---------- */
+#lesson{position:absolute;left:50%;top:calc(var(--u)*12);transform:translateX(-50%) translateY(-20%) scale(.85);opacity:0;pointer-events:none;z-index:5;
+  background:#fff;border:calc(var(--u)*.7) solid var(--ink);border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.2) calc(var(--u)*3.2);
+  font:700 calc(var(--u)*5.2)/1.15 var(--font-read);color:var(--ink);box-shadow:0 calc(var(--u)*.9) 0 var(--ink);white-space:nowrap;
+  transition:transform .22s cubic-bezier(.3,1.5,.6,1),opacity .14s}
+#lesson.on{opacity:1;transform:translateX(-50%) scale(1)}
+#lesson .emo{font-size:calc(var(--u)*5.8);margin-right:calc(var(--u)*1.2);vertical-align:-.12em}
+.pill.gone{opacity:.28;filter:grayscale(.7);pointer-events:none;transform:scale(.92)!important;animation:none!important;box-shadow:none}
+.pill.right{background:#7dffb0}
 
 /* ---------- two things she can say ---------- */
 .choice{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);display:flex;gap:calc(var(--u)*3);justify-content:center;align-items:center;flex-wrap:wrap;padding:0 calc(var(--u)*2);
@@ -128,6 +141,7 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:4px}
   <div id="hud">
     <div id="stars" aria-label="Stars found"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13.5 28.5 31 4-22.8 21.6 5.8 30.9L50 76l-27.5 15 5.8-30.9L5.5 38.5l31-4z" fill="#ffd028" stroke="#a86a00" stroke-width="6" stroke-linejoin="round"></path></svg><b>0</b></div>
     <div id="hand" aria-hidden="true"><span>👆</span></div>
+    <div id="lesson" aria-live="polite"></div>
   </div>
   <main id="title" class="on">
     <h1><span>Collins'</span><span>Big Day</span></h1>
@@ -142,7 +156,10 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:4px}
 </div>
 <script>
 'use strict';
-const LINES = {"c_hi": "Hi! I'm Collins!", "c_school": "Time for school!", "z_gm": "Good morning!", "c_gm": "Good morning!", "c_close": "Uh oh! Too close to the road!", "c_wait": "Let's wait back here!", "z_ok": "Okay! Thank you!", "c_bus": "Here comes the bus!", "c_myturn": "The bus stopped. My turn!", "d_gm": "Good morning! Hop on!", "c_rail": "I hold the rail!", "n1": "One.", "n2": "Two.", "n3": "Three.", "c_hidrv": "Hello, bus driver!", "u_sit": "Sit by me!", "c_bye2": "Bye bye!"};
+const LINES = {"c_hi": "Hi! I'm Collins!", "c_school": "Time for school!", "z_gm": "Good morning!", "c_gm": "Good morning!", "c_close": "Uh oh! Too close to the road!", "c_wait": "Let's wait back here!", "z_ok": "Okay! Thank you!", "c_bus": "Here comes the bus!", "c_myturn": "The bus stopped. My turn!", "d_gm": "Good morning! Hop on!", "c_rail": "I hold the rail!", "n1": "One.", "n2": "Two.", "n3": "Three.", "c_hidrv": "Hello, bus driver!", "u_sit": "Sit by me!", "c_bye2": "Bye bye!",
+  "c_arrive": "We are at school!", "c_door2": "Let's go inside!", "u_word": "Can you find the word school?", "c_schoolw": "School!", "u_magic": "Magic time!",
+  "c_cave": "A mermaid cave!", "d_hi": "Hello, friend!", "d_word": "I am a dolphin!", "c_dolphin": "Dolphin!", "e_math": "One plus one?", "c_two": "Two!",
+  "u_word2": "Find the word unicorn!", "c_uni": "Unicorn!", "e_word": "Find the word elephant!", "c_ele": "Elephant!", "c_yay": "We did it!", "try_again": "Try again!"};
 function main(THREE) {
 /* ---------- basics ---------- */
 const $ = s => document.querySelector(s);
@@ -691,6 +708,70 @@ function makeOwl() {             // rides on the elephant's back
   g.userData = { wings, eyes: palEyes(g, .13, .44, .26, .85), flap: 0, blinkT: 2 }; return g;
 }
 
+/* school at the end of the bus ride, and the mermaid cave that the classroom becomes */
+const SCHOOL = { x: -40, z: 5.8 };
+function makeSchool() {
+  const g = new THREE.Group(), brick = 0xf0c9a0, roof = 0x5d7eb8;
+  bx(g, -6, 6, 0, 5.2, -7, 1.2, brick); hipRoof(g, -6.6, 6.6, -7.6, 1.8, 5.2, 1.55, roof);
+  bx(g, -1.4, 1.4, 0, 2.8, 1.2, 1.28, 0xd9432f, NOC); // door face
+  const door = new THREE.Group(); door.position.set(1.4, 0, 1.24); g.add(door);
+  const doorMat = glow(0xfff1c8, 0xffd028, 0);
+  rb(door, 2.7, 2.7, .08, doorMat, -1.35, 1.35, 0, .04);
+  mesh(door, new THREE.SphereGeometry(.07, 10, 8), shiny(0xffd028), -2.35, 1.35, .08, NOC);
+  for (const [x0, x1, y0, y1] of [[-5.2, -2.4, 3.1, 4.7], [2.4, 5.2, 3.1, 4.7], [-5.2, -2.4, .9, 2.4], [2.4, 5.2, .9, 2.4]]) {
+    bx(g, x0, x1, y0, y1, 1.2, 1.3, TRIM, NOC); bx(g, x0 + .12, x1 - .12, y0 + .12, y1 - .12, 1.26, 1.34, 0x7ec8ef, NOS);
+  }
+  const sign = mesh(g, new THREE.PlaneGeometry(4.4, .9), tmat(T.word('SCHOOL', '#3a1d5c', '#ffd028')), 0, 5.7, 1.35, NOS);
+  sign.position.z = 1.36;
+  bx(g, -7, 7, 0, .08, 1.2, 4.5, CONC, NOC);
+  for (const [x, z, s] of [[-4.5, 3.2, .55], [4.2, 3.4, .48], [-2.2, 3.8, .4]]) ball(g, s, mat(0x4fb863, { flatShading: true }), x, s * .75, z);
+  g.position.set(SCHOOL.x, 0, SCHOOL.z); g.userData = { door, doorMat }; return g;
+}
+function makeCave() {
+  const g = new THREE.Group();
+  // rocky walls and a soft sandy floor
+  flat(g, 28, 22, mat(0x3aa7c7), 0, .02, 2);
+  for (const [x, z, r, c] of [[-7, -2, 4.2, 0x6b5b95], [7, -1.5, 4.5, 0x5a4d82], [-1, -6, 5.2, 0x7a6aad], [5, 5, 3.2, 0x4f7cac], [-6, 5, 3.4, 0x4686a8]]) {
+    const m = ball(g, r, mat(c, { flatShading: true }), x, -r * .35, z, 1, NOS); m.scale.y = .7;
+  }
+  // coral and shells to tap later
+  const coral = [0xff6fb5, 0xffd028, 0x7dffb0, 0x49c2ff];
+  W.shells = [];
+  for (let i = 0; i < 8; i++) {
+    const x = -5 + (i % 4) * 3.2, z = 1.5 + Math.floor(i / 4) * 3.4, c = coral[i % 4];
+    const s = new THREE.Group(); s.position.set(x, 0, z);
+    mesh(s, new THREE.ConeGeometry(.35 + (i % 3) * .08, .9 + (i % 2) * .25, 7), mat(c, { flatShading: true }), 0, .45, 0, NOC);
+    ball(s, .22, mat(0xfff0c8, { flatShading: true }), 0, .08, .35, 0, NOC);
+    g.add(s); W.shells.push(s);
+  }
+  // soft underwater light pillars
+  for (const x of [-3, 0, 3]) cyl(g, .08, 4.5, glow(0x9ef0ff, 0x49c2ff, .7), x, 2.2, -2.5, 8, NOS);
+  const arch = new THREE.Group();
+  for (const s of [-1, 1]) cyl(arch, .55, 3.4, mat(0x7a6aad, { flatShading: true }), 1.6 * s, 1.7, 4.2, 8);
+  mesh(arch, new THREE.TorusGeometry(2.1, .55, 8, 16, Math.PI), mat(0x8b7bc0, { flatShading: true }), 0, 3.4, 4.2, NOC).rotation.y = Math.PI;
+  g.add(arch);
+  g.position.set(SCHOOL.x, 0, SCHOOL.z); g.visible = false; return g;
+}
+function makeDolphin() {
+  const { g, P, U } = palRig('dolphin', 1.55), BL = 0x4aa7d9, BL2 = 0x3a8fbf, W0 = 0xe8f7ff;
+  // no walking legs: a floating body with a fluke
+  const bb = new Bake();
+  bb.RB(1.05, .72, 1.9, BL, 0, .95, 0, .32);
+  bb.rb(.7, .45, .9, W0, 0, .72, .15, .2);
+  bb.rb(.55, .5, .7, BL2, 0, 1.05, .85, .22);
+  bb.cone(.12, .35, BL, 0, .95, 1.35, Math.PI / 2, 0, 0);
+  bb.smile(.18, 0x2a5070, 0, .82, 1.15);
+  bb.into(P.body);
+  P.eyes = [palEyes(P.body, .22, 1.12, 1.05, 1.05)];
+  P.fin = new THREE.Group(); P.fin.position.set(0, 1.35, -.1); P.body.add(P.fin);
+  { const b = new Bake(); b.rb(.08, .55, .4, BL2, 0, .25, 0, .04); b.into(P.fin); }
+  P.tail = new THREE.Group(); P.tail.position.set(0, .95, -.95); P.body.add(P.tail);
+  { const b = new Bake(); b.rb(.12, .2, .55, BL, 0, 0, -.2, .05); b.rb(.7, .08, .35, BL2, 0, .05, -.5, .04); b.into(P.tail); }
+  P.legs = []; P.arms = []; P.neck = null; P.head = P.body;
+  U.gait = 0; U.tail = 'sway'; U.dolphin = 1; U.neck0 = 0; U.head0 = 0;
+  return g;
+}
+
 /* ---------- sound: effects made in code, a tune that loops, and recorded voices ---------- */
 const AC = window.AudioContext || window.webkitAudioContext;
 let ctx = null, sfxGain, voiceGain, musicGain, noiseBuf = null, musicLevel = .6;
@@ -779,7 +860,10 @@ const sfx = {
   gallop() { [0, .11, .22, .33].forEach((t, i) => osc(i % 2 ? 240 : 180, t, .06, 'triangle', .22)); },
   chirp() { const f = rnd(2200, 3200); osc(f, 0, .07, 'sine', .08, null, 1.3); osc(f * 1.1, .1, .07, 'sine', .08, null, 1.3); osc(f * .95, .2, .09, 'sine', .07, null, 1.4); },
   rain() { for (let i = 0; i < 9; i++) osc(rnd(1300, 2600), i * .05 + rnd(0, .03), .06, 'sine', .06, null, .6); },
-  giggle() { [0, .1, .2, .3].forEach((t, i) => osc(700 + (i % 2) * 180 + i * 30, t, .08, 'sine', .14, null, 1.25)); }
+  giggle() { [0, .1, .2, .3].forEach((t, i) => osc(700 + (i % 2) * 180 + i * 30, t, .08, 'sine', .14, null, 1.25)); },
+  dolphin() { [0, .14, .28].forEach((t, i) => { osc(980 - i * 90, t, .12, 'sine', .22, null, 1.55); osc(1400 - i * 110, t + .04, .1, 'triangle', .1, null, 1.4); }); hiss(.02, .18, .08, 2200, 4800); },
+  softNo() { osc(220, 0, .14, 'triangle', .16, null, .85); osc(180, .12, .16, 'sine', .1, null, .7); },
+  softYes() { [0, 2, 4].forEach((n, i) => mallet(noteF(n, 523.25), i * .07, .26)); }
 };
 let eng = null;
 function engine(on, low) {          // the bus engine: a low hum for as long as the bus is running
@@ -863,8 +947,8 @@ const Voice = {
             s.onended = () => { if (this.cur === s) { this.cur = null; this.curRes = null; } res(my === this.token); };
             s.start();
           } catch (e) { res(true); }
-        } else if (window.speechSynthesis && window.SpeechSynthesisUtterance && text && !this.clips) {
-          try { const u = new SpeechSynthesisUtterance(text); u.rate = .95; u.pitch = 1.1; let done = false; const fin = ok => { if (!done) { done = true; res(ok); } }; u.onend = u.onerror = () => fin(my === this.token); this.curRes = () => fin(false); speechSynthesis.speak(u); setTimeout(() => fin(my === this.token), 4000); } catch (e) { res(true); }
+        } else if (window.speechSynthesis && window.SpeechSynthesisUtterance && text) {
+          try { const u = new SpeechSynthesisUtterance(text); u.rate = .92; u.pitch = 1.15; let done = false; const fin = ok => { if (!done) { done = true; res(ok); } }; u.onend = u.onerror = () => fin(my === this.token); this.curRes = () => fin(false); speechSynthesis.speak(u); setTimeout(() => fin(my === this.token), Math.max(2500, quiet + 800)); } catch (e) { res(true); }
         } else setTimeout(() => res(my === this.token), quiet);
       });
     });
@@ -915,9 +999,11 @@ function actor(g) {
 }
 const kid = actor(makeKid()), zebra = actor(makeZebra());
 const lion = actor(makeLion()), elephant = actor(makeElephant()), giraffe = actor(makeGiraffe()), unicorn = actor(makeUnicorn()), monkey = actor(makeMonkey()), bear = actor(makeBear()), trex = actor(makeTrex());
+const dolphin = actor(makeDolphin()); dolphin.cls = 'dolphin';
 const PALS = [lion, elephant, giraffe, unicorn, monkey, bear, trex], GANG = [kid, zebra].concat(PALS);        // the pals are on the opening screen; the gang is everybody on it
 W.owl = makeOwl(); W.owl.position.set(0, 2.3, -.3); elephant.P.body.add(W.owl);
-for (const a of PALS) a.g.visible = false;
+for (const a of PALS) a.g.visible = false; dolphin.g.visible = false;
+const school = makeSchool(), cave = makeCave(); scene.add(school, cave); const SC = school.userData;
 const BUS = { x: 10.93, z: 12.35 };            // where the bus stops: its door is then at x 8.4, by her spot
 const bus = makeBus(), BP = bus.userData.P; bus.rotation.y = -Math.PI / 2; bus.position.set(95, 0, BUS.z); bus.visible = false; scene.add(bus);
 Object.assign(bus.userData, { lastX: 95, lift: 0, dive: 0 });
@@ -959,8 +1045,16 @@ function stepActor(a, dt, t) {
 /* the baked pals share one way of moving; each has a party piece of its own (trunk up, neck down, a flip, a chomp) */
 function stepPal(a, t, s, w, idle) {
   const P = a.P, U = a.g.userData, gr = a.groove * (1 - w);
+  if (U.dolphin) {
+    P.root.position.y = .35 + Math.sin(t * 2.2 + a.ph) * .12 + a.air;
+    P.body.rotation.x = Math.sin(t * 2.4 + a.ph) * .08 + s * .1 * w;
+    if (P.tail) P.tail.rotation.x = Math.sin(t * 6 + a.ph) * .35 + s * .2 * w;
+    if (P.fin) P.fin.rotation.z = Math.sin(t * 3 + a.ph) * .25;
+    P.head.rotation.x = Math.sin(t * 9.5) * .05 * a.tk;
+    return;
+  }
   if (U.gait === 4) { const sl = s * .8 * w; P.legs[0].rotation.x = sl; P.legs[3].rotation.x = sl; P.legs[1].rotation.x = -sl; P.legs[2].rotation.x = -sl; }
-  else { const sl = s * .95 * w; P.legs[0].rotation.x = sl; P.legs[1].rotation.x = -sl; }
+  else if (P.legs.length >= 2) { const sl = s * .95 * w; P.legs[0].rotation.x = sl; P.legs[1].rotation.x = -sl; }
   if (a.flip) { const th = -a.flip * 6.2832, hc = a.h * .42; P.root.rotation.x = th; P.root.position.y += hc * (1 - Math.cos(th)); P.root.position.z = -hc * Math.sin(th); }                    // a flip turns about her middle, not her feet
   else if (a.rear) { const th = -a.rear * .42; P.root.rotation.x = th; P.root.position.y += -.5 * Math.sin(th); P.root.position.z = 0; }                                                   // rearing up turns about the back hooves
   else { P.root.rotation.x = 0; P.root.position.z = 0; }
@@ -1147,12 +1241,46 @@ function choose(opts, o) {
   });
 }
 
+/* soft challenge: after two wrong taps, wrong answers disappear so she can always move on */
+const lessonEl = $('#lesson');
+function showLesson(html) { lessonEl.innerHTML = html || ''; lessonEl.classList.toggle('on', !!html); }
+function hideLesson() { showLesson(''); }
+async function softChoose(opts, o) {
+  const my = epoch; o = o || {};
+  let wrongs = 0;
+  const items = opts.map(op => Object.assign({ dead: false }, op));
+  while (my === epoch) {
+    if (wrongs >= 2) for (const it of items) if (!it.ok) it.dead = true;
+    const live = items.filter(it => !it.dead);
+    const pick = await new Promise((res, rej) => {
+      const box = el('div', 'choice'); let n = 0;
+      const rem = setInterval(() => { if (my !== epoch || !CH || CH.box !== box || ++n > 3) return clearInterval(rem); if (o.remind) bg(o.remind()); }, o.every || 9000);
+      const done = i => { if (!CH || CH.box !== box) return; CH = null; clearInterval(rem); box.classList.remove('on'); setTimeout(() => box.remove(), 200); res(i); };
+      live.forEach((op, i) => {
+        const b = el('button', 'pill' + (op.ok && wrongs >= 2 ? ' right' : ''), `<span class="emo">${op.e}</span><span>${op.t}</span>`);
+        b.type = 'button';
+        b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); const r = app.getBoundingClientRect(); lastTap = { x: ev.clientX - r.left, y: ev.clientY - r.top }; sfx.pop(4 + i * 2); done(i); });
+        box.appendChild(b);
+      });
+      hud.appendChild(box); requestAnimationFrame(() => box.classList.add('on')); CH = { box, rej, done };
+    });
+    if (my !== epoch) throw STOP;
+    const chosen = live[pick];
+    if (chosen.ok) { sfx.softYes(); emit('conf', kid.at(), 14); emit('star', kid.at(), 8); return chosen; }
+    wrongs++; sfx.softNo(); chosen.dead = true;
+    hold(say(kid, 'try_again'));
+    await wait(650);
+  }
+  throw STOP;
+}
+
 /* ---------- what each toy does when it is poked ---------- */
 toy('kid', () => kid.mid(), 1.0, { vis: () => kid.g.visible });
 toy('zebra', () => zebra.mid(), 1.05, { vis: () => zebra.g.visible });
 toy('bus', () => new V3(bus.position.x, 2, bus.position.z), 3.4, { vis: () => bus.visible });
 toy('car', () => new V3(W.car.position.x, .9, W.car.position.z), 2.2, { vis: () => W.car.visible });
 for (const a of PALS) toy('pal', () => a.mid(), { lion: 1.0, elephant: 1.5, giraffe: 1.15, unicorn: 1.05, monkey: .8, bear: 1.05, trex: 1.35 }[a.name], { a, vis: () => a.g.visible });
+toy('pal', () => dolphin.mid(), 1.2, { a: dolphin, vis: () => dolphin.g.visible });
 toy('pal', () => { giraffe.P.head.getWorldPosition(_w); return new V3(_w.x, _w.y + .1, _w.z); }, .75, { a: giraffe, vis: () => giraffe.g.visible });
 toy('owl', () => { W.owl.getWorldPosition(_w); return new V3(_w.x, _w.y + .35, _w.z); }, .5, { vis: () => elephant.g.visible });
 /* each pal's party piece. quiet: no sound, for when they do it by themselves on the opening screen */
@@ -1166,6 +1294,7 @@ function partyPiece(a, quiet) {
   else if (k === 'monkey') { if (!quiet) sfx.monkey(); bg(hop(a, 1.0, 560, true)); fx(560, (e, q) => { a.flip = q; }, 'lin').then(() => { a.flip = 0; done(); }); }
   else if (k === 'bear') { if (!quiet) sfx.beep(); fx(180, e => { a.wave = e; }).then(() => pause(800)).then(() => fx(180, e => { a.wave = 1 - e; })).then(done); }
   else if (k === 'trex') { if (!quiet) { sfx.rawr(); C.shake = .07; } bg(hop(a, .3, 300, true)); fx(800, (e, q) => { a.chomp = Math.sin(q * Math.PI); }, 'lin').then(() => { a.chomp = 0; done(); }); }
+  else if (k === 'dolphin') { if (!quiet) { sfx.dolphin(); emit('drop', a.mid(), 10, {}); } bg(hop(a, .55, 420, true)); setTimeout(done, 450); }
   else { bg(hop(a, .5, 380, true)); setTimeout(done, 400); }
 }
 const POKE = {
@@ -1255,7 +1384,11 @@ const SHOTS = {
   bus: () => { const k = smooth((clamp(bus.position.x, 11, 62) - 11) / 51); return from([lerp(9.3, 15, k), lerp(1.25, 1.5, k), lerp(9.4, 11, k)], [lerp(-8.4, -12.5, k), lerp(3.7, 3.6, k), lerp(-6.2, -5.0, k)], .7); },
   board: () => from([8.5, 1.55, 10.9], [-5.0, 1.7, -4.4], .6),
   seat: () => from([9.3, 2.15, 11.3], [-5.3, 1.1, -5.0], .6),
-  leave: () => [2.0, 2.3, 6.4, clamp(bus.position.x - 2.5, -45, 9), 2.0, 12.2]
+  leave: () => [2.0, 2.3, 6.4, clamp(bus.position.x - 2.5, -45, 9), 2.0, 12.2],
+  school: () => from([SCHOOL.x + .2, 1.6, SCHOOL.z + 5.2], [0, 1.4, -4.5], .65),
+  schoolDoor: () => from([SCHOOL.x, 1.7, SCHOOL.z + 3.6], [0, 1.0, -5.2], .55),
+  cave: () => from([SCHOOL.x + .4, 2.0, SCHOOL.z + 6.5], [0, .6, -5.0], .7),
+  caveMid: () => from([SCHOOL.x, 1.8, SCHOOL.z + 4.2], [0, .8, -3.5], .65)
 };
 
 /* where everybody stands on the opening screen: a wide line-up for a screen on its side, a tall pyramid for a phone held upright. [x, z, extra turn] */
@@ -1271,18 +1404,32 @@ function layGang() {
 }
 onResize = () => { if (mode === 'title' && layNow && layNow !== layWant()) layGang(); };
 
+function setWorldMood(kind) {
+  if (kind === 'cave') {
+    scene.fog.color.set(0x1a5f7a); scene.fog.near = 18; scene.fog.far = 70;
+    sky.material.map = tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b3a55'); g.addColorStop(.45, '#1f7a8c'); g.addColorStop(1, '#7ad7c7'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    sky.material.map.needsUpdate = true; sky.material.needsUpdate = true;
+    hemi.color.set(0xb8fff5); hemi.groundColor.set(0x2a5a6a); hemi.intensity = 1.05;
+  } else {
+    scene.fog.color.set(0xd6efff); scene.fog.near = 70; scene.fog.far = 240;
+    sky.material.map = tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a86e2'); g.addColorStop(.3, '#55aef2'); g.addColorStop(.46, '#a9dafb'); g.addColorStop(.5, '#d6efff'); g.addColorStop(1, '#d6efff'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    sky.material.map.needsUpdate = true; sky.material.needsUpdate = true;
+    hemi.color.set(0xe9f5ff); hemi.groundColor.set(0xd9d2bf); hemi.intensity = 1.15;
+  }
+}
 function reset(keep) {
-  Voice.stop(); clearHot(); for (const b of Array.from(bubs)) unbubble(b); engine(false);
+  Voice.stop(); clearHot(); hideLesson(); for (const b of Array.from(bubs)) unbubble(b); engine(false);
   for (const a of actors) { a.moving = false; a.talk = 0; a.wave = 0; a.waveL = 0; a.point = 0; a.air = 0; a.hopping = false; a.bub = null; a.yawTo = null; a.groove = 0; a.trunk = a.dip = a.shake = a.chomp = a.rear = a.flip = 0; a.sig = false; }
   if (kid.g.parent !== scene) { scene.add(kid.g); kid.g.position.set(5.85, 0, 4.3); }                  // she was on the bus: back to the front lawn
   kid.g.scale.setScalar(1); kid.g.visible = true; kid.g.rotation.set(0, 0, 0);
   if (!keep) { zebra.g.visible = false; for (const a of PALS) a.g.visible = false; }            // keep: the gang is still on screen, about to run off
-  zebra.g.scale.setScalar(.9);
-  HS.door.rotation.set(0, 0, 0); knockT = 0;
+  zebra.g.scale.setScalar(.9); dolphin.g.visible = false;
+  HS.door.rotation.set(0, 0, 0); knockT = 0; SC.door.rotation.set(0, 0, 0);
   bus.visible = false; bus.position.x = 95; Object.assign(bus.userData, { lastX: 95, flash: '', run: 0, lift: 0, dive: 0 });
   BP.door(0); BP.arm.rotation.y = 0; BP.riders[1].g.visible = false; BP.driver.ry = 0; for (const m of BP.steps) m.emissiveIntensity = 0;
   for (const r of riders) { r.talk = 0; r.bub = null; }
   W.car.visible = false; marker.visible = false; handEl.classList.remove('on'); C.shake = 0;
+  school.visible = true; cave.visible = false; setWorldMood('day');
   endEl.classList.remove('on');
 }
 function toTitle() {
@@ -1299,10 +1446,12 @@ function toTitle() {
 }
 const knock = () => { knockT = .55; sfx.knock(); };
 
-async function play() {
-  const my = ++epoch, gang = mode === 'title'; reset(gang); mode = 'play'; stars = 0; starsEl.querySelector('b').textContent = '0'; for (const t of toys) t.got = false;
-  titleEl.classList.remove('on'); app.classList.add('playing'); Music.level(1); log('play');
-  Voice.prepare(['c_hi', 'c_school', 'z_gm', 'c_gm', 'c_close', 'c_wait', 'z_ok', 'c_bus', 'c_myturn', 'd_gm', 'c_rail', 'n1', 'n2', 'n3', 'c_hidrv', 'u_sit', 'c_bye2']);
+async function play(opts) {
+  opts = opts || {};
+  const my = ++epoch, gang = mode === 'title' && !opts.part; reset(gang); mode = 'play'; stars = 0; starsEl.querySelector('b').textContent = '0'; for (const t of toys) t.got = false;
+  titleEl.classList.remove('on'); app.classList.add('playing'); Music.level(1); log('play:' + (opts.part || 'full'));
+  if (opts.part === 'cave') { await playCaveLessons(my); return; }
+  Voice.prepare(['c_hi', 'c_school', 'z_gm', 'c_gm', 'c_close', 'c_wait', 'z_ok', 'c_bus', 'c_myturn', 'd_gm', 'c_rail', 'n1', 'n2', 'n3', 'c_hidrv', 'u_sit', 'c_bye2', 'c_arrive', 'c_door2', 'u_word', 'c_schoolw', 'u_magic', 'c_cave', 'd_hi', 'd_word', 'c_dolphin', 'e_math', 'c_two', 'u_word2', 'c_uni', 'e_word', 'c_ele', 'c_yay', 'try_again']);
   const gold = () => star(lastTap.x, lastTap.y);
 
   /* 0. the pals cheer and run off down the street to catch the bus: they will be on it when it comes */
@@ -1382,12 +1531,142 @@ async function play() {
   zebra.g.visible = false; zebra.g.scale.setScalar(.9); const zr = BP.riders[1].g; zr.visible = true; sfx.pop(8); bg(run(320, e => { zr.scale.setScalar(Math.max(.01, e)); }, 'back'));
   await pu;
 
-  /* 7. doors shut, and off it goes, right past us, with everybody waving */
+  /* 7. doors shut, and the bus drives to school (Collins moves with it) */
   sfx.door(); bg(run(320, e => BP.door(1 - e), 'in')); bg(tw(BP.arm.rotation, { y: 0 }, 400));
   await wait(360); bus.userData.flash = ''; engine(true); sfx.horn(); emit('smoke', new V3(bus.position.x + 5, .6, bus.position.z + .7), 8, { r: .2 });
   shot(SHOTS.leave, .45); bg(tw(kid, { waveL: 1 }, 200)); hold(say(kid, 'c_bye2'));
-  const leave = hold(tw(bus.position, { x: -80 }, 5600, 'in'));
-  await wait(3400); finale(); await leave; engine(false); bus.visible = false;
+  const schoolStop = SCHOOL.x + 10.5;
+  await tw(bus.position, { x: schoolStop }, 5200, 'in');
+  sfx.brake(); engine(true, true); bus.userData.flash = 'red'; bg(tw(kid, { waveL: 0 }, 160));
+  await wait(280); sfx.door(); bg(run(360, e => BP.door(e), 'out'));
+  shot(SHOTS.school, .7);
+
+  /* 8. off the bus by herself — she walks; the child only taps challenges later */
+  scene.add(kid.g); kid.g.scale.setScalar(1);
+  kid.g.position.set(bus.position.x - 2.2, 0, BUS.z - 1.4); kid.g.rotation.set(0, -Math.PI / 2, 0); kid.yawTo = -Math.PI / 2;
+  zebra.g.visible = false; BP.riders[1].g.visible = false;
+  sfx.yay(); emit('star', kid.at(), 10);
+  await say(kid, 'c_arrive');
+  await walkPath(kid, [[SCHOOL.x + 2.5, SCHOOL.z + 4.2], [SCHOOL.x, SCHOOL.z + 3.2]], 3.2);
+  face(kid, SCHOOL.x, SCHOOL.z); shot(SHOTS.schoolDoor, .6);
+  sfx.door(); bg(run(360, e => BP.door(1 - e), 'in')); engine(false); bus.userData.flash = '';
+  bg(tw(bus.position, { x: schoolStop - 55 }, 4000, 'in').then(() => { bus.visible = false; }));
+
+  /* 9. unicorn word challenge at the school door */
+  unicorn.g.visible = true; unicorn.g.position.set(SCHOOL.x - 3.2, 0, SCHOOL.z + 3.6); unicorn.g.rotation.y = unicorn.yawTo = .6;
+  sfx.sparkle(); bg(hop(unicorn, .4, 360)); partyPiece(unicorn, true);
+  face(kid, unicorn.g.position.x, unicorn.g.position.z);
+  await say(unicorn, 'u_word');
+  showLesson('<span class="emo">🏫</span>school');
+  const w1 = await softChoose([
+    { e: '🏫', t: 'school', ok: true },
+    { e: '🚌', t: 'bus', ok: false },
+    { e: '🌳', t: 'tree', ok: false }
+  ], { remind: () => say(unicorn, 'u_word') });
+  gold(); hideLesson(); bg(tw(kid, { wave: 1 }, 160)); await say(kid, 'c_schoolw'); bg(tw(kid, { wave: 0 }, 160));
+  sfx.softYes(); emit('conf', unicorn.at(), 12); bg(hop(unicorn, .55, 380));
+
+  /* 10. touch the school door — then the classroom becomes a mermaid cave */
+  await say(kid, 'c_door2');
+  const doorPt = () => { SC.door.getWorldPosition(_w); return new V3(_w.x - 1.3, 1.4, _w.z); };
+  log('wait:schoolDoor'); await tapOn({ at: doorPt, r: 1.8, glow: SC.doorMat, min: 90, mark: { y: 2.8, ring: 1.1 } }, { hand: 1600, remind: () => say(kid, 'c_door2') });
+  gold(); sfx.door(); bg(tw(SC.door.rotation, { y: -1.6 }, 280, 'out'));
+  await say(unicorn, 'u_magic'); sfx.sparkle(); sfx.whoosh();
+  for (let i = 0; i < 18; i++) setTimeout(() => { if (my === epoch) emit('star', new V3(SCHOOL.x + rnd(-2, 2), 1.5 + rnd(0, 2), SCHOOL.z + rnd(1, 4)), 3, { s: .7 }); }, i * 40);
+  await wait(500);
+  school.visible = false; cave.visible = true; setWorldMood('cave'); Music.level(.85);
+  unicorn.g.position.set(SCHOOL.x - 3.6, 0, SCHOOL.z + 2.8);
+  elephant.g.visible = true; elephant.g.position.set(SCHOOL.x + 4.0, 0, SCHOOL.z + 1.6); elephant.g.rotation.y = elephant.yawTo = -0.8;
+  dolphin.g.visible = true; dolphin.g.position.set(SCHOOL.x, .2, SCHOOL.z + .6); dolphin.g.rotation.y = dolphin.yawTo = 0.2;
+  kid.g.position.set(SCHOOL.x, 0, SCHOOL.z + 4.5); face(kid, dolphin.g.position.x, dolphin.g.position.z);
+  shot(SHOTS.cave, .9); sfx.splash(); sfx.dolphin();
+  await say(kid, 'c_cave'); bg(hop(kid, .45, 360));
+
+  /* 11. dolphin word + sound */
+  shot(SHOTS.caveMid, .6); partyPiece(dolphin, false);
+  await say(dolphin, 'd_hi'); await wait(200); await say(dolphin, 'd_word');
+  showLesson('<span class="emo">🐬</span>dolphin');
+  const w2 = await softChoose([
+    { e: '🐬', t: 'dolphin', ok: true },
+    { e: '🦁', t: 'lion', ok: false },
+    { e: '🚌', t: 'bus', ok: false }
+  ], { remind: () => { sfx.dolphin(); return say(dolphin, 'd_word'); } });
+  gold(); hideLesson(); await say(kid, 'c_dolphin'); sfx.dolphin(); bg(hop(dolphin, .5, 400)); emit('drop', dolphin.mid(), 12, {});
+
+  /* 12. elephant math: 1 + 1 = ? */
+  face(kid, elephant.g.position.x, elephant.g.position.z); face(elephant, kid.g.position.x, kid.g.position.z);
+  await walkPath(kid, [[SCHOOL.x + 1.5, SCHOOL.z + 2.6]], 2.8);
+  partyPiece(elephant, false);
+  await say(elephant, 'e_math');
+  showLesson('<span class="emo">⭐</span>1 + 1 = ?');
+  // two glowing shell markers as a visual for "one" and "one"
+  if (W.shells && W.shells[0]) { emit('star', W.shells[0].position.clone().add(new V3(SCHOOL.x, .8, SCHOOL.z)), 4, { s: .6 }); }
+  const m1 = await softChoose([
+    { e: '2️⃣', t: '2', ok: true },
+    { e: '3️⃣', t: '3', ok: false },
+    { e: '1️⃣', t: '1', ok: false }
+  ], { remind: () => say(elephant, 'e_math') });
+  gold(); hideLesson(); numPop(2, lastTap.x, lastTap.y); await say(kid, 'c_two');
+  sfx.trumpet(); emit('conf', elephant.at(), 16); bg(hop(elephant, .35, 360));
+
+  /* 13. unicorn word again inside the cave */
+  face(kid, unicorn.g.position.x, unicorn.g.position.z);
+  await walkPath(kid, [[SCHOOL.x - 1.4, SCHOOL.z + 2.4]], 2.8);
+  partyPiece(unicorn, false);
+  await say(unicorn, 'u_word2');
+  showLesson('<span class="emo">🦄</span>unicorn');
+  await softChoose([
+    { e: '🦄', t: 'unicorn', ok: true },
+    { e: '🐘', t: 'elephant', ok: false },
+    { e: '🐬', t: 'dolphin', ok: false }
+  ], { remind: () => say(unicorn, 'u_word2') });
+  gold(); hideLesson(); await say(kid, 'c_uni'); sfx.sparkle(); emit('star', unicorn.at(), 10);
+
+  /* 14. elephant word — last animal challenge, then celebration */
+  face(kid, elephant.g.position.x, elephant.g.position.z);
+  await walkPath(kid, [[SCHOOL.x + 2.0, SCHOOL.z + 2.2]], 2.8);
+  await say(elephant, 'e_word');
+  showLesson('<span class="emo">🐘</span>elephant');
+  await softChoose([
+    { e: '🐘', t: 'elephant', ok: true },
+    { e: '🦓', t: 'zebra', ok: false },
+    { e: '🐻', t: 'bear', ok: false }
+  ], { remind: () => { sfx.trumpet(); return say(elephant, 'e_word'); } });
+  gold(); hideLesson(); await say(kid, 'c_ele'); sfx.trumpet(); partyPiece(elephant, false);
+
+  /* 15. everyone cheers */
+  faceCam(kid); bg(tw(kid, { wave: 1 }, 180)); await say(kid, 'c_yay'); bg(tw(kid, { wave: 0 }, 180));
+  sfx.yay(); sfx.dolphin(); partyPiece(dolphin, false); partyPiece(unicorn, false); partyPiece(elephant, false);
+  await wait(700);
+  finale();
+}
+async function playCaveLessons(my) {
+  const gold = () => star(lastTap.x || VW / 2, lastTap.y || VH / 2);
+  school.visible = false; cave.visible = true; setWorldMood('cave'); Music.level(.85);
+  kid.g.visible = true; kid.g.position.set(SCHOOL.x, 0, SCHOOL.z + 4.5); kid.g.rotation.set(0, 0, 0);
+  unicorn.g.visible = true; unicorn.g.position.set(SCHOOL.x - 3.6, 0, SCHOOL.z + 2.8); unicorn.yawTo = .5;
+  elephant.g.visible = true; elephant.g.position.set(SCHOOL.x + 4.0, 0, SCHOOL.z + 1.6); elephant.yawTo = -.8;
+  dolphin.g.visible = true; dolphin.g.position.set(SCHOOL.x, .2, SCHOOL.z + .6); dolphin.yawTo = .2;
+  face(kid, dolphin.g.position.x, dolphin.g.position.z); shot(SHOTS.cave, 1); cut(SHOTS.cave);
+  sfx.splash(); sfx.dolphin(); await say(kid, 'c_cave');
+  partyPiece(dolphin, false); await say(dolphin, 'd_hi'); await say(dolphin, 'd_word');
+  showLesson('<span class="emo">🐬</span>dolphin');
+  await softChoose([{ e: '🐬', t: 'dolphin', ok: true }, { e: '🦁', t: 'lion', ok: false }, { e: '🚌', t: 'bus', ok: false }], { remind: () => { sfx.dolphin(); return say(dolphin, 'd_word'); } });
+  gold(); hideLesson(); await say(kid, 'c_dolphin'); sfx.dolphin();
+  face(kid, elephant.g.position.x, elephant.g.position.z); await walkPath(kid, [[SCHOOL.x + 1.5, SCHOOL.z + 2.6]], 3);
+  partyPiece(elephant, false); await say(elephant, 'e_math'); showLesson('<span class="emo">⭐</span>1 + 1 = ?');
+  await softChoose([{ e: '2️⃣', t: '2', ok: true }, { e: '3️⃣', t: '3', ok: false }, { e: '1️⃣', t: '1', ok: false }], { remind: () => say(elephant, 'e_math') });
+  gold(); hideLesson(); numPop(2, lastTap.x, lastTap.y); await say(kid, 'c_two'); sfx.trumpet();
+  face(kid, unicorn.g.position.x, unicorn.g.position.z); await walkPath(kid, [[SCHOOL.x - 1.4, SCHOOL.z + 2.4]], 3);
+  partyPiece(unicorn, false); await say(unicorn, 'u_word2'); showLesson('<span class="emo">🦄</span>unicorn');
+  await softChoose([{ e: '🦄', t: 'unicorn', ok: true }, { e: '🐘', t: 'elephant', ok: false }, { e: '🐬', t: 'dolphin', ok: false }], { remind: () => say(unicorn, 'u_word2') });
+  gold(); hideLesson(); await say(kid, 'c_uni');
+  face(kid, elephant.g.position.x, elephant.g.position.z); await walkPath(kid, [[SCHOOL.x + 2.0, SCHOOL.z + 2.2]], 3);
+  await say(elephant, 'e_word'); showLesson('<span class="emo">🐘</span>elephant');
+  await softChoose([{ e: '🐘', t: 'elephant', ok: true }, { e: '🦓', t: 'zebra', ok: false }, { e: '🐻', t: 'bear', ok: false }], { remind: () => { sfx.trumpet(); return say(elephant, 'e_word'); } });
+  gold(); hideLesson(); await say(kid, 'c_ele');
+  faceCam(kid); bg(tw(kid, { wave: 1 }, 180)); await say(kid, 'c_yay'); bg(tw(kid, { wave: 0 }, 180));
+  sfx.yay(); partyPiece(dolphin, false); partyPiece(unicorn, false); partyPiece(elephant, false); await wait(600); finale();
 }
 function finale() {
   mode = 'end'; log('end'); $('#endn').textContent = stars; endEl.classList.add('on'); sfx.yay(); Music.level(.8);
@@ -1408,13 +1687,14 @@ resize(); Voice.load();
 { bus.visible = zebra.g.visible = W.car.visible = marker.visible = true; bus.position.x = BUS.x; zebra.g.position.set(10, 0, 9); W.car.position.set(13, 0, 16.5); emit('star', new V3(9, 2, 9), 2); emit('dust', new V3(9, 1, 9), 1);
   camera.position.set(1, 6, 3); camera.lookAt(10, 1, 11.5); camera.updateMatrixWorld(); try { renderer.render(scene, camera); } catch (e) {} for (const p of PART) { p.life = 0; p.m.visible = false; } }
 toTitle(); cut(SHOTS.title); requestAnimationFrame(frame);
+if (/[?&]part=cave\b/.test(location.search)) setTimeout(() => { unlock(); bg(play({ part: 'cave' })); }, 600);
 requestAnimationFrame(() => requestAnimationFrame(() => { const l = $('#load'); l.classList.add('off'); setTimeout(() => { l.hidden = true; }, 450); }));
 window.__g = {
   mode: () => mode, log: LOG, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, pr: renderer.getPixelRatio() }), stars: () => stars, frames: () => frames, qual: () => QUAL.level, taps: () => taps, port: () => PORT,
   hot: () => hot.map(t => { const s = toScreen(t.at()); return { x: s.x, y: s.y, ok: s.ok }; }),
   choice: () => CH ? Array.from(CH.box.children).map(b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }) : [],
   toys: () => toys.filter(t => !t.vis || t.vis()).map(t => { const p = t.at(), s = toScreen(p); return { kind: t.kind, name: t.a ? t.a.name : '', x: s.x, y: s.y, ok: s.ok && s.x > 0 && s.x < VW && s.y > 0 && s.y < VH, got: !!t.got }; }),
-  play: () => bg(play()), title: toTitle, cam: C, kid, zebra, bus, pals: () => { const o = {}; for (const a of PALS) o[a.name] = a; return o; }, shot, cut, SHOTS, setQual, QUAL,
+  play: (o) => bg(play(o)), cave: () => bg(play({ part: 'cave' })), title: toTitle, cam: C, kid, zebra, bus, dolphin, school, cave, pals: () => { const o = {}; for (const a of PALS) o[a.name] = a; o.dolphin = dolphin; return o; }, shot, cut, SHOTS, setQual, QUAL, softChoose, showLesson,
   /* for checking loudness without ears: render the tune, or one voice clip, off-line and measure it */
   async measure(secs, clip) {
     const real = ctx, rg = musicGain, rn = noiseBuf, sr = 44100, off = new OfflineAudioContext(1, Math.round(sr * secs), sr);
