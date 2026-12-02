@@ -1579,8 +1579,8 @@ async function play(opts) {
   school.visible = false; cave.visible = true; setWorldMood('cave'); Music.level(.85);
   unicorn.g.position.set(SCHOOL.x - 3.6, 0, SCHOOL.z + 2.8);
   elephant.g.visible = true; elephant.g.position.set(SCHOOL.x + 4.0, 0, SCHOOL.z + 1.6); elephant.g.rotation.y = elephant.yawTo = -0.8;
-  dolphin.g.visible = true; dolphin.g.position.set(SCHOOL.x, .2, SCHOOL.z + .6); dolphin.g.rotation.y = dolphin.yawTo = 0.2;
-  kid.g.position.set(SCHOOL.x, 0, SCHOOL.z + 4.5); face(kid, dolphin.g.position.x, dolphin.g.position.z);
+  dolphin.g.visible = true; dolphin.g.position.set(SCHOOL.x - .2, .35, SCHOOL.z + 1.1); dolphin.g.rotation.y = dolphin.yawTo = 0.35;
+  kid.g.position.set(SCHOOL.x + 1.6, 0, SCHOOL.z + 4.8); face(kid, dolphin.g.position.x, dolphin.g.position.z);
   shot(SHOTS.cave, .9); sfx.splash(); sfx.dolphin();
   await say(kid, 'c_cave'); bg(hop(kid, .45, 360));
 
@@ -1645,10 +1645,10 @@ async function play(opts) {
 async function playCaveLessons(my) {
   const gold = () => star(lastTap.x || VW / 2, lastTap.y || VH / 2);
   school.visible = false; cave.visible = true; setWorldMood('cave'); Music.level(.85);
-  kid.g.visible = true; kid.g.position.set(SCHOOL.x, 0, SCHOOL.z + 4.5); kid.g.rotation.set(0, 0, 0);
+  kid.g.visible = true; kid.g.position.set(SCHOOL.x + 1.6, 0, SCHOOL.z + 4.8); kid.g.rotation.set(0, 0, 0);
   unicorn.g.visible = true; unicorn.g.position.set(SCHOOL.x - 3.6, 0, SCHOOL.z + 2.8); unicorn.yawTo = .5;
   elephant.g.visible = true; elephant.g.position.set(SCHOOL.x + 4.0, 0, SCHOOL.z + 1.6); elephant.yawTo = -.8;
-  dolphin.g.visible = true; dolphin.g.position.set(SCHOOL.x, .2, SCHOOL.z + .6); dolphin.yawTo = .2;
+  dolphin.g.visible = true; dolphin.g.position.set(SCHOOL.x - .2, .35, SCHOOL.z + 1.1); dolphin.yawTo = .35;
   face(kid, dolphin.g.position.x, dolphin.g.position.z); shot(SHOTS.cave, 1); cut(SHOTS.cave);
   sfx.splash(); sfx.dolphin(); await say(kid, 'c_cave');
   partyPiece(dolphin, false); await say(dolphin, 'd_hi'); await say(dolphin, 'd_word');
