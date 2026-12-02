@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Collins' Big Day 3D</title>
+<title>Collins' Big Day — Magical Learning Adventure</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6l13.5 28.5 31 4-22.8 21.6 5.8 30.9L50 76l-27.5 15 5.8-30.9L5.5 38.5l31-4z' fill='%23ffd028' stroke='%23a86a00' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js" crossorigin="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,7 +133,30 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:4px}
 #load svg{width:24vmin;height:24vmin;display:block}
 @media (orientation:portrait){#title{padding-top:calc(var(--u)*11);padding-bottom:calc(var(--u)*3)}#go{width:calc(var(--u)*17);height:calc(var(--u)*17)}}
 @media (orientation:landscape){#title{padding:calc(var(--u)*1.5) calc(var(--u)*3) calc(var(--u)*2.5)}#title h1{font-size:calc(var(--u)*10)}#go{width:calc(var(--u)*16.5);height:calc(var(--u)*16.5)}}
-@media (prefers-reduced-motion:reduce){#title h1,#go,#again,.pill,#end .got svg{animation:none}}
+@media (prefers-reduced-motion:reduce){#title h1,#go,#again,.pill,#end .got svg,#veil,.shimmer,#praise,#arrive{animation:none}}
+
+/* ---------- Disney-soft magic layer ---------- */
+#title .tag{margin-top:calc(var(--u)*1.2);font:700 calc(var(--u)*3.2)/1.2 var(--font-read);color:#fff;text-shadow:0 calc(var(--u)*.4) 0 rgba(58,29,92,.45);opacity:.95;letter-spacing:.02em}
+#title .shimmer{position:absolute;left:8%;right:8%;top:18%;height:calc(var(--u)*18);pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,255,255,.35),transparent 68%);animation:shimmer 3.6s ease-in-out infinite alternate;filter:blur(2px)}
+@keyframes shimmer{from{opacity:.35;transform:scaleX(.9)}to{opacity:.7;transform:scaleX(1.05)}}
+#lesson{background:linear-gradient(180deg,#fffef8,#fff6d6);border-color:#7a4bb8;box-shadow:0 calc(var(--u)*.9) 0 #7a4bb8,0 0 calc(var(--u)*2.5) rgba(255,208,40,.45)}
+#lesson.on{animation:lessonGlow 1.4s ease-in-out infinite alternate}
+@keyframes lessonGlow{from{filter:drop-shadow(0 0 0 rgba(255,208,40,0))}to{filter:drop-shadow(0 0 10px rgba(255,208,40,.55))}}
+#veil{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.92),rgba(176,124,242,.55) 45%,rgba(42,134,226,.75) 100%);transition:opacity .55s ease}
+#veil.on{opacity:1}
+#praise{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:7;
+  font:400 calc(var(--u)*8)/1 var(--font-display);color:var(--sun);-webkit-text-stroke:calc(var(--u)*.7) var(--ink);paint-order:stroke fill;
+  text-shadow:0 calc(var(--u)*.8) 0 var(--ink);transition:transform .35s cubic-bezier(.3,1.6,.6,1),opacity .2s;white-space:nowrap}
+#praise.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#arrive{position:absolute;left:50%;bottom:calc(var(--u)*7);transform:translateX(-50%) translateY(30%);opacity:0;pointer-events:none;z-index:6;
+  background:linear-gradient(180deg,#fff,#ffe9fb);border:calc(var(--u)*.8) solid var(--ink);border-radius:calc(var(--u)*5);
+  padding:calc(var(--u)*2.2) calc(var(--u)*4);text-align:center;box-shadow:0 calc(var(--u)*1.2) 0 var(--ink),0 0 calc(var(--u)*3) rgba(255,63,154,.35);
+  transition:transform .4s cubic-bezier(.3,1.5,.6,1),opacity .25s;max-width:min(92vw,28em)}
+#arrive.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#arrive .h{font:400 calc(var(--u)*6)/1.05 var(--font-display);color:var(--pink);-webkit-text-stroke:calc(var(--u)*.45) var(--ink);paint-order:stroke fill}
+#arrive .s{margin-top:calc(var(--u)*.8);font:700 calc(var(--u)*3.2)/1.25 var(--font-read);color:var(--ink)}
+.pill:nth-child(3){background:#ffb4e6;animation-delay:.55s}
+.bub .bb{box-shadow:0 calc(var(--u)*.6) 0 rgba(58,29,92,.25),0 0 calc(var(--u)*1.5) rgba(255,255,255,.35)}
 
 </style>
 </head>
@@ -146,9 +169,16 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:4px}
     <div id="lesson" aria-live="polite"></div>
   </div>
   <main id="title" class="on">
-    <h1><span>Collins'</span><span>Big Day</span></h1>
+    <div class="shimmer" aria-hidden="true"></div>
+    <div>
+      <h1><span>Collins'</span><span>Big Day</span></h1>
+      <p class="tag">A magical learning adventure</p>
+    </div>
     <button id="go" type="button" aria-label="Play"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 10L88 50L22 90Z" fill="#fff" stroke="#3a1d5c" stroke-width="8" stroke-linejoin="round"></path></svg></button>
   </main>
+  <div id="veil" aria-hidden="true"></div>
+  <div id="praise" aria-hidden="true">Wonderful!</div>
+  <div id="arrive" aria-hidden="true"><div class="h">Magic complete!</div><div class="s">Hold Home when you are ready to rest</div></div>
   <div id="end"><div class="card"><div class="got"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13.5 28.5 31 4-22.8 21.6 5.8 30.9L50 76l-27.5 15 5.8-30.9L5.5 38.5l31-4z" fill="#ffd028" stroke="#a86a00" stroke-width="6" stroke-linejoin="round"></path></svg><b id="endn">0</b></div>
     <button id="again" type="button" aria-label="Play again"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M73.5 39A26 26 0 1 1 41.1 27.6" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"></path><path d="M59 21.5L45.5 40L36 14z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"></path></svg></button></div></div>
   <button id="home" class="rnd" type="button" aria-label="Back to the start (hold)"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 52L50 14l38 38v36H60V62H40v26H12z" fill="#ffd028" stroke="#3a1d5c" stroke-width="8" stroke-linejoin="round"></path></svg></button>
@@ -167,7 +197,9 @@ const LINES = {"c_hi": "Hi! I'm Collins!", "c_school": "Time for school!", "z_gm
   "l_hi": "Roar! I am a lion!", "c_lion": "Lion!",
   "z_word": "I am a zebra!", "c_zebra": "Zebra!",
   "c_portal": "A magic door!", "u_portal": "Touch the door!", "c_meadow": "A rainbow meadow!",
-  "m_hi": "Hello from the meadow!", "c_done": "What a big day!"};
+  "m_hi": "Hello from the meadow!", "c_done": "What a big day!",
+  "praise1": "Wonderful!", "praise2": "Magic!", "praise3": "You did it!", "praise4": "Beautiful!",
+  "c_sparkle": "Here comes the magic!", "u_welcome": "Welcome to the rainbow meadow!"};
 function main(THREE) {
 /* ---------- basics ---------- */
 const $ = s => document.querySelector(s);
@@ -179,7 +211,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const now = () => performance.now();
-const app = $('#app'), hud = $('#hud'), titleEl = $('#title'), homeBtn = $('#home'), sndBtn = $('#snd'), starsEl = $('#stars'), endEl = $('#end'), handEl = $('#hand');
+const app = $('#app'), hud = $('#hud'), titleEl = $('#title'), homeBtn = $('#home'), sndBtn = $('#snd'), starsEl = $('#stars'), endEl = $('#end'), handEl = $('#hand'), veilEl = $('#veil'), praiseEl = $('#praise'), arriveEl = $('#arrive');
 const KEY = 'collins-big-day-3d-1';
 let ST = { snd: true };
 try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) ST.snd = j.snd !== false; } catch (e) {}
@@ -794,6 +826,14 @@ function makeMeadow() {
     for (let k = 0; k < 5; k++) ball(f, .11, mat(fl[i % fl.length], { flatShading: true }), Math.cos(k * 1.26) * .14, .5, Math.sin(k * 1.26) * .14, 0, NOC);
     ball(f, .09, 0xffc61a, 0, .52, 0, 0, NOC); g.add(f); W.meadowFlowers.push(f);
   }
+  /* floating fairy lights */
+  W.fairies = [];
+  for (let i = 0; i < 14; i++) {
+    const c = [0xffd028, 0xff9de2, 0x9ef0ff, 0xc9a6ff][i % 4];
+    const m = ball(g, .12, glow(c, c, 1.2), rnd(-10, 10), rnd(1.2, 4.5), rnd(-6, 6), 0, NOS);
+    m.userData = { ph: rnd(0, 9), amp: rnd(.4, 1.1), base: m.position.clone() };
+    W.fairies.push(m);
+  }
   g.position.set(MEADOW.x, 0, MEADOW.z); g.visible = false; return g;
 }
 function makeDolphin() {
@@ -1219,6 +1259,13 @@ function stepWorld(dt, t) {
   if (W.car.visible) { for (const w of W.car.userData.wheels) w.rotation.x += dt * 22; }
   for (const b of blobs) { const g = b.a.g; b.m.visible = !QUAL.shadows && g.visible && g.parent === scene; if (b.m.visible) { b.m.position.set(g.position.x, g.position.y + .035, g.position.z); const k = 1 / (1 + b.a.air * 1.2); b.m.scale.setScalar(k * g.scale.x); } }
   if (knockT > 0) { knockT -= dt; HS.door.rotation.z = Math.sin(knockT * 40) * .025 * Math.min(1, knockT * 4); } else if (HS.door.rotation.z) HS.door.rotation.z = 0;
+  if (W.fairies && meadow.visible) {
+    for (const f of W.fairies) {
+      const u = f.userData, b = u.base;
+      f.position.set(b.x + Math.sin(t * 1.3 + u.ph) * u.amp, b.y + Math.sin(t * 2.1 + u.ph * 1.7) * .45, b.z + Math.cos(t * 1.1 + u.ph) * u.amp);
+      f.material.emissiveIntensity = .8 + .5 * Math.sin(t * 5 + u.ph);
+    }
+  }
 }
 
 /* ---------- touch: what the story is waiting for, what the toys do, and everything drawn on top of the picture ---------- */
@@ -1290,6 +1337,29 @@ function choose(opts, o) {
 const lessonEl = $('#lesson');
 function showLesson(html) { lessonEl.innerHTML = html || ''; lessonEl.classList.toggle('on', !!html); }
 function hideLesson() { showLesson(''); }
+const PRAISE = ['Wonderful!', 'Magic!', 'You did it!', 'Beautiful!', 'Brave!', 'Sparkly!'];
+function praise(text) {
+  praiseEl.textContent = text || pick(PRAISE);
+  praiseEl.classList.add('on'); sfx.sparkle();
+  return wait(700).then(() => { praiseEl.classList.remove('on'); });
+}
+async function magicVeil(ms) {
+  ms = ms || 700; veilEl.classList.add('on'); sfx.whoosh(); sfx.sparkle();
+  await wait(ms * .55); veilEl.classList.remove('on'); await wait(ms * .35);
+}
+function sparkleBurst(at, n) {
+  const p = typeof at === 'function' ? at() : at;
+  emit('star', p, n || 12, { s: .85 }); emit('conf', p, n || 10, {});
+}
+/* fairy dust that follows Collins while she walks in magical worlds */
+let dustT = 0;
+function stepFairyDust(dt) {
+  if (!(mode === 'play' || mode === 'rest')) return;
+  if (!(cave.visible || meadow.visible)) return;
+  if (!kid.g.visible || !kid.moving) return;
+  dustT -= dt; if (dustT > 0) return; dustT = .16;
+  emit('star', kid.mid(), 1, { s: .35, v: .25, up: .4 });
+}
 async function softChoose(opts, o) {
   const my = epoch; o = o || {};
   let wrongs = 0;
@@ -1311,7 +1381,7 @@ async function softChoose(opts, o) {
     });
     if (my !== epoch) throw STOP;
     const chosen = live[pick];
-    if (chosen.ok) { sfx.softYes(); emit('conf', kid.at(), 14); emit('star', kid.at(), 8); return chosen; }
+    if (chosen.ok) { sfx.softYes(); emit('conf', kid.at(), 16); emit('star', kid.at(), 10); await praise(); return chosen; }
     wrongs++; sfx.softNo(); chosen.dead = true;
     hold(say(kid, 'try_again'));
     await wait(650);
@@ -1402,7 +1472,7 @@ function frame(t) {
   const ms = t - lastT; lastT = t; const dt = clamp(ms / 1000, 0, .1); TT += dt; frames++;
   stepMoves(t);
   for (const a of actors) stepActor(a, dt, TT);
-  stepWorld(dt, TT); stepParts(dt); stepCam(clamp(ms / 1000, 0, 1.5)); stepHot(TT);
+  stepWorld(dt, TT); stepParts(dt); stepCam(clamp(ms / 1000, 0, 1.5)); stepHot(TT); stepFairyDust(dt);
   sky.position.copy(camera.position);
   sunFocus.set(Math.round(C.t.x / 4) * 4, 0, Math.round(C.t.z / 4) * 4); sun.position.copy(sunFocus).add(SUN_OFF); sun.target.position.copy(sunFocus);
   fill.position.copy(camera.position).add(_fo); fill.target.position.copy(C.t);
@@ -1487,9 +1557,12 @@ function reset(keep) {
   W.car.visible = false; marker.visible = false; handEl.classList.remove('on'); C.shake = 0;
   school.visible = true; cave.visible = false; meadow.visible = false; if (CV && CV.portalMat) CV.portalMat.emissiveIntensity = .55; setWorldMood('day');
   endEl.classList.remove('on');
+  if (veilEl) veilEl.classList.remove('on');
+  if (praiseEl) praiseEl.classList.remove('on');
+  if (arriveEl) arriveEl.classList.remove('on');
 }
 function toTitle() {
-  epoch++; reset(); mode = 'title'; titleEl.classList.add('on'); app.classList.remove('playing'); Music.level(.6);
+  epoch++; reset(); mode = 'title'; titleEl.classList.add('on'); app.classList.remove('playing'); Music.level(.6); if (arriveEl) arriveEl.classList.remove('on');
   layGang(); shot(SHOTS.title, 1.3);
   bg((async () => { for (;;) { await wait(rnd(1500, 2800)); await tw(kid, { wave: 1 }, 200); await wait(1300); await tw(kid, { wave: 0 }, 200); if (Math.random() < .6) await hop(kid, .55, 420); } })());
   bg((async () => {                 // now and then a wave of hops runs along the line, or one of the pals does its party piece
@@ -1526,9 +1599,9 @@ async function play(opts) {
     shot(SHOTS.portal, .7); await say(kid, 'c_portal'); await say(unicorn, 'u_portal');
     const portalAt = () => { CV.portalDoor.getWorldPosition(_w); return new V3(_w.x, _w.y, _w.z); };
     await tapOn({ at: portalAt, r: 1.9, glow: CV.portalMat, min: 96, mark: { y: 2.9, ring: 1.15 } }, { hand: 1200 });
-    gold(); sfx.whoosh(); await wait(300); await enterMeadow(my, gold); return;
+    gold(); sparkleBurst(() => kid.at(), 12); await magicVeil(900); await enterMeadow(my, gold); return;
   }
-  Voice.prepare(['c_hi', 'c_school', 'z_gm', 'c_gm', 'c_close', 'c_wait', 'z_ok', 'c_bus', 'c_myturn', 'd_gm', 'c_rail', 'n1', 'n2', 'n3', 'c_hidrv', 'u_sit', 'c_bye2', 'c_arrive', 'c_door2', 'u_word', 'c_schoolw', 'u_magic', 'c_cave', 'd_hi', 'd_word', 'c_dolphin', 'e_math', 'c_two', 'u_word2', 'c_uni', 'e_word', 'c_ele', 'c_yay', 'try_again', 'd_count', 'c_count', 'e_math2', 'e_math3', 'c_three', 'l_hi', 'c_lion', 'z_word', 'c_zebra', 'c_portal', 'u_portal', 'c_meadow', 'm_hi', 'c_done']);
+  Voice.prepare(['c_hi', 'c_school', 'z_gm', 'c_gm', 'c_close', 'c_wait', 'z_ok', 'c_bus', 'c_myturn', 'd_gm', 'c_rail', 'n1', 'n2', 'n3', 'c_hidrv', 'u_sit', 'c_bye2', 'c_arrive', 'c_door2', 'u_word', 'c_schoolw', 'u_magic', 'c_cave', 'd_hi', 'd_word', 'c_dolphin', 'e_math', 'c_two', 'u_word2', 'c_uni', 'e_word', 'c_ele', 'c_yay', 'try_again', 'd_count', 'c_count', 'e_math2', 'e_math3', 'c_three', 'l_hi', 'c_lion', 'z_word', 'c_zebra', 'c_portal', 'u_portal', 'c_meadow', 'm_hi', 'c_done', 'praise1', 'praise2', 'praise3', 'praise4', 'c_sparkle', 'u_welcome']);
   const gold = () => star(lastTap.x, lastTap.y);
 
   /* 0. the pals cheer and run off down the street to catch the bus: they will be on it when it comes */
@@ -1648,9 +1721,9 @@ async function play(opts) {
   const doorPt = () => { SC.door.getWorldPosition(_w); return new V3(_w.x - 1.3, 1.4, _w.z); };
   log('wait:schoolDoor'); await tapOn({ at: doorPt, r: 1.8, glow: SC.doorMat, min: 90, mark: { y: 2.8, ring: 1.1 } }, { hand: 1600, remind: () => say(kid, 'c_door2') });
   gold(); sfx.door(); bg(tw(SC.door.rotation, { y: -1.6 }, 280, 'out'));
-  await say(unicorn, 'u_magic'); sfx.sparkle(); sfx.whoosh();
-  for (let i = 0; i < 18; i++) setTimeout(() => { if (my === epoch) emit('star', new V3(SCHOOL.x + rnd(-2, 2), 1.5 + rnd(0, 2), SCHOOL.z + rnd(1, 4)), 3, { s: .7 }); }, i * 40);
-  await wait(500);
+  await say(unicorn, 'u_magic'); hold(say(kid, 'c_sparkle'));
+  for (let i = 0; i < 22; i++) setTimeout(() => { if (my === epoch) emit('star', new V3(SCHOOL.x + rnd(-2, 2), 1.5 + rnd(0, 2), SCHOOL.z + rnd(1, 4)), 3, { s: .8 }); }, i * 35);
+  await magicVeil(900);
   school.visible = false; cave.visible = true; setWorldMood('cave'); Music.level(.85);
   unicorn.g.position.set(SCHOOL.x - 3.6, 0, SCHOOL.z + 2.8);
   elephant.g.visible = true; elephant.g.position.set(SCHOOL.x + 4.0, 0, SCHOOL.z + 1.6); elephant.g.rotation.y = elephant.yawTo = -0.8;
@@ -1777,9 +1850,9 @@ async function runCaveJourney(my, gold) {
   shot(SHOTS.portal, .7); await say(kid, 'c_portal'); await say(unicorn, 'u_portal');
   const portalAt = () => { CV.portalDoor.getWorldPosition(_w); return new V3(_w.x, _w.y, _w.z); };
   log('wait:portal'); await tapOn({ at: portalAt, r: 1.9, glow: CV.portalMat, min: 96, mark: { y: 2.9, ring: 1.15 } }, { hand: 1400, remind: () => say(unicorn, 'u_portal') });
-  gold(); sfx.whoosh(); sfx.sparkle();
-  for (let i = 0; i < 20; i++) setTimeout(() => { if (my === epoch) emit('star', portalAt(), 4, { s: .8 }); }, i * 35);
-  await wait(420);
+  gold(); sparkleBurst(portalAt, 16);
+  for (let i = 0; i < 24; i++) setTimeout(() => { if (my === epoch) emit('star', portalAt(), 4, { s: .9 }); }, i * 30);
+  await magicVeil(1000);
   await enterMeadow(my, gold);
 }
 async function enterMeadow(my, gold) {
@@ -1792,8 +1865,8 @@ async function enterMeadow(my, gold) {
   lion.g.position.set(MEADOW.x - 1.2, 0, MEADOW.z - 1.5); lion.yawTo = .2;
   zebra.g.position.set(MEADOW.x + 2.2, 0, MEADOW.z - 1.0); zebra.yawTo = -.3;
   shot(SHOTS.meadow, 1); cut(SHOTS.meadow);
-  sfx.yay(); sfx.chirp(); emit('conf', kid.at(), 18);
-  await say(kid, 'c_meadow'); bg(hop(kid, .5, 380));
+  sfx.yay(); sfx.chirp(); sfx.sparkle(); emit('conf', kid.at(), 22); sparkleBurst(kid.at(), 14);
+  await say(kid, 'c_meadow'); await say(unicorn, 'u_welcome'); bg(hop(kid, .5, 380)); bg(hop(unicorn, .4, 360));
 
   /* zebra word + gallop sound */
   shot(SHOTS.meadowMid, .6); face(kid, zebra.g.position.x, zebra.g.position.z);
@@ -1838,15 +1911,16 @@ async function enterMeadow(my, gold) {
   softArrive();
 }
 function softArrive() {
-  mode = 'rest'; log('rest'); Music.level(.75); sfx.yay();
-  for (let i = 0; i < 28; i++) setTimeout(() => { const s = el('div', 'fly', STAR), x = rnd(0, VW), y = rnd(-40, VH * .5); s.style.transform = `translate(${x}px,${y}px) scale(${rnd(.5, 1.2)})`; s.style.transition = 'transform 1.6s ease-in, opacity 1.6s'; hud.appendChild(s); requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${x + rnd(-60, 60)}px,${VH + 60}px) rotate(${rnd(-200, 200)}deg)`; })); setTimeout(() => s.remove(), 1700); }, i * 45);
-  // gentle looping meadow play — animals keep doing party pieces
+  mode = 'rest'; log('rest'); Music.level(.72); sfx.yay(); sfx.sparkle();
+  arriveEl.classList.add('on');
+  for (let i = 0; i < 34; i++) setTimeout(() => { const s = el('div', 'fly', STAR), x = rnd(0, VW), y = rnd(-40, VH * .55); s.style.transform = `translate(${x}px,${y}px) scale(${rnd(.5, 1.25)})`; s.style.transition = 'transform 1.7s ease-in, opacity 1.7s'; hud.appendChild(s); requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${x + rnd(-70, 70)}px,${VH + 60}px) rotate(${rnd(-220, 220)}deg)`; })); setTimeout(() => s.remove(), 1800); }, i * 40);
   bg((async () => {
     const pals = [unicorn, elephant, lion, zebra].filter(a => a.g.visible);
     for (;;) {
-      await wait(rnd(2200, 3800));
+      await wait(rnd(2000, 3400));
       if (mode !== 'rest') return;
       partyPiece(pick(pals), true);
+      if (Math.random() < .45) sparkleBurst(pick(pals).at(), 6);
     }
   })());
 }
