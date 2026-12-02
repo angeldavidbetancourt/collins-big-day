@@ -2,7 +2,7 @@
 
 A Disney-soft magical learning adventure for young kids (designed with a 5-year-old autistic learner in mind).
 
-Collins moves on her own. Your child taps doors, shells, answers, and animal friends.
+Collins moves on her own. Your child taps doors, shells, answers, and animal friends. Soft praise, fairy dust, glowing lessons, and gentle transitions keep the day feeling wondrous — never rushed.
 
 ## Story path
 
@@ -17,8 +17,9 @@ Collins moves on her own. Your child taps doors, shells, answers, and animal fri
 ## Learning supports
 
 - Glowing lesson strip for the word or sum  
-- Warm praise on every success (“Wonderful!”, “Magic!”)  
-- Animal sounds and fairy-dust trails  
+- Warm praise bloom on every success (“Wonderful!”, “Magic!”)  
+- Animal sounds, fairy-dust trails, cave glow-orbs, meadow butterflies  
+- Magical veil transitions into the cave and rainbow meadow  
 - After **two wrong answers**, wrong choices disappear so she can always move on  
 - Words: school, dolphin, unicorn, elephant, lion, zebra  
 - Math: 1+1, 2+1, 1+2, count shells 1–3  

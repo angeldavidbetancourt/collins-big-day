@@ -136,27 +136,48 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){#title h1,#go,#again,.pill,#end .got svg,#veil,.shimmer,#praise,#arrive{animation:none}}
 
 /* ---------- Disney-soft magic layer ---------- */
-#title .tag{margin-top:calc(var(--u)*1.2);font:700 calc(var(--u)*3.2)/1.2 var(--font-read);color:#fff;text-shadow:0 calc(var(--u)*.4) 0 rgba(58,29,92,.45);opacity:.95;letter-spacing:.02em}
-#title .shimmer{position:absolute;left:8%;right:8%;top:18%;height:calc(var(--u)*18);pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,255,255,.35),transparent 68%);animation:shimmer 3.6s ease-in-out infinite alternate;filter:blur(2px)}
+#title .brand{position:relative;z-index:1;text-align:center}
+#title .tag{margin:calc(var(--u)*1.4) auto 0;max-width:18em;font:700 calc(var(--u)*3.2)/1.25 var(--font-read);color:#fff;text-shadow:0 calc(var(--u)*.45) 0 rgba(58,29,92,.5);opacity:.98;letter-spacing:.02em}
+#title .shimmer{position:absolute;left:8%;right:8%;top:18%;height:calc(var(--u)*18);pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,255,255,.4),transparent 68%);animation:shimmer 3.6s ease-in-out infinite alternate;filter:blur(2px)}
+#title .dust{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#title .dust i{position:absolute;width:calc(var(--u)*1.1);height:calc(var(--u)*1.1);border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffd028 45%,transparent 70%);opacity:.0;animation:dustFloat 4.8s ease-in-out infinite}
+#title .dust i:nth-child(1){left:12%;top:28%;animation-delay:0s}
+#title .dust i:nth-child(2){left:78%;top:22%;animation-delay:.7s}
+#title .dust i:nth-child(3){left:22%;top:62%;animation-delay:1.4s}
+#title .dust i:nth-child(4){left:68%;top:58%;animation-delay:2.1s}
+#title .dust i:nth-child(5){left:48%;top:16%;animation-delay:2.8s}
+#title .dust i:nth-child(6){left:86%;top:44%;animation-delay:3.5s}
+@keyframes dustFloat{0%,100%{opacity:0;transform:translateY(calc(var(--u)*2)) scale(.6)}35%{opacity:.95;transform:translateY(calc(var(--u)*-3)) scale(1.15)}70%{opacity:.35;transform:translateY(calc(var(--u)*-6)) scale(.85)}}
 @keyframes shimmer{from{opacity:.35;transform:scaleX(.9)}to{opacity:.7;transform:scaleX(1.05)}}
-#lesson{background:linear-gradient(180deg,#fffef8,#fff6d6);border-color:#7a4bb8;box-shadow:0 calc(var(--u)*.9) 0 #7a4bb8,0 0 calc(var(--u)*2.5) rgba(255,208,40,.45)}
+#go{position:relative;box-shadow:0 calc(var(--u)*1.6) 0 var(--ink),0 calc(var(--u)*3) calc(var(--u)*3) rgba(20,10,40,.35),0 0 calc(var(--u)*4) rgba(255,208,40,.55)}
+#go::before{content:"";position:absolute;inset:calc(var(--u)*-1.6);border-radius:50%;border:calc(var(--u)*.45) solid rgba(255,208,40,.55);animation:goRing 1.6s ease-out infinite;pointer-events:none}
+@keyframes goRing{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+#lesson{background:linear-gradient(180deg,#fffef8,#fff6d6 55%,#ffe9fb);border-color:#c27a18;box-shadow:0 calc(var(--u)*.9) 0 #c27a18,0 0 calc(var(--u)*2.8) rgba(255,208,40,.55)}
 #lesson.on{animation:lessonGlow 1.4s ease-in-out infinite alternate}
-@keyframes lessonGlow{from{filter:drop-shadow(0 0 0 rgba(255,208,40,0))}to{filter:drop-shadow(0 0 10px rgba(255,208,40,.55))}}
-#veil{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.92),rgba(176,124,242,.55) 45%,rgba(42,134,226,.75) 100%);transition:opacity .55s ease}
+@keyframes lessonGlow{from{filter:drop-shadow(0 0 0 rgba(255,208,40,0))}to{filter:drop-shadow(0 0 12px rgba(255,208,40,.6))}}
+#veil{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8;background:
+  radial-gradient(circle at 50% 42%,rgba(255,255,255,.95),rgba(255,214,120,.5) 38%,rgba(255,126,196,.45) 62%,rgba(73,194,255,.7) 100%);
+  transition:opacity .6s ease}
 #veil.on{opacity:1}
-#praise{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:7;
+#veil .spark{position:absolute;width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);margin:calc(var(--u)*-1.1);background:radial-gradient(circle,#fff 0%,#ffd028 40%,transparent 70%);border-radius:50%;animation:veilSpark 1s ease-out forwards;pointer-events:none}
+@keyframes veilSpark{0%{transform:scale(.2);opacity:0}30%{opacity:1;transform:scale(1.2)}100%{transform:scale(.4) translateY(calc(var(--u)*-8));opacity:0}}
+#praise{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.55) rotate(-3deg);opacity:0;pointer-events:none;z-index:7;
   font:400 calc(var(--u)*8)/1 var(--font-display);color:var(--sun);-webkit-text-stroke:calc(var(--u)*.7) var(--ink);paint-order:stroke fill;
-  text-shadow:0 calc(var(--u)*.8) 0 var(--ink);transition:transform .35s cubic-bezier(.3,1.6,.6,1),opacity .2s;white-space:nowrap}
-#praise.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#arrive{position:absolute;left:50%;bottom:calc(var(--u)*7);transform:translateX(-50%) translateY(30%);opacity:0;pointer-events:none;z-index:6;
-  background:linear-gradient(180deg,#fff,#ffe9fb);border:calc(var(--u)*.8) solid var(--ink);border-radius:calc(var(--u)*5);
-  padding:calc(var(--u)*2.2) calc(var(--u)*4);text-align:center;box-shadow:0 calc(var(--u)*1.2) 0 var(--ink),0 0 calc(var(--u)*3) rgba(255,63,154,.35);
-  transition:transform .4s cubic-bezier(.3,1.5,.6,1),opacity .25s;max-width:min(92vw,28em)}
-#arrive.on{opacity:1;transform:translateX(-50%) translateY(0)}
-#arrive .h{font:400 calc(var(--u)*6)/1.05 var(--font-display);color:var(--pink);-webkit-text-stroke:calc(var(--u)*.45) var(--ink);paint-order:stroke fill}
-#arrive .s{margin-top:calc(var(--u)*.8);font:700 calc(var(--u)*3.2)/1.25 var(--font-read);color:var(--ink)}
+  text-shadow:0 calc(var(--u)*.8) 0 var(--ink),0 0 calc(var(--u)*2.5) rgba(255,208,40,.65);transition:transform .4s cubic-bezier(.3,1.7,.55,1),opacity .22s;white-space:nowrap}
+#praise.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg);animation:praiseGlow 1s ease-in-out infinite alternate}
+@keyframes praiseGlow{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+#arrive{position:absolute;left:50%;bottom:calc(var(--u)*7);transform:translateX(-50%) translateY(30%) scale(.92);opacity:0;pointer-events:none;z-index:6;
+  background:linear-gradient(165deg,#fffef8 0%,#ffe9fb 45%,#e8fff6 100%);border:calc(var(--u)*.8) solid var(--ink);border-radius:calc(var(--u)*5);
+  padding:calc(var(--u)*2.4) calc(var(--u)*4.2);text-align:center;box-shadow:0 calc(var(--u)*1.2) 0 var(--ink),0 0 calc(var(--u)*4) rgba(255,208,40,.4);
+  transition:transform .45s cubic-bezier(.3,1.5,.6,1),opacity .28s;max-width:min(92vw,28em)}
+#arrive.on{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+#arrive .h{font:400 calc(var(--u)*6.2)/1.05 var(--font-display);color:var(--pink);-webkit-text-stroke:calc(var(--u)*.45) var(--ink);paint-order:stroke fill}
+#arrive .s{margin-top:calc(var(--u)*.9);font:700 calc(var(--u)*3.2)/1.3 var(--font-read);color:var(--ink)}
 .pill:nth-child(3){background:#ffb4e6;animation-delay:.55s}
+.pill.right{box-shadow:0 calc(var(--u)*1) 0 var(--ink),0 0 calc(var(--u)*2.2) rgba(125,255,176,.7)}
 .bub .bb{box-shadow:0 calc(var(--u)*.6) 0 rgba(58,29,92,.25),0 0 calc(var(--u)*1.5) rgba(255,255,255,.35)}
+#hand.on span{filter:drop-shadow(0 0 calc(var(--u)*1.2) rgba(255,208,40,.85))}
+@media (prefers-reduced-motion:reduce){#title .dust i,#go::before,#praise.on{animation:none}}
 
 </style>
 </head>
@@ -170,15 +191,16 @@ button:focus-visible{outline:5px solid var(--ink);outline-offset:4px}
   </div>
   <main id="title" class="on">
     <div class="shimmer" aria-hidden="true"></div>
-    <div>
+    <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="brand">
       <h1><span>Collins'</span><span>Big Day</span></h1>
-      <p class="tag">A magical learning adventure</p>
+      <p class="tag">Once upon a magical learning day</p>
     </div>
-    <button id="go" type="button" aria-label="Play"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 10L88 50L22 90Z" fill="#fff" stroke="#3a1d5c" stroke-width="8" stroke-linejoin="round"></path></svg></button>
+    <button id="go" type="button" aria-label="Begin the adventure"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 10L88 50L22 90Z" fill="#fff" stroke="#3a1d5c" stroke-width="8" stroke-linejoin="round"></path></svg></button>
   </main>
   <div id="veil" aria-hidden="true"></div>
   <div id="praise" aria-hidden="true">Wonderful!</div>
-  <div id="arrive" aria-hidden="true"><div class="h">Magic complete!</div><div class="s">Hold Home when you are ready to rest</div></div>
+  <div id="arrive" aria-hidden="true"><div class="h">What a magical day!</div><div class="s">Wander the meadow · hold Home when you are ready to rest</div></div>
   <div id="end"><div class="card"><div class="got"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13.5 28.5 31 4-22.8 21.6 5.8 30.9L50 76l-27.5 15 5.8-30.9L5.5 38.5l31-4z" fill="#ffd028" stroke="#a86a00" stroke-width="6" stroke-linejoin="round"></path></svg><b id="endn">0</b></div>
     <button id="again" type="button" aria-label="Play again"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M73.5 39A26 26 0 1 1 41.1 27.6" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"></path><path d="M59 21.5L45.5 40L36 14z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"></path></svg></button></div></div>
   <button id="home" class="rnd" type="button" aria-label="Back to the start (hold)"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 52L50 14l38 38v36H60V62H40v26H12z" fill="#ffd028" stroke="#3a1d5c" stroke-width="8" stroke-linejoin="round"></path></svg></button>
@@ -196,10 +218,11 @@ const LINES = {"c_hi": "Hi! I'm Collins!", "c_school": "Time for school!", "z_gm
   "e_math2": "Two plus one?", "e_math3": "One plus two?", "c_three": "Three!",
   "l_hi": "Roar! I am a lion!", "c_lion": "Lion!",
   "z_word": "I am a zebra!", "c_zebra": "Zebra!",
-  "c_portal": "A magic door!", "u_portal": "Touch the door!", "c_meadow": "A rainbow meadow!",
-  "m_hi": "Hello from the meadow!", "c_done": "What a big day!",
+  "c_portal": "A glowing magic door!", "u_portal": "Touch the sparkly door!", "c_meadow": "A rainbow meadow!",
+  "m_hi": "Hello from the meadow!", "c_done": "What a magical day!",
   "praise1": "Wonderful!", "praise2": "Magic!", "praise3": "You did it!", "praise4": "Beautiful!",
-  "c_sparkle": "Here comes the magic!", "u_welcome": "Welcome to the rainbow meadow!"};
+  "c_sparkle": "Here comes the magic!", "u_welcome": "Welcome to the rainbow meadow!",
+  "c_fairies": "Look — fairy lights!", "u_bloom": "Magic bloom!"};
 function main(THREE) {
 /* ---------- basics ---------- */
 const $ = s => document.querySelector(s);
@@ -783,6 +806,14 @@ function makeCave() {
     g.add(s); W.shells.push(s);
   }
   for (const x of [-3, 0, 3]) cyl(g, .08, 4.5, glow(0x9ef0ff, 0x49c2ff, .7), x, 2.2, -2.5, 8, NOS);
+  /* soft bioluminescent orbs — the cave feels alive and gentle */
+  W.caveGlow = [];
+  for (let i = 0; i < 10; i++) {
+    const c = [0x9ef0ff, 0xff9de2, 0xffd028, 0x7dffb0][i % 4];
+    const m = ball(g, .16 + (i % 3) * .04, glow(c, c, .9), rnd(-6, 6), rnd(1.4, 3.8), rnd(-2.5, 4.5), 0, NOS);
+    m.userData = { ph: rnd(0, 8), amp: rnd(.25, .7), base: m.position.clone() };
+    W.caveGlow.push(m);
+  }
   const arch = new THREE.Group();
   for (const s of [-1, 1]) cyl(arch, .55, 3.4, mat(0x7a6aad, { flatShading: true }), 1.6 * s, 1.7, 4.2, 8);
   mesh(arch, new THREE.TorusGeometry(2.1, .55, 8, 16, Math.PI), mat(0x8b7bc0, { flatShading: true }), 0, 3.4, 4.2, NOC).rotation.y = Math.PI;
@@ -793,12 +824,14 @@ function makeCave() {
   mesh(portal, new THREE.TorusGeometry(1.85, .42, 10, 20, Math.PI), mat(0xc9a6ff, { flatShading: true }), 0, 3.55, 0, NOC).rotation.y = Math.PI;
   const portalMat = glow(0xb8f7ff, 0xff9de2, .55);
   const portalDoor = rb(portal, 2.5, 3.2, .12, portalMat, 0, 1.7, .05, .08, NOS);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI; ball(portal, .12, glow(0xffd028, 0xffd028, .9), Math.cos(a) * 1.7, 1.7 + Math.sin(a) * 1.55, .2, 0, NOS);
+  const portalGems = [];
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 6) * Math.PI; const gem = ball(portal, .13, glow(0xffd028, 0xffd028, .95), Math.cos(a) * 1.7, 1.7 + Math.sin(a) * 1.55, .2, 0, NOS);
+    gem.userData = { ph: i * .9 }; portalGems.push(gem);
   }
   g.add(portal);
   g.position.set(SCHOOL.x, 0, SCHOOL.z); g.visible = false;
-  g.userData = { portal, portalDoor, portalMat }; return g;
+  g.userData = { portal, portalDoor, portalMat, portalGems, portalPulse: .55 }; return g;
 }
 const MEADOW = { x: SCHOOL.x, z: SCHOOL.z - 48 };
 function makeMeadow() {
@@ -810,17 +843,19 @@ function makeMeadow() {
   }
   // big rainbow arch behind the animals (in camera view)
   const cols = [0xff5fa2, 0xff7a3d, 0xffd028, 0x7dffb0, 0x49c2ff, 0xb07cf2];
+  W.rainbowOrbs = [];
   for (let band = 0; band < cols.length; band++) {
     const R = 7.2 + band * .42, y0 = 0.2;
     for (let i = 0; i <= 14; i++) {
       const a = Math.PI * (i / 14);
-      ball(g, .38, glow(cols[band], cols[band], .85), Math.cos(a) * R, y0 + Math.sin(a) * R * .9, -8.5, 0, NOS);
+      const orb = ball(g, .38, glow(cols[band], cols[band], .85), Math.cos(a) * R, y0 + Math.sin(a) * R * .9, -8.5, 0, NOS);
+      orb.userData = { ph: band * .4 + i * .15, base: .85 }; W.rainbowOrbs.push(orb);
     }
   }
   // flowers
   W.meadowFlowers = [];
   const fl = [0xff5fa2, 0xffd028, 0xffffff, 0xff7a3d, 0xb07cf2, 0x49c2ff];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 24; i++) {
     const x = -10 + (i * 3.7) % 20, z = -4 + (i * 5.1) % 14, f = new THREE.Group(); f.position.set(x - 5, 0, z);
     cyl(f, .04, .45, 0x3d8f3a, 0, .22, 0, 5, NOC);
     for (let k = 0; k < 5; k++) ball(f, .11, mat(fl[i % fl.length], { flatShading: true }), Math.cos(k * 1.26) * .14, .5, Math.sin(k * 1.26) * .14, 0, NOC);
@@ -828,11 +863,20 @@ function makeMeadow() {
   }
   /* floating fairy lights */
   W.fairies = [];
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 18; i++) {
     const c = [0xffd028, 0xff9de2, 0x9ef0ff, 0xc9a6ff][i % 4];
     const m = ball(g, .12, glow(c, c, 1.2), rnd(-10, 10), rnd(1.2, 4.5), rnd(-6, 6), 0, NOS);
     m.userData = { ph: rnd(0, 9), amp: rnd(.4, 1.1), base: m.position.clone() };
     W.fairies.push(m);
+  }
+  /* gentle butterflies drifting through the meadow */
+  W.meadowFlies = [];
+  const bcols = [0xff5fa2, 0xffd028, 0x49c2ff, 0xffffff];
+  for (let i = 0; i < 6; i++) {
+    const f = makeButterfly(bcols[i % bcols.length]);
+    f.position.set(rnd(-8, 8), rnd(1.2, 2.8), rnd(-4, 6));
+    f.userData.c = f.position.clone(); f.userData.ph = rnd(0, 9);
+    g.add(f); W.meadowFlies.push(f);
   }
   g.position.set(MEADOW.x, 0, MEADOW.z); g.visible = false; return g;
 }
@@ -947,7 +991,9 @@ const sfx = {
   giggle() { [0, .1, .2, .3].forEach((t, i) => osc(700 + (i % 2) * 180 + i * 30, t, .08, 'sine', .14, null, 1.25)); },
   dolphin() { [0, .14, .28].forEach((t, i) => { osc(980 - i * 90, t, .12, 'sine', .22, null, 1.55); osc(1400 - i * 110, t + .04, .1, 'triangle', .1, null, 1.4); }); hiss(.02, .18, .08, 2200, 4800); },
   softNo() { osc(220, 0, .14, 'triangle', .16, null, .85); osc(180, .12, .16, 'sine', .1, null, .7); },
-  softYes() { [0, 2, 4].forEach((n, i) => mallet(noteF(n, 523.25), i * .07, .26)); }
+  softYes() { [0, 2, 4].forEach((n, i) => mallet(noteF(n, 523.25), i * .07, .26)); },
+  lesson() { mallet(noteF(4, 392), 0, .22); mallet(noteF(7, 523.25), .09, .2); osc(noteF(9, 784), .16, .18, 'sine', .08); },
+  bloom() { [0, 3, 5, 7, 10].forEach((n, i) => { mallet(noteF(n, 392), i * .06, .18); osc(noteF(n + 7, 523.25), i * .06 + .04, .14, 'sine', .06); }); }
 };
 let eng = null;
 function engine(on, low) {          // the bus engine: a low hum for as long as the bus is running
@@ -1259,11 +1305,38 @@ function stepWorld(dt, t) {
   if (W.car.visible) { for (const w of W.car.userData.wheels) w.rotation.x += dt * 22; }
   for (const b of blobs) { const g = b.a.g; b.m.visible = !QUAL.shadows && g.visible && g.parent === scene; if (b.m.visible) { b.m.position.set(g.position.x, g.position.y + .035, g.position.z); const k = 1 / (1 + b.a.air * 1.2); b.m.scale.setScalar(k * g.scale.x); } }
   if (knockT > 0) { knockT -= dt; HS.door.rotation.z = Math.sin(knockT * 40) * .025 * Math.min(1, knockT * 4); } else if (HS.door.rotation.z) HS.door.rotation.z = 0;
+  if (W.caveGlow && cave.visible) {
+    for (const f of W.caveGlow) {
+      const u = f.userData, b = u.base;
+      f.position.set(b.x + Math.sin(t * 1.1 + u.ph) * u.amp, b.y + Math.sin(t * 1.8 + u.ph) * .35, b.z + Math.cos(t * .9 + u.ph) * u.amp * .6);
+      f.material.emissiveIntensity = .7 + .55 * Math.sin(t * 3.4 + u.ph);
+    }
+  }
+  if (cave.visible && CV.portalMat) {
+    const pulse = CV.portalPulse == null ? .55 : CV.portalPulse;
+    CV.portalMat.emissiveIntensity = pulse * (1 + .22 * Math.sin(t * 3.1));
+    if (CV.portalGems) for (const gem of CV.portalGems) gem.material.emissiveIntensity = .85 + .45 * Math.sin(t * 4.2 + gem.userData.ph);
+  }
   if (W.fairies && meadow.visible) {
     for (const f of W.fairies) {
       const u = f.userData, b = u.base;
       f.position.set(b.x + Math.sin(t * 1.3 + u.ph) * u.amp, b.y + Math.sin(t * 2.1 + u.ph * 1.7) * .45, b.z + Math.cos(t * 1.1 + u.ph) * u.amp);
       f.material.emissiveIntensity = .8 + .5 * Math.sin(t * 5 + u.ph);
+    }
+  }
+  if (W.rainbowOrbs && meadow.visible) {
+    for (const orb of W.rainbowOrbs) orb.material.emissiveIntensity = orb.userData.base + .35 * Math.sin(t * 2.2 + orb.userData.ph);
+  }
+  if (W.meadowFlowers && meadow.visible) {
+    for (let i = 0; i < W.meadowFlowers.length; i++) W.meadowFlowers[i].rotation.z = Math.sin(t * 1.4 + i * .7) * .08;
+  }
+  if (W.meadowFlies && meadow.visible) {
+    for (const f of W.meadowFlies) {
+      const u = f.userData, a = t * .5 + u.ph, x = u.c.x + Math.sin(a) * 2.2, z = u.c.z + Math.cos(a * 1.2) * 1.8;
+      f.rotation.y = Math.atan2(x - f.position.x, z - f.position.z);
+      f.position.set(x, u.c.y + Math.sin(t * 1.6 + u.ph) * .35, z);
+      const fl = .3 + Math.abs(Math.sin(t * 14 + u.ph)) * .9;
+      if (u.wings) { u.wings[0].rotation.y = -fl; u.wings[1].rotation.y = fl; }
     }
   }
 }
@@ -1335,21 +1408,47 @@ function choose(opts, o) {
 
 /* soft challenge: after two wrong taps, wrong answers disappear so she can always move on */
 const lessonEl = $('#lesson');
-function showLesson(html) { lessonEl.innerHTML = html || ''; lessonEl.classList.toggle('on', !!html); }
+function showLesson(html) {
+  const on = !!html;
+  lessonEl.innerHTML = html || '';
+  lessonEl.classList.toggle('on', on);
+  if (on) sfx.lesson();
+}
 function hideLesson() { showLesson(''); }
 const PRAISE = ['Wonderful!', 'Magic!', 'You did it!', 'Beautiful!', 'Brave!', 'Sparkly!'];
+const PRAISE_IDS = ['praise1', 'praise2', 'praise3', 'praise4'];
+function setPortalGlow(v) { if (!CV) return; CV.portalPulse = v; if (CV.portalMat) CV.portalMat.emissiveIntensity = v; }
 function praise(text) {
-  praiseEl.textContent = text || pick(PRAISE);
-  praiseEl.classList.add('on'); sfx.sparkle();
-  return wait(700).then(() => { praiseEl.classList.remove('on'); });
+  const id = pick(PRAISE_IDS);
+  praiseEl.textContent = text || LINES[id] || pick(PRAISE);
+  praiseEl.classList.add('on'); sfx.sparkle(); sfx.bloom();
+  hold(Voice.play(id));
+  return wait(900).then(() => { praiseEl.classList.remove('on'); });
+}
+function veilSparks(n) {
+  for (let i = 0; i < (n || 14); i++) {
+    const s = el('div', 'spark');
+    s.style.left = (20 + Math.random() * 60) + '%';
+    s.style.top = (18 + Math.random() * 55) + '%';
+    s.style.animationDelay = (Math.random() * .35) + 's';
+    veilEl.appendChild(s);
+    setTimeout(() => s.remove(), 1100);
+  }
 }
 async function magicVeil(ms) {
-  ms = ms || 700; veilEl.classList.add('on'); sfx.whoosh(); sfx.sparkle();
-  await wait(ms * .55); veilEl.classList.remove('on'); await wait(ms * .35);
+  ms = ms || 800; veilEl.classList.add('on'); sfx.whoosh(); sfx.sparkle(); sfx.bloom();
+  veilSparks(16); setTimeout(() => { if (veilEl.classList.contains('on')) veilSparks(10); }, ms * .28);
+  await wait(ms * .55); veilEl.classList.remove('on'); await wait(ms * .4);
 }
 function sparkleBurst(at, n) {
   const p = typeof at === 'function' ? at() : at;
   emit('star', p, n || 12, { s: .85 }); emit('conf', p, n || 10, {});
+}
+function celebrateMagic() {
+  sfx.softYes(); sfx.bloom();
+  emit('conf', kid.at(), 18); emit('star', kid.at(), 12, { s: .9 });
+  bg(hop(kid, .35, 320, true));
+  return praise();
 }
 /* fairy dust that follows Collins while she walks in magical worlds */
 let dustT = 0;
@@ -1357,8 +1456,9 @@ function stepFairyDust(dt) {
   if (!(mode === 'play' || mode === 'rest')) return;
   if (!(cave.visible || meadow.visible)) return;
   if (!kid.g.visible || !kid.moving) return;
-  dustT -= dt; if (dustT > 0) return; dustT = .16;
-  emit('star', kid.mid(), 1, { s: .35, v: .25, up: .4 });
+  dustT -= dt; if (dustT > 0) return; dustT = .14;
+  emit('star', kid.mid(), 1, { s: .4, v: .28, up: .45 });
+  if (meadow.visible && Math.random() < .35) emit('conf', kid.at(), 1, { s: .5, v: .2 });
 }
 async function softChoose(opts, o) {
   const my = epoch; o = o || {};
@@ -1381,10 +1481,10 @@ async function softChoose(opts, o) {
     });
     if (my !== epoch) throw STOP;
     const chosen = live[pick];
-    if (chosen.ok) { sfx.softYes(); emit('conf', kid.at(), 16); emit('star', kid.at(), 10); await praise(); return chosen; }
+    if (chosen.ok) { await celebrateMagic(); return chosen; }
     wrongs++; sfx.softNo(); chosen.dead = true;
     hold(say(kid, 'try_again'));
-    await wait(650);
+    await wait(700);
   }
   throw STOP;
 }
@@ -1529,18 +1629,21 @@ function setWorldMood(kind) {
     sky.material.map.needsUpdate = true; sky.material.needsUpdate = true;
     hemi.color.set(0xb8fff5); hemi.groundColor.set(0x2a5a6a); hemi.intensity = 1.05;
     house.visible = false; street.visible = false;
+    Music.bpm = 112;
   } else if (kind === 'meadow') {
     scene.fog.color.set(0xd8ffe8); scene.fog.near = 25; scene.fog.far = 90;
     sky.material.map = tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5eb7f2'); g.addColorStop(.4, '#a8e7ff'); g.addColorStop(.7, '#ffe7a8'); g.addColorStop(1, '#ffd0e8'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
     sky.material.map.needsUpdate = true; sky.material.needsUpdate = true;
-    hemi.color.set(0xfff5d6); hemi.groundColor.set(0x8fd86a); hemi.intensity = 1.2;
+    hemi.color.set(0xfff5d6); hemi.groundColor.set(0x8fd86a); hemi.intensity = 1.25;
     house.visible = false; street.visible = false;
+    Music.bpm = 104;
   } else {
     scene.fog.color.set(0xd6efff); scene.fog.near = 70; scene.fog.far = 240;
     sky.material.map = tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a86e2'); g.addColorStop(.3, '#55aef2'); g.addColorStop(.46, '#a9dafb'); g.addColorStop(.5, '#d6efff'); g.addColorStop(1, '#d6efff'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
     sky.material.map.needsUpdate = true; sky.material.needsUpdate = true;
     hemi.color.set(0xe9f5ff); hemi.groundColor.set(0xd9d2bf); hemi.intensity = 1.15;
     house.visible = true; street.visible = true;
+    Music.bpm = 120;
   }
 }
 function reset(keep) {
@@ -1555,7 +1658,7 @@ function reset(keep) {
   BP.door(0); BP.arm.rotation.y = 0; BP.riders[1].g.visible = false; BP.driver.ry = 0; for (const m of BP.steps) m.emissiveIntensity = 0;
   for (const r of riders) { r.talk = 0; r.bub = null; }
   W.car.visible = false; marker.visible = false; handEl.classList.remove('on'); C.shake = 0;
-  school.visible = true; cave.visible = false; meadow.visible = false; if (CV && CV.portalMat) CV.portalMat.emissiveIntensity = .55; setWorldMood('day');
+  school.visible = true; cave.visible = false; meadow.visible = false; setPortalGlow(.55); setWorldMood('day');
   endEl.classList.remove('on');
   if (veilEl) veilEl.classList.remove('on');
   if (praiseEl) praiseEl.classList.remove('on');
@@ -1594,14 +1697,14 @@ async function play(opts) {
     showLesson('<span class="emo">🐬</span>dolphin');
     await softChoose([{ e: '🐬', t: 'dolphin', ok: true }, { e: '🦁', t: 'lion', ok: false }, { e: '🚌', t: 'bus', ok: false }]);
     gold(); hideLesson();
-    if (CV.portalMat) CV.portalMat.emissiveIntensity = 1.4;
+    setPortalGlow(1.45);
     face(kid, SCHOOL.x, SCHOOL.z - 3); await walkPath(kid, [[SCHOOL.x, SCHOOL.z - 1.2]], 3);
     shot(SHOTS.portal, .7); await say(kid, 'c_portal'); await say(unicorn, 'u_portal');
     const portalAt = () => { CV.portalDoor.getWorldPosition(_w); return new V3(_w.x, _w.y, _w.z); };
     await tapOn({ at: portalAt, r: 1.9, glow: CV.portalMat, min: 96, mark: { y: 2.9, ring: 1.15 } }, { hand: 1200 });
     gold(); sparkleBurst(() => kid.at(), 12); await magicVeil(900); await enterMeadow(my, gold); return;
   }
-  Voice.prepare(['c_hi', 'c_school', 'z_gm', 'c_gm', 'c_close', 'c_wait', 'z_ok', 'c_bus', 'c_myturn', 'd_gm', 'c_rail', 'n1', 'n2', 'n3', 'c_hidrv', 'u_sit', 'c_bye2', 'c_arrive', 'c_door2', 'u_word', 'c_schoolw', 'u_magic', 'c_cave', 'd_hi', 'd_word', 'c_dolphin', 'e_math', 'c_two', 'u_word2', 'c_uni', 'e_word', 'c_ele', 'c_yay', 'try_again', 'd_count', 'c_count', 'e_math2', 'e_math3', 'c_three', 'l_hi', 'c_lion', 'z_word', 'c_zebra', 'c_portal', 'u_portal', 'c_meadow', 'm_hi', 'c_done', 'praise1', 'praise2', 'praise3', 'praise4', 'c_sparkle', 'u_welcome']);
+  Voice.prepare(['c_hi', 'c_school', 'z_gm', 'c_gm', 'c_close', 'c_wait', 'z_ok', 'c_bus', 'c_myturn', 'd_gm', 'c_rail', 'n1', 'n2', 'n3', 'c_hidrv', 'u_sit', 'c_bye2', 'c_arrive', 'c_door2', 'u_word', 'c_schoolw', 'u_magic', 'c_cave', 'd_hi', 'd_word', 'c_dolphin', 'e_math', 'c_two', 'u_word2', 'c_uni', 'e_word', 'c_ele', 'c_yay', 'try_again', 'd_count', 'c_count', 'e_math2', 'e_math3', 'c_three', 'l_hi', 'c_lion', 'z_word', 'c_zebra', 'c_portal', 'u_portal', 'c_meadow', 'm_hi', 'c_done', 'praise1', 'praise2', 'praise3', 'praise4', 'c_sparkle', 'u_welcome', 'c_fairies', 'u_bloom']);
   const gold = () => star(lastTap.x, lastTap.y);
 
   /* 0. the pals cheer and run off down the street to catch the bus: they will be on it when it comes */
@@ -1741,7 +1844,7 @@ async function setupCaveCast() {
   dolphin.g.visible = true; dolphin.g.position.set(SCHOOL.x - .2, .35, SCHOOL.z + 1.1); dolphin.g.rotation.y = dolphin.yawTo = .35;
   lion.g.visible = false; zebra.g.visible = false; monkey.g.visible = false;
   kid.g.visible = true; kid.g.position.set(SCHOOL.x + 1.6, 0, SCHOOL.z + 4.8); kid.g.rotation.set(0, 0, 0);
-  if (CV.portalMat) CV.portalMat.emissiveIntensity = .35;
+  setPortalGlow(.35);
 }
 async function countShells(n, gold, my) {
   showLesson('<span class="emo">🐚</span>count ' + n);
@@ -1844,8 +1947,8 @@ async function runCaveJourney(my, gold) {
   gold(); hideLesson(); numPop(3, lastTap.x, lastTap.y); await say(kid, 'c_three'); sfx.sparkle();
 
   /* doorway deeper in the cave */
-  if (CV.portalMat) CV.portalMat.emissiveIntensity = 1.4;
-  sfx.sparkle(); sfx.whoosh();
+  setPortalGlow(1.45);
+  sfx.sparkle(); sfx.whoosh(); sfx.bloom();
   face(kid, SCHOOL.x, SCHOOL.z - 3); await walkPath(kid, [[SCHOOL.x, SCHOOL.z - 1.2]], 2.6);
   shot(SHOTS.portal, .7); await say(kid, 'c_portal'); await say(unicorn, 'u_portal');
   const portalAt = () => { CV.portalDoor.getWorldPosition(_w); return new V3(_w.x, _w.y, _w.z); };
@@ -1865,8 +1968,9 @@ async function enterMeadow(my, gold) {
   lion.g.position.set(MEADOW.x - 1.2, 0, MEADOW.z - 1.5); lion.yawTo = .2;
   zebra.g.position.set(MEADOW.x + 2.2, 0, MEADOW.z - 1.0); zebra.yawTo = -.3;
   shot(SHOTS.meadow, 1); cut(SHOTS.meadow);
-  sfx.yay(); sfx.chirp(); sfx.sparkle(); emit('conf', kid.at(), 22); sparkleBurst(kid.at(), 14);
-  await say(kid, 'c_meadow'); await say(unicorn, 'u_welcome'); bg(hop(kid, .5, 380)); bg(hop(unicorn, .4, 360));
+  sfx.yay(); sfx.chirp(); sfx.sparkle(); sfx.bloom(); emit('conf', kid.at(), 24); sparkleBurst(kid.at(), 16);
+  for (let i = 0; i < 18; i++) setTimeout(() => { if (my === epoch && W.fairies && W.fairies[i % W.fairies.length]) emit('star', W.fairies[i % W.fairies.length].getWorldPosition(_w).clone(), 2, { s: .55 }); }, i * 45);
+  await say(kid, 'c_meadow'); hold(say(kid, 'c_fairies')); await say(unicorn, 'u_welcome'); bg(hop(kid, .5, 380)); bg(hop(unicorn, .4, 360));
 
   /* zebra word + gallop sound */
   shot(SHOTS.meadowMid, .6); face(kid, zebra.g.position.x, zebra.g.position.z);
@@ -1911,16 +2015,18 @@ async function enterMeadow(my, gold) {
   softArrive();
 }
 function softArrive() {
-  mode = 'rest'; log('rest'); Music.level(.72); sfx.yay(); sfx.sparkle();
+  mode = 'rest'; log('rest'); Music.level(.68); Music.bpm = 100; sfx.yay(); sfx.sparkle(); sfx.bloom();
   arriveEl.classList.add('on');
-  for (let i = 0; i < 34; i++) setTimeout(() => { const s = el('div', 'fly', STAR), x = rnd(0, VW), y = rnd(-40, VH * .55); s.style.transform = `translate(${x}px,${y}px) scale(${rnd(.5, 1.25)})`; s.style.transition = 'transform 1.7s ease-in, opacity 1.7s'; hud.appendChild(s); requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${x + rnd(-70, 70)}px,${VH + 60}px) rotate(${rnd(-220, 220)}deg)`; })); setTimeout(() => s.remove(), 1800); }, i * 40);
+  for (let i = 0; i < 42; i++) setTimeout(() => { const s = el('div', 'fly', STAR), x = rnd(0, VW), y = rnd(-40, VH * .55); s.style.transform = `translate(${x}px,${y}px) scale(${rnd(.5, 1.25)})`; s.style.transition = 'transform 1.9s ease-in, opacity 1.9s'; hud.appendChild(s); requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${x + rnd(-80, 80)}px,${VH + 60}px) rotate(${rnd(-240, 240)}deg)`; })); setTimeout(() => s.remove(), 2000); }, i * 36);
+  sparkleBurst(kid.at(), 16);
   bg((async () => {
     const pals = [unicorn, elephant, lion, zebra].filter(a => a.g.visible);
     for (;;) {
-      await wait(rnd(2000, 3400));
+      await wait(rnd(1800, 3000));
       if (mode !== 'rest') return;
       partyPiece(pick(pals), true);
-      if (Math.random() < .45) sparkleBurst(pick(pals).at(), 6);
+      if (Math.random() < .55) sparkleBurst(pick(pals).at(), 7);
+      if (Math.random() < .3) sfx.chirp();
     }
   })());
 }
