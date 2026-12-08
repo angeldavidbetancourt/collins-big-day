@@ -379,11 +379,15 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
   ctx.lineCap = 'round';
   const photo = posed || sprite('char:' + kind);
   if (photo) {
-    const dw = s * (photo.width / photo.height);
-    ctx.fillStyle = 'rgba(40, 28, 20, .22)';
-    ctx.beginPath();
-    ctx.ellipse(0, 6, Math.max(18, dw * 0.34), Math.max(6, s * 0.055), 0, 0, Math.PI * 2);
-    ctx.fill();
+    const VIS = { collins: 1.4, zebra: 1.7, mia: 1.4, bear: 1.5, cat: 0.9, driver: 1.7 };
+    const dh = posed && o.worldTile && VIS[kind] ? o.worldTile * VIS[kind] : s;
+    const dw = dh * (photo.width / photo.height);
+    if (!posed) {
+      ctx.fillStyle = 'rgba(40, 28, 20, .22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 6, Math.max(18, dw * 0.34), Math.max(6, s * 0.055), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (o.glow) {
       ctx.strokeStyle = 'rgba(255, 208, 70, .95)';
       ctx.lineWidth = Math.max(3, s * 0.04);
@@ -396,7 +400,7 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.rotate(Math.sin(t * 8) * 0.05);
       if (!posed) ctx.translate((frame ? 1 : -1) * Math.min(3, s * 0.03), 0);
     }
-    ctx.drawImage(photo, -dw / 2, -s, dw, s);
+    ctx.drawImage(photo, -dw / 2, -dh, dw, dh);
     if (o.pack) {
       ctx.fillStyle = '#3b6fd6';
       ctx.strokeStyle = '#241433';

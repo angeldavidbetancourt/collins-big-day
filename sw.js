@@ -1,10 +1,12 @@
-const CACHE = 'collins-big-day-m1-v11';
+const CACHE = 'collins-big-day-m1-v12';
 const CORE = [
   './',
   './index.html',
   './css/game.css',
   './js/game.js',
   './js/world.js',
+  './js/kit.js',
+  './assets/art/world/manifest.json',
   './js/art.js',
   './js/audio.js',
   './js/phrases.js',
@@ -34,6 +36,8 @@ self.addEventListener('install', (event) => {
       'backgrounds/home_portrait.webp', 'backgrounds/home_landscape.webp',
     ];
     await cache.addAll(artCore.map((name) => './assets/art/' + name));
+    const kit = await fetch('./assets/art/world/manifest.json').then((res) => res.json());
+    await cache.addAll(kit.assets.map((asset) => './assets/art/world/' + asset.file));
     await self.skipWaiting();
   })());
 });
