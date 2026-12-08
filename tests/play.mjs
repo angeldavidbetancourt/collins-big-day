@@ -18,6 +18,7 @@ const VIEWPORTS = [
   { name: 'iphone-land', width: 844, height: 390 },
   { name: 'ipad', width: 820, height: 1180 },
   { name: 'ipad-land', width: 1180, height: 820 },
+  { name: 'ipad-1024', width: 1024, height: 1366 },
 ];
 
 function overlaps(a, b) {

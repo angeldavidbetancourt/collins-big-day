@@ -522,6 +522,77 @@ Peaks sit inside the older set (existing peaks −9.2 to −0.2 dB, median −2.
 
 Clean streak: 0.
 
+### Pass 10 — 2026-12-08 — light on the shapes, motion in the air
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (84 steps, no page error). Shots: `docs/screenshots/pass-10/`. Collins stays fully on screen at 390×844 and at 1024×1366.
+
+#### Creator
+Shapes now have a light side and a shadow side. Grass has many blades. Flowers and low bushes fill more of the ground. Pink and gold specks drift slowly. The cave has kelp and more bubbles.
+- Findings: It is still simple shapes, not a painted world prettier than Zelda. Friends still stand in one row. The flower, letter, shell, cat, ball, and moon are frosted emoji buttons on top of the picture. The cow button still floats in the bus window.
+- Verdict: notes
+
+#### Writer
+No new lines.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+The word pictures from pass 08 are still there. Nothing in the learning path changed.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Recorded lines still play. The needed list is empty.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Motion is slow sway and drift. Nothing flashes. Targets did not shrink.
+- Findings: None new.
+- Verdict: pass
+
+#### Child Psychologist
+No new feelings or pressure.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sounds. Drift is visual only.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The ground is busier in a calm way. She can still see everyone.
+- Findings: The emoji squares still look like buttons, not things in the grass or the sand. She does not walk between friends; they are shoulder to shoulder.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 183926ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+A bit warmer to look at. Still the same day.
+- Findings: Not yet the rich picture from the plan.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough passed at the five sizes, including 1024×1366. Unit tests passed.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new network, ads, or links.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same as pass 09. Characters stay fully visible at phone and at 1024×1366. Ambient motion is slower than three beats a second and turns off with calm colors or reduced motion.
+
+#### Fixes made
+- Fills use a light-to-shadow gradient instead of one flat color.
+- More grass, flowers, and bushes. A few petals drift. The cave grows kelp and more slow bubbles.
+- The play check now includes 1024×1366.
+
+Clean streak: 0.
+
+
 
 
 

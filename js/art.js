@@ -26,12 +26,42 @@ function outlined(ctx, fill, lw, draw) {
 }
 
 function ellipse(ctx, x, y, rx, ry, fill, lw) {
-  outlined(ctx, fill, lw, () => ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2));
+  rx = Math.max(0.5, rx);
+  ry = Math.max(0.5, ry);
+  let style = fill;
+  if (typeof fill === 'string' && fill[0] === '#') {
+    const g = ctx.createRadialGradient(x - rx * 0.35, y - ry * 0.4, Math.min(rx, ry) * 0.08, x + rx * 0.1, y + ry * 0.15, Math.max(rx, ry));
+    g.addColorStop(0, shadeHex(fill, 48));
+    g.addColorStop(0.55, fill);
+    g.addColorStop(1, shadeHex(fill, -30));
+    style = g;
+  }
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = style;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, lw * 0.4);
+  ctx.strokeStyle = shadeHex(fill, -50);
+  ctx.stroke();
 }
 
 function box(ctx, x, y, w, h, r, fill, lw) {
-  const rr = Math.min(r, w / 2, h / 2);
-  outlined(ctx, fill, lw, () => ctx.roundRect(x, y, w, h, rr));
+  const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  let style = fill;
+  if (typeof fill === 'string' && fill[0] === '#') {
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, shadeHex(fill, 28));
+    g.addColorStop(0.45, fill);
+    g.addColorStop(1, shadeHex(fill, -26));
+    style = g;
+  }
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, rr);
+  ctx.fillStyle = style;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, lw * 0.4);
+  ctx.strokeStyle = shadeHex(fill, -50);
+  ctx.stroke();
 }
 
 function shadow(ctx, x, y, w) {
@@ -1144,6 +1174,15 @@ export function drawBackground(ctx, area, w, h, t, reduced) {
   if (area === 'home' || area === 'school' || area === 'meadow' || area === 'play') {
     const n = area === 'meadow' ? 28 : area === 'play' ? 16 : 18;
     scatterFlowers(ctx, w, h, ground + 6, n, area.length * 3);
+    const bits = reduced ? 0 : 8;
+    for (let i = 0; i < bits; i++) {
+      const x = ((hash(i + 3) * w + t * (12 + i) ) % (w + 20)) - 10;
+      const y = ground * 0.35 + hash(i + 11) * (h * 0.25) + Math.sin(t * 0.6 + i) * 6;
+      ctx.fillStyle = i % 2 ? 'rgba(255, 180, 190, .55)' : 'rgba(255, 220, 120, .5)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 3, 2, t * 0.4 + i, 0, 7);
+      ctx.fill();
+    }
   }
 }
 
