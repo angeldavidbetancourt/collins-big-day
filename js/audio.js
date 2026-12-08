@@ -102,9 +102,13 @@ export function speak(id, speaker) {
     audio.volume = voiceGain();
     let done = false;
     const finish = () => { if (done) return; done = true; if (current === audio) current = null; resolve(); };
+    const fallback = () => {
+      if (current !== audio) return;
+      tts(text, who).then(finish);
+    };
     audio.onended = finish;
-    audio.onerror = () => { tts(text, who).then(finish); };
-    audio.play().catch(() => { tts(text, who).then(finish); });
+    audio.onerror = fallback;
+    audio.play().catch(fallback);
     setTimeout(finish, 12000);
   });
 }

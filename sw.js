@@ -1,4 +1,4 @@
-const CACHE = 'collins-big-day-m1-v1';
+const CACHE = 'collins-big-day-m1-v3';
 const CORE = [
   './',
   './index.html',
@@ -16,7 +16,13 @@ const CORE = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(CORE);
+    const list = await fetch('./assets/audio/clips.json').then((res) => res.json());
+    await cache.addAll(list.map((name) => './assets/audio/' + name));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {

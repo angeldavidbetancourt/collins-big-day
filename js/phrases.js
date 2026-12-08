@@ -168,6 +168,11 @@ export const LINES = {
   p_word: { speaker: 'Collins', text: 'You found the word!' },
   g_hug: { speaker: 'Zebra', text: 'I need a hug.' },
   g_willstop: { speaker: 'Sam', text: 'I will stop.' },
+  find_flower: { speaker: 'Collins', text: 'A flower!' },
+  find_mail: { speaker: 'Zebra', text: 'A letter for you!' },
+  find_shell: { speaker: 'Dolphin', text: 'A shiny shell!' },
+  find_ball: { speaker: 'Mia', text: 'A red ball!' },
+  find_moon: { speaker: 'Collins', text: 'The moon is up.' },
 };
 
 export const NUM_IDS = {

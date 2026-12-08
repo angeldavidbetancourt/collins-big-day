@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutCast, placeProps, occlusionList, rectInside, boxesOverlap, STAGE_SIZES, torsoPoint } from './layout.js';
+import { layoutCast, placeProps, placeFinds, occlusionList, rectInside, boxesOverlap, STAGE_SIZES, torsoPoint } from './layout.js';
 
 const AREAS = ['home', 'school', 'cave', 'meadow', 'play', 'night'];
 
@@ -35,6 +35,26 @@ test('cave pillars and other props never cover a character torso', () => {
         for (const s of named) {
           const t = torsoPoint(s);
           assert.ok(!(t.x >= p.x && t.x <= p.x + p.w && t.y >= p.y && t.y <= p.y + p.h));
+        }
+      }
+    }
+  }
+});
+
+test('finds stay on screen and off the cast', () => {
+  const areas = ['home', 'bus', 'school', 'cave', 'meadow', 'play', 'night'];
+  const counts = { home: 3, bus: 3, school: 4, cave: 5, meadow: 4, play: 4, night: 2 };
+  for (const stage of STAGE_SIZES) {
+    for (const area of areas) {
+      const { slots } = layoutCast(counts[area], stage.w, stage.h);
+      const finds = placeFinds(area, stage.w, stage.h, slots);
+      for (const f of finds) {
+        assert.ok(f.w >= 64 && f.h >= 64, `${area} ${stage.name} ${f.id}`);
+        assert.ok(f.x >= 0 && f.y >= 0 && f.x + f.w <= stage.w && f.y + f.h <= stage.h, `${area} ${f.id} off`);
+        for (const s of slots) {
+          const body = { x: s.x - s.w / 2, y: s.y - s.h, w: s.w, h: s.h };
+          const hit = f.x < body.x + body.w && f.x + f.w > body.x && f.y < body.y + body.h && f.y + f.h > body.y;
+          assert.equal(hit, false, `${area} ${stage.name} ${f.id} covers a friend`);
         }
       }
     }

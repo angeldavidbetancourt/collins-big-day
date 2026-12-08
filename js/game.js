@@ -1,6 +1,6 @@
 import { DAYS, FEELINGS, LINES, NUM_IDS, SCRIPTS, WORD_LINES, lineText } from './phrases.js';
 import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
-import { layoutCast, occlusionList, placeProps, torsoPoint } from './layout.js';
+import { layoutCast, occlusionList, placeFinds, placeProps, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
 import { butterfly, drawBackground, drawCharacter, drawProp } from './art.js';
@@ -75,6 +75,7 @@ let area = 'home';
 let mode = 'title';
 let actors = [];
 let props = [];
+let finds = [];
 let activeEpoch = 0;
 let currentDemo = null;
 let demoing = false;
@@ -194,14 +195,16 @@ function layout() {
       baseX: sl.x, baseY: sl.y, w: sl.w, h: sl.h,
       ox: prev ? prev.ox : 0,
       oy: prev ? prev.oy : 0,
+      dir: prev && prev.dir ? prev.dir : 1,
       mood: prev ? prev.mood : 'happy',
       glow: false,
     });
   });
   actors = next;
   clampPlayer();
-  const slots = actors.map(footSlot);
+  const slots = actors.map((a) => ({ x: a.baseX, y: a.baseY, w: a.w, h: a.h }));
   props = placeProps(area, w, h, slots);
+  finds = placeFinds(area, w, h, slots);
   placeHotspots();
 }
 
@@ -256,7 +259,57 @@ function placeHotspots() {
     }
     hotspots.appendChild(b);
   }
+  for (const f of finds) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hot find';
+    b.dataset.hit = '';
+    b.dataset.hitId = 'find-' + f.id;
+    b.style.left = f.x + 'px';
+    b.style.top = f.y + 'px';
+    b.style.width = f.w + 'px';
+    b.style.height = f.h + 'px';
+    b.setAttribute('aria-label', f.label);
+    b.textContent = FIND_FACE[f.id] || '✦';
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      say(f.line);
+    });
+    hotspots.appendChild(b);
+  }
 }
+
+const FIND_FACE = {
+  flower: '🌸', mail: '✉️', cow: '🐄', shell: '🐚', cat: '🐱', ball: '⚽', moon: '🌙',
+};
+
+const WORD_ICON = {
+  school: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 L24 8 L42 22 V40 H6Z" fill="#f6d7a8" stroke="#241433" stroke-width="2"/><path d="M4 22 L24 6 L44 22" fill="#e07a4a" stroke="#241433" stroke-width="2"/><rect x="20" y="28" width="8" height="12" fill="#8a5a3c"/></svg>',
+  bus: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="20" rx="4" fill="#ffd45a" stroke="#241433" stroke-width="2"/><rect x="10" y="16" width="10" height="8" fill="#9fd4ff"/><rect x="24" y="16" width="10" height="8" fill="#9fd4ff"/><circle cx="16" cy="34" r="3" fill="#241433"/><circle cx="32" cy="34" r="3" fill="#241433"/></svg>',
+  tree: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="26" width="6" height="14" fill="#8a5a3c"/><circle cx="24" cy="20" r="12" fill="#3fae5a" stroke="#241433" stroke-width="2"/></svg>',
+  sun: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="#ffe56a" stroke="#241433" stroke-width="2"/></svg>',
+  cat: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20 L14 8 L20 18" fill="#f4a259" stroke="#241433" stroke-width="2"/><path d="M38 20 L34 8 L28 18" fill="#f4a259" stroke="#241433" stroke-width="2"/><ellipse cx="24" cy="28" rx="14" ry="12" fill="#f4a259" stroke="#241433" stroke-width="2"/><circle cx="18" cy="27" r="2" fill="#241433"/><circle cx="30" cy="27" r="2" fill="#241433"/></svg>',
+  dolphin: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="26" rx="14" ry="8" fill="#3aa6dc" stroke="#241433" stroke-width="2"/><path d="M30 24 L42 22 L32 30Z" fill="#f7fbff" stroke="#241433" stroke-width="2"/></svg>',
+  unicorn: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="28" rx="12" ry="8" fill="#fff" stroke="#241433" stroke-width="2"/><path d="M28 18 L32 6 L36 18Z" fill="#ffd45a" stroke="#241433" stroke-width="2"/></svg>',
+  elephant: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="10" fill="#9aadc4" stroke="#241433" stroke-width="2"/><ellipse cx="12" cy="22" rx="7" ry="9" fill="#f2b6c6" stroke="#241433" stroke-width="2"/><ellipse cx="36" cy="22" rx="7" ry="9" fill="#f2b6c6" stroke="#241433" stroke-width="2"/></svg>',
+  lion: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="#e39b32" stroke="#241433" stroke-width="2"/><circle cx="24" cy="24" r="8" fill="#f6d7a2" stroke="#241433" stroke-width="2"/></svg>',
+  zebra: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="26" rx="14" ry="10" fill="#fff" stroke="#241433" stroke-width="2"/><path d="M16 20 v12 M24 18 v16 M32 20 v12" stroke="#241433" stroke-width="2"/></svg>',
+  map: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12 L18 16 L30 12 L40 16 V36 L30 32 L18 36 L8 32Z" fill="#d7f0c8" stroke="#241433" stroke-width="2"/></svg>',
+  pot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18 H34 L30 38 H18Z" fill="#c47a4a" stroke="#241433" stroke-width="2"/><rect x="12" y="14" width="24" height="6" rx="2" fill="#e7b08a" stroke="#241433" stroke-width="2"/></svg>',
+};
+
+function wordHtml(word) {
+  return `<span class="word-pic">${WORD_ICON[word] || ''}<strong>${word}</strong></span>`;
+}
+
+const GREET = {
+  zebra: ['z_gm', 'c_gm'],
+  mia: ['g_turns', 's_play'],
+  unicorn: ['u_sit', 's_sit'],
+  dolphin: ['d_hi', 'c_hi'],
+  lion: ['l_hi', 'c_lion'],
+  driver: ['d_gm', 'c_hidrv'],
+};
 
 let actorWait = null;
 function onActor(id) {
@@ -266,6 +319,15 @@ function onActor(id) {
     clearWaits();
     done(id);
     return;
+  }
+  if (!demoing && choices.childElementCount === 0) {
+    const pair = GREET[id];
+    if (pair) {
+      (async () => {
+        for (const line of pair) await say(line);
+      })();
+      return;
+    }
   }
   const last = onActor.last && onActor.last[id];
   if (last) say(last);
@@ -537,7 +599,7 @@ async function wordActivity(focus, promptLine) {
   const items = row.options.map((word) => ({
     id: 'word-' + word,
     label: word,
-    html: `<strong>${word}</strong>`,
+    html: wordHtml(word),
     correct: word === row.focus,
     wrong: word !== row.focus,
   }));
@@ -968,7 +1030,8 @@ function showStickers() {
     b.dataset.hit = '';
     b.dataset.hitId = 'book-' + id;
     b.setAttribute('aria-label', have ? id + ' sticker' : 'Sticker not yet');
-    b.textContent = have ? id : '···';
+    const faces = { heart: '❤️', apple: '🍎', bus: '🚌', shell: '🐚', star: '⭐', letter: 'A', flower: '🌸', moon: '🌙' };
+    b.innerHTML = have ? `<span class="sticker-face">${faces[id] || '⭐'}</span>` : '···';
     box.appendChild(b);
   }
 }
@@ -1034,27 +1097,55 @@ function paint(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   params.t = now / 1000;
   window.__collinsStickers = state.placed.map((id) => id.replace('place-', ''));
-  drawBackground(ctx, area, w, h, params.t, reducedMotion() || state.calm);
+  const calm = reducedMotion() || state.calm;
+  if (mode === 'title') {
+    drawBackground(ctx, 'home', w, h, params.t, calm);
+    const s = Math.max(56, Math.min(100, h * 0.36, w / 4.4));
+    const feet = Math.min(h - 8, h * 0.7);
+    drawCharacter(ctx, 'collins', w * 0.18, feet, s, { mood: 'happy', t: params.t, reduced: calm });
+    drawCharacter(ctx, 'zebra', w * 0.82, feet, s * 0.92, { mood: 'happy', t: params.t, reduced: calm });
+    if (!calm) {
+      butterfly(ctx, w * 0.34, h * 0.22, params.t, false);
+      butterfly(ctx, w * 0.7, h * 0.16, params.t + 1, false);
+    }
+    return;
+  }
+  drawBackground(ctx, area, w, h, params.t, calm);
   for (const p of props) drawProp(ctx, p);
-  if (!reducedMotion() && (area === 'meadow' || area === 'home')) {
-    butterfly(ctx, w * 0.3, h * 0.2, params.t, false);
-    butterfly(ctx, w * 0.7, h * 0.16, params.t + 1, false);
+  if (!calm && (area === 'meadow' || area === 'home')) {
+    butterfly(ctx, w * 0.3, h * 0.22, params.t, false);
+    butterfly(ctx, w * 0.72, h * 0.16, params.t + 1, false);
   }
   if (mode !== 'shells') {
     const drawList = actors.map((a) => ({ a, s: footSlot(a) })).sort((p, q) => p.s.y - q.s.y);
     for (const item of drawList) {
       const a = item.a;
       drawCharacter(ctx, a.kind, item.s.x, item.s.y, a.h, {
-        mood: a.mood, glow: a.glow, t: params.t, reduced: reducedMotion(), moving: a.id === 'collins' && (joy.dx || joy.dy || walk),
+        mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
+        moving: a.id === 'collins' && (joy.dx || joy.dy || walk),
       });
     }
   }
+  drawPortrait();
 }
 
 function drawPortrait() {
-  const r = countPortrait.getBoundingClientRect();
-  const sr = stage.getBoundingClientRect();
-  drawCharacter(ctx, 'collins', r.left - sr.left + r.width / 2, r.bottom - sr.top - 8, Math.min(96, r.height), { mood: 'happy', t: params.t, reduced: reducedMotion() });
+  const face = $('count-face');
+  if (!face || countLayer.hidden) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = face.clientWidth || 88;
+  const h = face.clientHeight || 112;
+  const pw = Math.floor(w * dpr);
+  const ph = Math.floor(h * dpr);
+  if (face.width !== pw || face.height !== ph) {
+    face.width = pw;
+    face.height = ph;
+  }
+  const c = face.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  const s = Math.min(w * 0.9, h * 0.78);
+  drawCharacter(c, 'collins', w / 2, h - 3, s, { mood: 'happy', t: params.t, reduced: reducedMotion() || state.calm });
 }
 
 function step(dt) {
@@ -1071,12 +1162,14 @@ function step(dt) {
     else { vx = dx / dist; vy = dy / dist; }
   }
   if (vx || vy) {
-    a.ox += vx * 220 * dt;
-    a.oy += vy * 220 * dt;
+    if (vx < -0.15) a.dir = -1;
+    else if (vx > 0.15) a.dir = 1;
+    a.ox += vx * 240 * dt;
+    a.oy += vy * 240 * dt;
     clampPlayer();
     placeHotspots();
     const foot = a.baseY + a.oy;
-    if ((area === 'home' || area === 'night') && foot > stage.clientHeight - 28 && performance.now() - safetyAt > 2000) {
+    if (area === 'home' && foot > stage.clientHeight - 28 && performance.now() - safetyAt > 2000) {
       safetyAt = performance.now();
       a.oy -= 48;
       clampPlayer();
@@ -1138,6 +1231,7 @@ window.__collins = {
   openBreak: () => openBreak(false),
   showShells(n) {
     area = 'cave';
+    buildDaypath();
     countLayer.hidden = false;
     hotspots.hidden = true;
     setMode('shells');
@@ -1287,4 +1381,3 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
-countPortrait.innerHTML = '<svg viewBox="0 0 64 80" aria-hidden="true"><circle cx="32" cy="28" r="16" fill="#f6c9a8"/><path d="M16 70 Q32 40 48 70" fill="#2447b8"/><circle cx="32" cy="18" r="8" fill="#6b3d22"/></svg>';

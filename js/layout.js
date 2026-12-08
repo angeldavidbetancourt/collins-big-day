@@ -84,33 +84,14 @@ export function layoutCast(n, stageW, stageH) {
   return { sprite, slots, rows };
 }
 
+/** Scenery is painted in art.js behind the cast, so props no longer sit in a thin strip. */
 const DECOR = {
-  home: [
-    { id: 'house', kind: 'house', fx: 0.06, w: 120, h: 78 },
-    { id: 'tree-l', kind: 'tree', fx: 0.42, w: 70, h: 64 },
-    { id: 'tree-r', kind: 'tree', fx: 0.78, w: 64, h: 60 },
-  ],
-  school: [
-    { id: 'school', kind: 'school', fx: 0.08, w: 150, h: 80 },
-    { id: 'tree', kind: 'tree', fx: 0.72, w: 68, h: 62 },
-  ],
-  cave: [
-    { id: 'pillar-l', kind: 'pillar', fx: 0.02, w: 34, h: 72 },
-    { id: 'pillar-r', kind: 'pillar', fx: 0.9, w: 34, h: 72 },
-    { id: 'rock', kind: 'rock', fx: 0.46, w: 46, h: 26 },
-  ],
-  meadow: [
-    { id: 'rainbow', kind: 'rainbow', fx: 0.28, w: 180, h: 70 },
-    { id: 'tree', kind: 'tree', fx: 0.05, w: 64, h: 58 },
-  ],
-  play: [
-    { id: 'swing', kind: 'swing', fx: 0.06, w: 70, h: 64 },
-    { id: 'slide', kind: 'slide', fx: 0.78, w: 78, h: 60 },
-  ],
-  night: [
-    { id: 'house', kind: 'house', fx: 0.1, w: 130, h: 80 },
-    { id: 'moon', kind: 'moon', fx: 0.75, w: 48, h: 48 },
-  ],
+  home: [],
+  school: [],
+  cave: [],
+  meadow: [],
+  play: [],
+  night: [],
   bus: [],
 };
 
@@ -157,6 +138,68 @@ export function occlusionList(slots, props) {
     }
   }
   return hits;
+}
+
+const FINDS = {
+  home: [
+    { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.08, fy: 0.8 },
+    { id: 'mail', line: 'find_mail', label: 'Letter', fx: 0.8, fy: 0.72 },
+  ],
+  bus: [
+    { id: 'cow', line: 'd_moo', label: 'Cow', fx: 0.18, fy: 0.04 },
+  ],
+  school: [
+    { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.1, fy: 0.8 },
+  ],
+  cave: [
+    { id: 'shell', line: 'find_shell', label: 'Shell', fx: 0.74, fy: 0.78 },
+  ],
+  meadow: [
+    { id: 'cat', line: 'w_cat', label: 'Cat', fx: 0.78, fy: 0.8 },
+    { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.1, fy: 0.78 },
+  ],
+  play: [
+    { id: 'ball', line: 'find_ball', label: 'Ball', fx: 0.22, fy: 0.78 },
+  ],
+  night: [
+    { id: 'moon', line: 'find_moon', label: 'Moon', fx: 0.68, fy: 0.04 },
+  ],
+};
+
+function topLeftOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/** Big tappable things in the open part of a scene. Skip any that would cover a friend. */
+export function placeFinds(area, stageW, stageH, slots) {
+  const size = 64;
+  const placed = [];
+  const bodies = (slots || []).map((sl) => ({
+    x: sl.x - sl.w / 2 - 8,
+    y: sl.y - sl.h - 8,
+    w: sl.w + 16,
+    h: sl.h + 16,
+  }));
+  for (const spec of FINDS[area] || []) {
+    const tries = [
+      [spec.fx, spec.fy],
+      [spec.fx, 0.86],
+      [0.06, 0.84],
+      [0.84, 0.84],
+      [spec.fx, 0.06],
+    ];
+    for (const [fx, fy] of tries) {
+      const x = Math.round(Math.max(4, Math.min(stageW - size - 4, fx * Math.max(0, stageW - size))));
+      const y = Math.round(Math.max(4, Math.min(stageH - size - 4, fy * Math.max(0, stageH - size))));
+      const rect = { id: spec.id, line: spec.line, label: spec.label, x, y, w: size, h: size };
+      if (x < 0 || y < 0 || x + size > stageW || y + size > stageH) continue;
+      if (bodies.some((b) => topLeftOverlap(rect, b))) continue;
+      if (placed.some((p) => topLeftOverlap(rect, p))) continue;
+      placed.push(rect);
+      break;
+    }
+  }
+  return placed;
 }
 
 /** Stage sizes we promise to support (chrome already removed). */
