@@ -436,4 +436,73 @@ Same as pass 07, and the word turn now has a picture with the word. Find targets
 
 Clean streak: 0.
 
+### Pass 09 — 2026-12-08 — a hello back
+
+Played the whole day at the four sizes (84 steps, no page error). Shots: `docs/screenshots/pass-09/`. Tapping Zebra ends on "Good morning!" Mia ends on "Can I play too?" The driver ends on "Hello, bus driver!" The cow in the window says "I see a cow!" The friend speaks first: Zebra and Collins share "Good morning!" Mia says "My turn, your turn!" then Collins says "Can I play too?" Unicorn says "Sit by me!" then Collins says "Hi, can I sit here?" Dolphin says "Hello, friend!" then Collins says "Hi! I'm Collins!" Lion says "Roar! I am a lion!" then Collins says "Lion!" The driver says "Good morning! Hop on!" then Collins says "Hello, bus driver!" All of those lines already have recordings. A tap while a choice is open still answers the choice.
+
+#### Creator
+The friends answer when she pokes them, in two beats, with words she already hears.
+- Findings: It is two fixed lines, not a longer talk. Sam, Jo, Rio, and the elephant do not have a hello pair, because no recorded line fits without turning the tap into a quiz. The pictures are the pass 08 pictures.
+- Verdict: notes
+
+#### Writer
+The pairs keep the same sentences as the rest of the day. Zebra and Collins both say "Good morning!" which she can echo.
+- Findings: The pairs are short on purpose.
+- Verdict: notes
+
+#### Teacher
+She hears a friend first, then a line she can use. No new quiz.
+- Findings: None in the learning path.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+A character speaks first. The reply is a whole phrase. Repeating is not wrong. No new ids.
+- Findings: Sam, Jo, and Rio still have no greeting of their own.
+- Verdict: notes
+
+#### Occupational Therapist
+Tap targets did not move or shrink.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+She can greet someone without it being a test. If a choice is open, the tap still answers that choice.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+Every greeting line already has a recording, so the hello does not drop into device speech. The second line starts when the first ends, so they do not stack. The five find lines from pass 08 are still unrecorded.
+- Findings: Those five lines are the remaining voice gap.
+- Verdict: notes
+
+#### Kid Playtester
+Tapping Zebra, Mia, the driver, and the cow put the expected sentence in the caption.
+- Findings: Nothing new to look at. The day looks like pass 08.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 183807ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Hearing both sides of "Good morning!" is something she can try at the table.
+- Findings: The pictures are still simple.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough still 84 steps, no page error. Unit tests pass.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No new outbound behavior.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Unchanged from pass 08. Greetings reuse recorded lines and do not add a wrong answer.
+
+#### Fixes made
+- Tapping Zebra, Mia, Unicorn, Dolphin, Lion, or the driver, when no choice is waiting, plays a two-line hello. The friend speaks first.
+
+Clean streak: 0.
+
+
 

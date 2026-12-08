@@ -302,6 +302,15 @@ function wordHtml(word) {
   return `<span class="word-pic">${WORD_ICON[word] || ''}<strong>${word}</strong></span>`;
 }
 
+const GREET = {
+  zebra: ['z_gm', 'c_gm'],
+  mia: ['g_turns', 's_play'],
+  unicorn: ['u_sit', 's_sit'],
+  dolphin: ['d_hi', 'c_hi'],
+  lion: ['l_hi', 'c_lion'],
+  driver: ['d_gm', 'c_hidrv'],
+};
+
 let actorWait = null;
 function onActor(id) {
   if (actorWait && actorWait.id === id) {
@@ -310,6 +319,15 @@ function onActor(id) {
     clearWaits();
     done(id);
     return;
+  }
+  if (!demoing && choices.childElementCount === 0) {
+    const pair = GREET[id];
+    if (pair) {
+      (async () => {
+        for (const line of pair) await say(line);
+      })();
+      return;
+    }
   }
   const last = onActor.last && onActor.last[id];
   if (last) say(last);
