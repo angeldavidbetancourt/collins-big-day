@@ -1909,4 +1909,73 @@ Yes on phone and tablet for Collins and the friends staying on screen and at lea
 
 Clean streak: 0. The bus, the path, the hall door, the cache, and the title are in place. The dolphin is still not standing at the water, so this pass is not clean.
 
+### Pass 30 — 2026-12-08 — the dolphin swims, and the hall wall is a hallway
+
+Played the whole day at the five sizes (96 steps, no page error). Phone and tablet shots: `docs/screenshots/kit/`.
+
+#### Creator
+The dolphin is in a round pool, with the near rocks in front of her tail and her face above the water. She bobs. Collins, the unicorn, the elephant, the lion, and the mermaid stay outside the pool and on the screen. The school wall by the door has a window, a bulletin board of drawings with no words, and two plants. A second cubby row sits above the hall when there is room, and it stops before the corner buttons. The hall is larger on a tablet.
+- Findings: None worth another change. The other two cave pools are scenery at the sides.
+- Verdict: pass
+
+#### Writer
+No new sentence. The mermaid and the teacher still use their recordings.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She still watches, then takes her turn. The dolphin is the one she walks up to in the cave.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+No phrase id changed. The bulletin board has pictures and no words to read.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Targets stay at least 64px. The pool does not cover a friend. Reduced motion keeps the dolphin still.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+She can wander. The dolphin is easy to see in the water. Nothing is timed.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+On the phone and the tablet she can see the dolphin in the pool, and the hall has a window and drawings by the door.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`. `monkey ok in 194886ms`. No page errors.
+- Verdict: pass
+
+#### Parent
+I looked at the phone and the tablet for every place. The yard, the bus, the meadow, the playground, and the night cottage are unchanged and still clear. The dolphin is in the water. The empty hall wall has things to look at. I would leave this build as the one she plays.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+96 steps. The pool stays inside the phone and the tablet in the layout test. The cache name matches the stored files.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No new network. The drawings on the board are painted in the game. They are not fetched.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Yes on phone and tablet. Collins and the friends stay on screen and at least 64px. The dolphin is not hidden. The break pillow stays out.
+
+#### Fixes made
+- Put the dolphin in a larger pool that stays fully on screen, with a gentle bob and the near rocks in front of her.
+- Filled the hall wall with a window, a wordless bulletin board, plants, and a second cubby row, and zoomed the hall on a tablet.
+
+Clean streak: 1. This pass is clean. The two open items from the last review are done, and the other places still read clearly.
+
+
 

@@ -363,7 +363,10 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
   const mood = o.mood || 'happy';
   const t = o.t || 0;
   const reduced = !!o.reduced;
-  const bob = reduced ? 0 : Math.sin(t * (o.moving ? 8 : 2.2) + x * 0.015) * (o.moving ? 4.2 : 1.5);
+  const bob = o.swim
+    ? (reduced ? 0 : Math.sin(t * 1.5) * 5.5)
+    : (reduced ? 0 : Math.sin(t * (o.moving ? 8 : 2.2) + x * 0.015) * (o.moving ? 4.2 : 1.5));
+  const sway = o.swim && !reduced ? Math.sin(t * 1.05) * 3 : 0;
   const phase = (t + (Math.abs(x) % 19) * 0.13) % 5.4;
   const blink = !reduced && phase > 5.15;
   const lw = Math.max(1.6, s * 0.028);
@@ -372,7 +375,7 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
   // Kit drop-in: char:<kind>:<front|back|right>:<0|1>. Left uses the right frame, flipped.
   const posed = sprite('char:' + kind + ':' + facing + ':' + frame) || sprite('char:' + kind + ':' + facing);
   ctx.save();
-  ctx.translate(x, y + bob);
+  ctx.translate(x + sway, y + bob);
   const sit = o.seated ? sprite('char:' + kind + ':sit') : null;
   if (sit) {
     const tile = o.worldTile || s;
