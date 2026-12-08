@@ -144,6 +144,7 @@ const FINDS = {
   home: [
     { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.08, fy: 0.8 },
     { id: 'mail', line: 'find_letter', label: 'Letter', fx: 0.8, fy: 0.72 },
+    { id: 'bear', line: 'f_hug', label: 'Bear', fx: 0.94, fy: 0.9 },
   ],
   bus: [
     { id: 'cow', line: 'd_moo', label: 'Cow', fx: 0.18, fy: 0.04 },
@@ -156,12 +157,15 @@ const FINDS = {
   ],
   meadow: [
     { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.5, fy: 0.88 },
+    { id: 'cat', line: 'w_cat', label: 'Cat', fx: 0.32, fy: 0.94 },
+    { id: 'puppy', line: 's_share', label: 'Puppy', fx: 0.7, fy: 0.94 },
   ],
   play: [
     { id: 'ball', line: 'find_ball', label: 'Ball', fx: 0.22, fy: 0.78 },
   ],
   night: [
     { id: 'moon', line: 'find_moon', label: 'Moon', fx: 0.86, fy: 0.05 },
+    { id: 'bear', line: 'f_hug', label: 'Bear', fx: 0.46, fy: 0.96 },
   ],
 };
 
@@ -171,7 +175,7 @@ function topLeftOverlap(a, b) {
 
 /** Big tappable things in the open part of a scene. Skip any that would cover a friend. */
 export function placeFinds(area, stageW, stageH, slots) {
-  const size = 64;
+  const size = Math.round(Math.max(64, Math.min(104, Math.min(stageW, stageH) * 0.11)));
   const placed = [];
   const bodies = (slots || []).map((sl) => ({
     x: sl.x - sl.w / 2 - 8,

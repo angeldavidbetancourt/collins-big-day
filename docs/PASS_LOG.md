@@ -871,11 +871,75 @@ Characters stay fully visible, including Collins, at phone, phone landscape, tab
 
 Clean streak: 0.
 
+### Pass 15 — 2026-12-08 — cows, cat, moon, and the hug bear
 
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (84 steps, no page error). Shots: `docs/screenshots/pass-15/`. The drifting cows are clipped to the inner window glass, so they slide in from behind the frame and stand in the grass. The meadow cat is the painted tabby, and tapping her says "Cat!" The puppy stands with her when there is room, and tapping him says "Let's share!" Bedtime uses the moon in the painting: the extra moon prop is gone, and a soft glow sits on that crescent. The superhero bear is on the rug at home and at night. Tapping him says "I need a hug."
 
+#### Creator
+The four pictures that were wrong now match the paintings. The cows are outside the bus. The cat and the puppy are in the meadow. One moon glows in the bedroom window. The bear is a toy she can hug.
+- Findings: The bear is still small next to Collins. On a wide screen she stands at the foot of the bed, on the rug, which reads, and the bear between them is easy to miss. The cows sit a little high in the field.
+- Verdict: notes
 
+#### Writer
+No new sentences. The cat uses "Cat!" The puppy uses "Let's share!" The bear uses "I need a hug." The moon still says "The moon is up."
+- Findings: None.
+- Verdict: pass
 
+#### Teacher
+The word cat on the choice button is the same painted cat. She can also find that cat in the meadow.
+- Findings: On a short landscape meadow the puppy does not fit beside the friends, so the sharing tap is missing there. The cat still fits.
+- Verdict: notes
 
+#### Speech-Language Pathologist
+The same recorded lines play. Tapping does not demand an answer.
+- Findings: None.
+- Verdict: pass
 
+#### Occupational Therapist
+Targets stay at least 64px. The moon glow does not flash. Reduced motion parks the cows inside the glass instead of sliding them.
+- Findings: The bear and the cat are large enough to tap and still small to see on a big screen.
+- Verdict: notes
+
+#### Child Psychologist
+The bear is a comfort toy in both the morning garden and the bedroom, and he says the same hug line she already has.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sounds.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+She can tap the cat, the cow in the window, the moon, and the bear. Nothing covers a friend. Collins stays on screen.
+- Findings: The puppy is absent on phone landscape. The bear is the smallest thing in the bedroom.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports (phone, phone landscape, tablet, tablet landscape), every scene. `monkey ok in 183841ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+The bedroom has one moon, and the toy she can hug is in the room.
+- Findings: Worth opening. The bear could be easier to notice.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough passed at all five sizes, including 1024×1366. Cat, puppy, and bear are in the offline cache with the other characters.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+New images are same-origin files. No new network, ads, or links.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Collins and everyone she talks to stay fully on screen at phone, phone landscape, tablet, and 1024×1366. The moon target is the painted moon. The cat target is the painted cat. Motion still stops when reduced.
+
+#### Fixes made
+- Clipped the drifting cows to the window opening so they pass behind the frame.
+- Put the painted cat in the meadow as the tap for "Cat!" and the puppy beside her for "Let's share!"
+- Pointed the bedtime glow at the painting's own moon and removed the extra moon prop.
+- Put the superhero bear on the rug at home and at night. He says "I need a hug."
+
+Clean streak: 0. The bear is still easy to miss, and the puppy drops out of the short landscape meadow.
 
 

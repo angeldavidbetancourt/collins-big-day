@@ -246,6 +246,22 @@
    "bytes": 62914
   },
   {
+   "file": "characters/cat.webp",
+   "what": "Orange tabby kitten, sitting",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 551,
+   "height": 800,
+   "bytes": 63460
+  },
+  {
+   "file": "characters/puppy.webp",
+   "what": "Friendly golden puppy, standing",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 662,
+   "height": 789,
+   "bytes": 62354
+  },
+  {
    "file": "props/flower.webp",
    "what": "Pink daisy-like flower",
    "type": "prop (transparent, cropped to bounds)",
