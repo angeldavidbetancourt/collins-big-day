@@ -121,9 +121,10 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   grid-template-columns: 96px 1fr;
   gap: 8px;
   padding: 8px;
-  background: rgba(255, 248, 238, .96);
+  background: linear-gradient(#fff6ea, #f6e2c4);
 }
-#count-portrait { align-self: end; min-width: 72px; min-height: 72px; }
+#count-portrait { align-self: end; min-width: 72px; min-height: 72px; display: grid; place-items: end center; }
+#count-face { width: 88px; height: 112px; display: block; }
 #shell-tray {
   display: flex;
   flex-wrap: wrap;
@@ -183,8 +184,8 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
-  min-height: 1.25em;
 }
+#caption:empty { display: none; }
 #choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice {
   min-height: var(--tap);
@@ -208,13 +209,26 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   position: absolute;
   inset: 0;
   z-index: 8;
-  background: rgba(255, 248, 238, .97);
+  background: #fff8ee;
   display: flex;
   flex-direction: column;
   padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   overflow: auto;
 }
-#title { align-items: center; justify-content: space-between; text-align: center; }
+#title {
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  background: linear-gradient(
+    #fff8ee 0%,
+    rgba(255, 248, 238, .96) 14%,
+    rgba(255, 248, 238, .12) 30%,
+    rgba(255, 248, 238, .08) 58%,
+    rgba(255, 248, 238, .96) 76%,
+    #fff8ee 100%
+  );
+}
+#title .tag, #title h1 { text-shadow: 0 0 12px #fff8ee, 0 1px 0 #fff8ee; }
 #title h1 { font-size: clamp(40px, 8vw, 72px); line-height: .95; margin: 8px 0; color: var(--sky); }
 #title h1 span { display: block; color: var(--coral); }
 .tag { font-size: 20px; margin: 0; }
@@ -275,7 +289,9 @@ body.motion #bubbles i:nth-child(3) { animation-delay: 2s; }
   font-size: 28px;
   font-weight: 800;
 }
+#break-pal { width: 150px; height: 84px; display: block; }
 #bubbles { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.sticker-face { font-size: 42px; line-height: 1.1; display: block; }
 .bubble {
   width: 68px; height: 68px; border-radius: 50%;
   background: rgba(255,255,255,.35);

@@ -194,6 +194,7 @@ function layout() {
       baseX: sl.x, baseY: sl.y, w: sl.w, h: sl.h,
       ox: prev ? prev.ox : 0,
       oy: prev ? prev.oy : 0,
+      dir: prev && prev.dir ? prev.dir : 1,
       mood: prev ? prev.mood : 'happy',
       glow: false,
     });
@@ -968,7 +969,8 @@ function showStickers() {
     b.dataset.hit = '';
     b.dataset.hitId = 'book-' + id;
     b.setAttribute('aria-label', have ? id + ' sticker' : 'Sticker not yet');
-    b.textContent = have ? id : '···';
+    const faces = { heart: '❤️', apple: '🍎', bus: '🚌', shell: '🐚', star: '⭐', letter: 'A', flower: '🌸', moon: '🌙' };
+    b.innerHTML = have ? `<span class="sticker-face">${faces[id] || '⭐'}</span>` : '···';
     box.appendChild(b);
   }
 }
@@ -1034,27 +1036,55 @@ function paint(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   params.t = now / 1000;
   window.__collinsStickers = state.placed.map((id) => id.replace('place-', ''));
-  drawBackground(ctx, area, w, h, params.t, reducedMotion() || state.calm);
+  const calm = reducedMotion() || state.calm;
+  if (mode === 'title') {
+    drawBackground(ctx, 'home', w, h, params.t, calm);
+    const s = Math.max(56, Math.min(100, h * 0.36, w / 4.4));
+    const feet = Math.min(h - 8, h * 0.7);
+    drawCharacter(ctx, 'collins', w * 0.18, feet, s, { mood: 'happy', t: params.t, reduced: calm });
+    drawCharacter(ctx, 'zebra', w * 0.82, feet, s * 0.92, { mood: 'happy', t: params.t, reduced: calm });
+    if (!calm) {
+      butterfly(ctx, w * 0.34, h * 0.22, params.t, false);
+      butterfly(ctx, w * 0.7, h * 0.16, params.t + 1, false);
+    }
+    return;
+  }
+  drawBackground(ctx, area, w, h, params.t, calm);
   for (const p of props) drawProp(ctx, p);
-  if (!reducedMotion() && (area === 'meadow' || area === 'home')) {
-    butterfly(ctx, w * 0.3, h * 0.2, params.t, false);
-    butterfly(ctx, w * 0.7, h * 0.16, params.t + 1, false);
+  if (!calm && (area === 'meadow' || area === 'home')) {
+    butterfly(ctx, w * 0.3, h * 0.22, params.t, false);
+    butterfly(ctx, w * 0.72, h * 0.16, params.t + 1, false);
   }
   if (mode !== 'shells') {
     const drawList = actors.map((a) => ({ a, s: footSlot(a) })).sort((p, q) => p.s.y - q.s.y);
     for (const item of drawList) {
       const a = item.a;
       drawCharacter(ctx, a.kind, item.s.x, item.s.y, a.h, {
-        mood: a.mood, glow: a.glow, t: params.t, reduced: reducedMotion(), moving: a.id === 'collins' && (joy.dx || joy.dy || walk),
+        mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
+        moving: a.id === 'collins' && (joy.dx || joy.dy || walk),
       });
     }
   }
+  drawPortrait();
 }
 
 function drawPortrait() {
-  const r = countPortrait.getBoundingClientRect();
-  const sr = stage.getBoundingClientRect();
-  drawCharacter(ctx, 'collins', r.left - sr.left + r.width / 2, r.bottom - sr.top - 8, Math.min(96, r.height), { mood: 'happy', t: params.t, reduced: reducedMotion() });
+  const face = $('count-face');
+  if (!face || countLayer.hidden) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = face.clientWidth || 88;
+  const h = face.clientHeight || 112;
+  const pw = Math.floor(w * dpr);
+  const ph = Math.floor(h * dpr);
+  if (face.width !== pw || face.height !== ph) {
+    face.width = pw;
+    face.height = ph;
+  }
+  const c = face.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  const s = Math.min(w * 0.9, h * 0.78);
+  drawCharacter(c, 'collins', w / 2, h - 3, s, { mood: 'happy', t: params.t, reduced: reducedMotion() || state.calm });
 }
 
 function step(dt) {
@@ -1071,12 +1101,14 @@ function step(dt) {
     else { vx = dx / dist; vy = dy / dist; }
   }
   if (vx || vy) {
-    a.ox += vx * 220 * dt;
-    a.oy += vy * 220 * dt;
+    if (vx < -0.15) a.dir = -1;
+    else if (vx > 0.15) a.dir = 1;
+    a.ox += vx * 240 * dt;
+    a.oy += vy * 240 * dt;
     clampPlayer();
     placeHotspots();
     const foot = a.baseY + a.oy;
-    if ((area === 'home' || area === 'night') && foot > stage.clientHeight - 28 && performance.now() - safetyAt > 2000) {
+    if (area === 'home' && foot > stage.clientHeight - 28 && performance.now() - safetyAt > 2000) {
       safetyAt = performance.now();
       a.oy -= 48;
       clampPlayer();
@@ -1138,6 +1170,7 @@ window.__collins = {
   openBreak: () => openBreak(false),
   showShells(n) {
     area = 'cave';
+    buildDaypath();
     countLayer.hidden = false;
     hotspots.hidden = true;
     setMode('shells');
@@ -1287,4 +1320,3 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
-countPortrait.innerHTML = '<svg viewBox="0 0 64 80" aria-hidden="true"><circle cx="32" cy="28" r="16" fill="#f6c9a8"/><path d="M16 70 Q32 40 48 70" fill="#2447b8"/><circle cx="32" cy="18" r="8" fill="#6b3d22"/></svg>';

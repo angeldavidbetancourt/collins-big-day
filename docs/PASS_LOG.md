@@ -258,3 +258,109 @@ All 11 personas: nothing new. This is the fifth pass in a row with nothing new w
 - Fixes made: none
 
 The monkey script has been run on this build (seed 2696, phone and tablet, both orientations), including a full few-minute pass and a later pass after the design-guide changes. Those runs reported no page errors, stuck screens, or hidden characters. A harness run is not a filled pass. The latest raw result is `docs/screenshots/m1/monkey-report.json`.
+
+The clean streak from passes 02–06 is reset. Those passes re-checked the day strip and errors. They did not hold the game to a finished, delightful day. The next pass is 07.
+
+### Pass 07 — 2026-12-08 — storybook places, and the recorded voices
+
+Played the whole day in Playwright at 390×844, 844×390, 820×1180, and 1180×820 (84 steps, no page error). Shots: `docs/screenshots/pass-07/`. Incoming art was flat blobs on an empty green field. This pass repaints the places and installs the 107 new recordings.
+
+#### Creator
+Home now has a house, a path, flowers, and a road. The bus has seats and a window with hills, a barn, and cows. The cave has sand, light, and crystals. The meadow has a rainbow and a cat. Night is a bedroom with a moon in the window. Collins has a cape, a bow, and a star on her shirt. The zebra, unicorn, dolphin, elephant, and lion read as those animals.
+- Findings: It is still bold outlined clip-art, not a rich painted world. The grass under the friends is a big empty stage. Nothing she walks up to answers her. The title's Play button sits between Collins and the zebra, which is a nice hello, and the world behind the headline is washed out.
+- Verdict: notes
+
+#### Writer
+The bedroom no longer says "Uh oh! Too close to the road!" Bedtime is a room, not a street. Every recorded line matches the phrase bank word for word, including `u_cat` ("Can you find the word cat?").
+- Findings: Friends still speak in single captions and yellow buttons. Tapping someone outside a prompt replays one line. That is not a back-and-forth. `u_cat` was already in `docs/voice-lines-needed.json`; it was not missing.
+- Verdict: notes
+
+#### Teacher
+Counting shows Collins herself beside the shells, with the cave marked on the day strip. The meadow has a visible cat for the word cat.
+- Findings: Word choices are still the printed word alone (`school`, `bus`, `tree`). She is five and the day is supposed to need almost no reading. The cat cannot be tapped.
+- Verdict: notes
+
+#### Speech-Language Pathologist
+Scripts are unchanged and now play as recordings, so the wording and the voice stay fixed. Repeating a line is still allowed. Show me again is still there.
+- Findings: A modeled break reuses `s_break` and `f_happy`. Those clips are Collins and Zebra. The dolphin's own line `f_notgood` is the dolphin. Same phrase, same voice is what the guide asks for, so no new ids were added.
+- Verdict: notes
+
+#### Occupational Therapist
+Targets stay large. The break still pauses and returns. Motion is a slow bob, and blinks are rare. Calm colors and reduced motion still cut the extra motion.
+- Findings: The break now shows a zebra sitting, which matches "A friend sits with you." The friend is always that zebra, even when the dolphin was the one who needed the break.
+- Verdict: notes
+
+#### Child Psychologist
+Feelings still have a face, a body cue, and a next step. "No thank you" and "I'm still using it" are still real choices. Nothing praises sitting still or eye contact.
+- Findings: None beyond the break friend always being the zebra.
+- Verdict: notes
+
+#### Sound and Music Director
+Listened by measuring every new file against the 56 clips already in the game, then played the routing in the browser.
+- New cast, and it matches the older voices: Collins Jessica, Unicorn Bella, Dolphin Sarah, Zebra Will, Elephant George, Lion Liam, Driver Brian, Mia Lily, Jo River, Sam Chris.
+- Loudness: new median peak −2.9 dB, existing median peak −2.7 dB. New mean loudness −22.1 dB, existing −21.2 dB. The hottest new peak is −0.5 dB (`n5`); the hottest old peak is −0.2 dB (`u_bloom`). No file was turned down. Nothing is a jump louder than the clips she already hears.
+- Timing: almost no lead-in silence (median 0, max 0.11s). Trailing quiet is about 0.26s, the same as the older clips. Shortest new line `w_bus` is 0.60s. Longest, `s_using`, is 2.74s. Endings are not chopped.
+- Overlap: `say` waits until the clip ends, so lines do not stack. Music on the break starts after "I need a break." and "You took care of yourself!" The chime stays quieter than the voice.
+- A real bug: if a new line replaced a clip before `play()` finished, the failure started device speech on top of the new recording. A replaced clip no longer does that.
+- Check: all 162 phrase lines request their mp3 and none call `speechSynthesis`. `e_math2` spoken by Unicorn still uses `e_math2_u.mp3`. `u_cat`, `n4`, `song_wheels`, `s_break`, `g_willstop`, and `d_song` decode. All 163 files load.
+- Verdict: notes
+
+#### Kid Playtester
+The places are easier to tell apart. Collins looks like the same girl on the title, in the world, and next to the shells. The playground has a swing, a short slide, and a ball.
+- Findings: She can walk, and the ground does not answer. Word buttons are words. The cave animals are clear and still stand in one row.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 183681ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Worth sitting beside her more than the blob build was. The voices are the recorded ones, not a different robot voice every launch. Nothing leaves the device.
+- Findings: It is still a row of activities on illustrated backdrops, not yet an adventure she would ask to replay for the world itself.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough 84 steps at all four sizes, no page error. The service worker cache is `collins-big-day-m1-v3` and now precaches every file in `clips.json`, so a later offline open has the recordings. The star was drawn at her feet because the star path ignored its position; it sits on her shirt. The shell portrait is the same drawing as the rest of the day, and it fits in the frame.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No ads, purchases, outbound links, chat, or data sent away. The new audio is same-origin files. Not described as therapy.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Phone and tablet, after this pass.
+- [x] Collins fully visible, including the cave
+- [x] Everyone she talks to fully on screen
+- [x] Countables not hidden behind her
+- [x] Targets at least 44×44 CSS px (day tiles); main controls stay larger
+- [x] Activities start with a model; Show me again is in the header
+- [x] A miss glows the answer
+- [x] Phrases stay the same; a character speaks first; tap replays; repeats are not punished; single words stay
+- [x] Recorded clips play when the file exists; the needed list is empty
+- [x] Day map shows here, done, and next, and every tile is fully on screen
+- [x] Scene changes speak a heads-up and fade
+- [x] Break, map, replay, and home stay put
+- [x] Break says "I need a break.", pauses, and returns
+- [x] Break stays calm
+- [x] Three story breaks (dolphin, unicorn, Mia)
+- [x] Feelings have face, body cue, phrase, and next step; no wrong answer
+- [x] No sudden loud sound, voice above music, no fast flashing
+- [x] Calm colors and reduced motion cut extra motion
+- [x] Two misses reveal and move on; no buzzer, red X, timer, or game over
+- [x] Levels step 3 up / 2 down and stay on the device
+- [x] Praise names the act; nothing praises compliance
+- [x] Skip, replay, and "no" are available; sharing is hands-on
+- [x] Not described as therapy
+- [x] No ads, purchases, links out, chat, or analytics
+- [x] No autoplay and no "keep playing" nag
+
+#### Fixes made
+- Repainted every place and the cast: house and path at home, bus seats and a moving window, cave sand and crystals, meadow rainbow and cat, playground swing and slide, a bedroom at night.
+- Collins's star draws on her shirt. Her eyes stay open except for a short blink. The shell tray shows that same Collins, and the day strip stays on the cave.
+- Walking to the bottom of the bedroom no longer says she is too close to the road. That line is only for the road at home.
+- The title shows the morning, with Collins and the zebra beside Play. The break shows a zebra sitting with her.
+- Installed 107 recordings as `assets/audio/{id}.mp3` and listed them in `clips.json` (163 clips). `docs/voice-lines-needed.md` and `.json` are empty. `u_cat` was already in the json and now has `u_cat.mp3`.
+- A clip that is replaced before it starts no longer falls through to device speech.
+- Offline install caches the clip list.
+
+Clean streak: 0. This pass is not clean. The world is still simple, words are still text, and a walk does not find anything.
+

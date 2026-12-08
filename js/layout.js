@@ -84,33 +84,14 @@ export function layoutCast(n, stageW, stageH) {
   return { sprite, slots, rows };
 }
 
+/** Scenery is painted in art.js behind the cast, so props no longer sit in a thin strip. */
 const DECOR = {
-  home: [
-    { id: 'house', kind: 'house', fx: 0.06, w: 120, h: 78 },
-    { id: 'tree-l', kind: 'tree', fx: 0.42, w: 70, h: 64 },
-    { id: 'tree-r', kind: 'tree', fx: 0.78, w: 64, h: 60 },
-  ],
-  school: [
-    { id: 'school', kind: 'school', fx: 0.08, w: 150, h: 80 },
-    { id: 'tree', kind: 'tree', fx: 0.72, w: 68, h: 62 },
-  ],
-  cave: [
-    { id: 'pillar-l', kind: 'pillar', fx: 0.02, w: 34, h: 72 },
-    { id: 'pillar-r', kind: 'pillar', fx: 0.9, w: 34, h: 72 },
-    { id: 'rock', kind: 'rock', fx: 0.46, w: 46, h: 26 },
-  ],
-  meadow: [
-    { id: 'rainbow', kind: 'rainbow', fx: 0.28, w: 180, h: 70 },
-    { id: 'tree', kind: 'tree', fx: 0.05, w: 64, h: 58 },
-  ],
-  play: [
-    { id: 'swing', kind: 'swing', fx: 0.06, w: 70, h: 64 },
-    { id: 'slide', kind: 'slide', fx: 0.78, w: 78, h: 60 },
-  ],
-  night: [
-    { id: 'house', kind: 'house', fx: 0.1, w: 130, h: 80 },
-    { id: 'moon', kind: 'moon', fx: 0.75, w: 48, h: 48 },
-  ],
+  home: [],
+  school: [],
+  cave: [],
+  meadow: [],
+  play: [],
+  night: [],
   bus: [],
 };
 
