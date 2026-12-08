@@ -1148,4 +1148,272 @@ Collins and the friends she still needs stay on screen. Rio leaves only after hi
 
 Clean streak: 1.
 
+### Pass 19 — 2026-12-08 — clean play
+
+Played the whole day again at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (85 steps, no page error). Shots: `docs/screenshots/pass-19/`. Same build as pass 18. I looked at the sideways meadow and the school. The meadow opens with four friends and the cat. The puppy still arrives on the next turn, in Rio's place. School shows the flower and the four friends on the open floor.
+
+#### Creator
+The paintings, the letter pictures, and the puppy's turn are doing the job they were added for.
+- Findings: None worth changing for her.
+- Verdict: pass
+
+#### Writer
+No new sentences.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+Watch then play, picture with the word, and the letter-sound pairs are still in the cave.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Same phrases. Recorded lines still play. The five new letter lines are still the listed device-voice fallbacks.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Targets stay large. The short meadow does not pile the puppy on a friend.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+No wrong answer on feelings, sharing, or the hug. Rio can say hello before he steps aside.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new or sudden sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Nothing hidden, stuck, or off the screen in the scene checks.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 184145ms`. No page errors. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: pass
+
+#### Parent
+Worth the same calm visit as the last build.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+85 steps, five sizes, no page error.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No new network, ads, or links.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same yes marks as pass 18, on phone and tablet.
+
+#### Fixes made
+- None. Nothing new was worth changing for her.
+
+Clean streak: 2.
+
+### Pass 20 — 2026-12-08 — clean play
+
+Played the whole day again at the five sizes (85 steps, no page error). Shots: `docs/screenshots/pass-20/`. I watched the bus, the bedroom, and the meadow through the run. Cows stay in the window. One moon glows. The bear is on the rug. Friends stay clear of each other.
+
+#### Creator
+No picture is failing her.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Writer
+Lines are stable.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+The day still models, then lets her try, then shows the answer after two misses.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Phrase ids are unchanged. Repeating a line is still fine.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Break, map, and the move pad stay where they were. Targets stay at least 64px.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+The hug, the break, and "no thank you" are still real choices.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+Voice, music, and effects are still separate. Nothing flashes.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Random taps did not stick a screen or hide a character.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 184006ms`. No page errors. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: pass
+
+#### Parent
+The visit is the same calm day.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+85 steps at all five sizes.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No ads, purchases, outbound links, or data sent away.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Phone and tablet still match the list from pass 18.
+
+#### Fixes made
+- None.
+
+Clean streak: 3.
+
+### Pass 21 — 2026-12-08 — clean play
+
+Played the whole day again at the five sizes (85 steps, no page error). Shots: `docs/screenshots/pass-21/`. Scene report had no failures. The cave, the bus, and bedtime still read clearly, and the letter buttons still show the painted apple, dog, egg, fish, and hat.
+
+#### Creator
+Nothing in the pictures needs a change for her.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Writer
+No wording change.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+Counting, letters, words, and sharing are still modeled first.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The same line still means the same thing.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Tap targets and the break stay comfortable.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+Choices still include "no thank you" and the hug.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No sudden sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The monkey did not get stuck or lose a character.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 184090ms`. No page errors. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: pass
+
+#### Parent
+Still a calm day beside her.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+85 steps, empty failure list, five sizes.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No ads, links, or data sent away.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Unchanged from pass 18, and still yes on phone and tablet.
+
+#### Fixes made
+- None.
+
+Clean streak: 4.
+
+### Pass 22 — 2026-12-08 — clean play
+
+Played the whole day again at the five sizes (85 steps, no page error). Shots: `docs/screenshots/pass-22/`. I looked at bedtime and the bus. The moon in the painting is the one that glows. The bear stands on the rug. The cows are in the grass behind the window, and Collins, the driver, and the unicorn stand in the aisle.
+
+#### Creator
+The day looks whole.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Writer
+No new line.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She can still watch, then tap the picture that matches the word.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Recorded clips still win when a file exists.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Nothing new is small, loud, or fast.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+The bedroom bear is still the hug, not a quiz.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+Quiet, as before.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Another full monkey, still clear.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 183937ms`. No page errors. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: pass
+
+#### Parent
+I would leave this build as the one she plays.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+85 steps at all five sizes.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+Still private and offline besides her own files.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Yes on phone and tablet, same as pass 18.
+
+#### Fixes made
+- None.
+
+Clean streak: 5.
+
 
