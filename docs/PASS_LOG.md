@@ -504,5 +504,24 @@ Unchanged from pass 08. Greetings reuse recorded lines and do not add a wrong an
 
 Clean streak: 0.
 
+### Voice drop — 2026-12-08 — nine recordings
+
+Not a play pass. The nine files are installed and wired. Exact text and speaker come from the archive manifest.
+
+- `find_flower` Collins, "A flower!"
+- `find_letter` Collins, "A letter for you!" This replaces the unrecorded id `find_mail`.
+- `find_shell` Collins, "A shiny shell!"
+- `find_ball` Collins, "A red ball!"
+- `find_moon` Collins, "The moon is up."
+- `hello_sam` Sam, "Hi Collins! Want to play?"
+- `hello_jo` Jo, "Hi! I like your star."
+- `hello_rio` Rio, "Hi! Let's take turns."
+- `hello_elephant` Elephant, "Hello, friend! Can you help me, please?"
+
+Peaks sit inside the older set (existing peaks −9.2 to −0.2 dB, median −2.8). The hottest new peak is `find_letter` at −0.5 dB. Nothing was turned down. In the browser, each of the nine calls its mp3 and none calls device speech. Sam, Jo, Rio, and the elephant say their hello first when no choice is waiting. The needed list is empty again.
+
+Clean streak: 0.
+
+
 
 
