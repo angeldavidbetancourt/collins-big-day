@@ -732,6 +732,75 @@ Same checks. The break still says "I need a break.", pauses, and returns. The pi
 
 Clean streak: 0.
 
+### Pass 13 — 2026-12-08 — one moon in the window
+
+Played the whole day at the five sizes (84 steps, no page error). Shots: `docs/screenshots/pass-13/`. Bedtime has one moon, and it sits in the window. That moon is the tap.
+
+#### Creator
+The window reads as one night sky now.
+- Findings: The moon is still a simple disc. The rest of the day is unchanged from pass 12: shaded shapes, not a painted world prettier than Zelda. The bus cow is still a separate cow in the window.
+- Verdict: notes
+
+#### Writer
+No new lines. The moon still says "The moon is up."
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+One countable moon, and it is the one she taps.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Same line, same id.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The moon target stays at least 64px and on screen.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+Nothing new.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+She no longer sees two moons.
+- Findings: The picture is still simple. Friends are small on a big tablet sky.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 183729ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Bedtime is less confusing.
+- Findings: Not yet the rich adventure.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough passed.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new outbound behavior.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same checks. One moon, fully tappable, not covering Collins or Zebra.
+
+#### Fixes made
+- Removed the extra moon painted in the window. The moon she taps is the moon in the glass, placed so it sits inside the pane on a phone.
+
+Clean streak: 0. Passes 10 through 13 each still have something worth doing. The streak does not move. A further pass that only recolors shapes would not be a real step, and calling it clean would be false.
+
+
 
 
 

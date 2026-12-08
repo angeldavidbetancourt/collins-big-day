@@ -869,15 +869,6 @@ function drawNight(ctx, w, h, t, reduced) {
   ctx.clip();
   ctx.fillStyle = '#1d3a66';
   ctx.fillRect(winX, winY, winW, winH);
-  const pulse = reduced ? 1 : 0.85 + Math.sin(t * 0.6) * 0.15;
-  ctx.fillStyle = `rgba(244, 240, 200, ${0.35 * pulse})`;
-  ctx.beginPath();
-  ctx.arc(winX + winW * 0.62, winY + winH * 0.42, 22, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = '#f4f0c8';
-  ctx.beginPath();
-  ctx.arc(winX + winW * 0.62, winY + winH * 0.42, 12, 0, 7);
-  ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#f6e7cf';
   ctx.fillRect(winX - 8, winY + 8, 10, winH - 10);

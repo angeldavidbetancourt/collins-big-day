@@ -162,7 +162,7 @@ const FINDS = {
     { id: 'ball', line: 'find_ball', label: 'Ball', fx: 0.22, fy: 0.78 },
   ],
   night: [
-    { id: 'moon', line: 'find_moon', label: 'Moon', fx: 0.68, fy: 0.04 },
+    { id: 'moon', line: 'find_moon', label: 'Moon', fx: 0.86, fy: 0.05 },
   ],
 };
 
