@@ -167,6 +167,21 @@ for (const vp of VIEWPORTS) {
   });
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__collins);
+  const dayProblems = await page.evaluate(() => {
+    const problems = [];
+    const tiles = [...document.querySelectorAll('#daypath .day')];
+    if (tiles.length !== 7) problems.push('day strip has ' + tiles.length);
+    for (const el of tiles) {
+      const r = el.getBoundingClientRect();
+      const label = el.querySelector('span')?.textContent || el.dataset.hitId;
+      if (r.width < 44 || r.height < 44) problems.push(`day small ${label} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
+        problems.push(`day clipped ${label}`);
+      }
+    }
+    return problems;
+  });
+  for (const problem of dayProblems) findings.push(`${vp.name} title ${problem}`);
 
   for (const area of AREAS) {
     const sceneErrorsBefore = errors.length;

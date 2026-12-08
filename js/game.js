@@ -414,7 +414,7 @@ async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
   return false;
 }
 
-function renderShellButtons(groups, nextIndex) {
+function renderShellButtons(groups, nextIndex, glyph) {
   shellTray.innerHTML = '';
   let total = 0;
   groups.forEach((g, i) => {
@@ -424,22 +424,23 @@ function renderShellButtons(groups, nextIndex) {
     b.className = 'shell' + (i < nextIndex ? ' got' : '');
     b.dataset.hit = '';
     b.dataset.hitId = 'shell-' + i;
-    b.setAttribute('aria-label', g === 1 ? 'Shell' : g + ' shells');
-    b.textContent = g === 1 ? '🐚' : String(g);
+    const one = glyph === 'cow' ? 'Cow' : glyph === 'tree' ? 'Tree' : 'Shell';
+    b.setAttribute('aria-label', g === 1 ? one : g + ' ' + one.toLowerCase() + 's');
+    b.textContent = g === 1 ? (glyph === 'cow' ? '🐄' : glyph === 'tree' ? '🌳' : '🐚') : String(g);
     if (i === nextIndex) b.dataset.wait = '1';
     shellTray.appendChild(b);
   });
   return total;
 }
 
-async function countActivity(n, praise, sticker) {
+async function countActivity(n, praise, sticker, glyph) {
   countLayer.hidden = false;
   hotspots.hidden = true;
   setMode('shells');
   await sleep(40);
   const slots = countSlots(shellTray.clientWidth || 200, shellTray.clientHeight || 160, 80);
   const groups = packCount(Math.min(20, n), Math.max(1, slots));
-  renderShellButtons(groups, -1);
+  renderShellButtons(groups, -1, glyph);
   const buttons = () => [...shellTray.querySelectorAll('button')];
   setDemo(async () => {
     await say('g_count');
@@ -460,7 +461,7 @@ async function countActivity(n, praise, sticker) {
   await say('g_yourturn');
   let run = 0;
   for (let i = 0; i < groups.length; i++) {
-    renderShellButtons(groups, i);
+    renderShellButtons(groups, i, glyph);
     await new Promise((resolve) => {
       shellTray.querySelector(`[data-hit-id="shell-${i}"]`).addEventListener('click', () => resolve(), { once: true });
     });
@@ -468,7 +469,7 @@ async function countActivity(n, praise, sticker) {
     const id = NUM_IDS[run];
     if (id) await say(id);
   }
-  renderShellButtons(groups, groups.length);
+  renderShellButtons(groups, groups.length, glyph);
   await say(praise);
   celebrate(praise, sticker);
   const sum = groups.reduce((a, b) => a + b, 0);
@@ -683,7 +684,7 @@ async function playBus(ok) {
   await runDemo();
   await say('c_wave');
   const n = rung('counting', state.skills.counting.level).n;
-  await countActivity(Math.min(n, 12), 'p_count', 'bus');
+  await countActivity(Math.min(n, 12), 'p_count', 'bus', 'cow');
   if (!ok()) return;
   await say('u_sit');
   await say('s_sit');
@@ -759,6 +760,7 @@ async function playMeadow(ok) {
   await say('m_hi');
   await say('z_word');
   await wordActivity('zebra', 'z_word'); if (!ok()) return;
+  await wordActivity('cat', 'u_cat'); if (!ok()) return;
   const share = await shareChoice('jo'); if (!ok()) return;
   if (share.id === 'share-yes') {
     await say('s_share');
@@ -1031,7 +1033,8 @@ function paint(now) {
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   params.t = now / 1000;
-  drawBackground(ctx, area, w, h, params.t, reducedMotion());
+  window.__collinsStickers = state.placed.map((id) => id.replace('place-', ''));
+  drawBackground(ctx, area, w, h, params.t, reducedMotion() || state.calm);
   for (const p of props) drawProp(ctx, p);
   if (!reducedMotion() && (area === 'meadow' || area === 'home')) {
     butterfly(ctx, w * 0.3, h * 0.2, params.t, false);
