@@ -664,6 +664,75 @@ Same checks. Staggered friends stay fully visible. Tap targets stay at least 64p
 
 Clean streak: 0.
 
+### Pass 12 — 2026-12-08 — the friend who needed the break
+
+Played the whole day at the five sizes (84 steps, no page error). Shots: `docs/screenshots/pass-12/`. The home break shows Zebra. A break opened in the cave shows the dolphin (`iphone-break-dolphin.png`). The bus break shows the unicorn, school and the playground show Mia, and the meadow and bedtime show Zebra. When the story models a break, that friend is the one on the screen (dolphin, unicorn, or Mia). The words stay "I need a break." and "A friend sits with you."
+
+#### Creator
+The sitter is the same drawing as the friend in the world, not a separate sticker.
+- Findings: The dolphin reads a little like a fish at this size. The two moons at bedtime are still there. The world is still simple shaded shapes.
+- Verdict: notes
+
+#### Writer
+No new sentences. The break lines are the ones already recorded.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+The model and the picture match: the dolphin who said they needed a break is the one sitting there.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Same phrase, and the friend who said it is visible. No new ids.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The break is still calm. The sitter does not bounce if calm colors or reduced motion is on.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+Whoever needed the rest is the one who sits down. Her own button in a place brings that place's friend.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The break lines are still the recordings. No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Home break is Zebra. Cave break is the blue dolphin.
+- Findings: Two moons. The bus cow is still separate from the scrolling cows.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 184033ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+The break picture now agrees with the story.
+- Findings: The day is still not a lush painted adventure.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough and unit tests passed. The sitter is drawn with the same character function as the world.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new outbound behavior.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same checks. The break still says "I need a break.", pauses, and returns. The picture matches the friend.
+
+#### Fixes made
+- The break draws the friend who needed it. Her own button uses the friend for that place. A modeled break uses that character.
+
+Clean streak: 0.
+
+
 
 
 

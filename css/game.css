@@ -295,7 +295,7 @@ body.motion #bubbles i:nth-child(3) { animation-delay: 2s; }
   font-size: 28px;
   font-weight: 800;
 }
-#break-pal { width: 150px; height: 84px; display: block; }
+#break-face { width: 180px; height: 140px; display: block; }
 #bubbles { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .sticker-face { font-size: 42px; line-height: 1.1; display: block; }
 .bubble {

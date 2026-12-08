@@ -444,7 +444,7 @@ async function feelingsCheck(friend) {
   if (f.next) await say(f.next);
   if (f.next === 's_break') {
     inviteBreak(true);
-    await openBreak(true);
+    await openBreak(true, friend);
     inviteBreak(false);
     if (who) who.mood = 'happy';
     await say('f_happy');
@@ -686,7 +686,7 @@ async function modeledBreak(friend, ok) {
   });
   await runDemo();
   if (ok && !ok()) { inviteBreak(false); return; }
-  await openBreak(true);
+  await openBreak(true, friend);
   inviteBreak(false);
   const a = actor(friend);
   if (a) a.mood = 'happy';
@@ -994,7 +994,13 @@ function showDone() {
 }
 
 let breakResolve = null;
-async function openBreak(fromStory) {
+let breakPal = 'zebra';
+function comfortFriend() {
+  const map = { cave: 'dolphin', bus: 'unicorn', school: 'mia', play: 'mia', meadow: 'zebra', night: 'zebra', home: 'zebra' };
+  return map[area] || 'zebra';
+}
+async function openBreak(fromStory, friend) {
+  breakPal = friend || comfortFriend();
   const gen = ++breakGen;
   paused = true;
   inBreakVoice = true;
@@ -1159,6 +1165,28 @@ function paint(now) {
     }
   }
   drawPortrait();
+  drawBreakPal();
+}
+
+function drawBreakPal() {
+  const face = $('break-face');
+  const layer = $('break');
+  if (!face || !layer || layer.hidden) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = face.clientWidth || 180;
+  const h = face.clientHeight || 140;
+  const pw = Math.floor(w * dpr);
+  const ph = Math.floor(h * dpr);
+  if (face.width !== pw || face.height !== ph) {
+    face.width = pw;
+    face.height = ph;
+  }
+  const c = face.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  drawCharacter(c, breakPal, w / 2, h - 6, Math.min(h * 0.92, 130), {
+    mood: 'calm', t: params.t, reduced: reducedMotion() || state.calm,
+  });
 }
 
 function drawPortrait() {
