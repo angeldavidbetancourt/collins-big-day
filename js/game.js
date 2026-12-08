@@ -75,6 +75,8 @@ let area = 'home';
 let mode = 'title';
 let actors = [];
 const away = new Set();
+let morning = null;
+let fromOpening = false;
 let props = [];
 let finds = [];
 let activeEpoch = 0;
@@ -320,7 +322,7 @@ function placeHotspots() {
     }
     hotspots.appendChild(b);
   }
-  for (const f of finds) {
+  if (!morning) for (const f of finds) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'hot find';
@@ -338,6 +340,7 @@ function placeHotspots() {
     });
     hotspots.appendChild(b);
   }
+  if (morning && morning.target) placeMorningTarget();
 }
 
 function propIcon(name) {
@@ -785,49 +788,337 @@ async function offerLeave(ok, next, label, html) {
   main.classList.remove('fade');
 }
 
-async function playHome(ok) {
-  await say('c_hi'); if (!ok()) return;
-  await say('c_school'); if (!ok()) return;
-  await feelingsCheck('zebra'); if (!ok()) return;
-  const share = await shareChoice('mia'); if (!ok()) return;
-  if (share.id === 'share-yes') {
-    await say('s_share');
-    await giveItems('🍎', 2, 'apple');
-  } else {
-    await say('s_using');
-    await say('p_words');
-    celebrate('p_words', 'heart');
+const MORNING_STEPS = [
+  { id: 'wake', label: 'Morning' },
+  { id: 'pack', label: 'Backpack' },
+  { id: 'door', label: 'Door' },
+  { id: 'path', label: 'Path' },
+  { id: 'road', label: 'Road' },
+  { id: 'wait', label: 'Wait' },
+  { id: 'bus', label: 'Bus' },
+  { id: 'steps', label: 'Steps' },
+];
+
+function showMorningSteps(id) {
+  const list = $('steps');
+  if (!list) return;
+  list.hidden = false;
+  list.innerHTML = '';
+  let seen = true;
+  for (const step of MORNING_STEPS) {
+    const li = document.createElement('li');
+    if (step.id === id) { li.className = 'on'; seen = false; li.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+    else if (seen) li.className = 'done';
+    li.textContent = step.label;
+    list.appendChild(li);
   }
-  if (!ok()) return;
-  caption.textContent = 'Tap Zebra';
-  await waitActor('zebra'); if (!ok()) return;
-  onActor.last = { ...(onActor.last || {}), zebra: 'z_gm' };
+}
+
+function hideMorningSteps() {
+  const list = $('steps');
+  if (list) { list.hidden = true; list.innerHTML = ''; }
+}
+
+function placeMorningTarget() {
+  const t = morning && morning.target;
+  if (!t) return;
+  const old = hotspots.querySelector('[data-hit-id="' + t.id + '"]');
+  if (old) old.remove();
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'hot wait glow-next';
+  b.dataset.wait = '1';
+  b.dataset.hit = '';
+  b.dataset.hitId = t.id;
+  b.style.left = t.x + 'px';
+  b.style.top = t.y + 'px';
+  b.style.width = t.w + 'px';
+  b.style.height = t.h + 'px';
+  b.setAttribute('aria-label', t.label);
+  b.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const done = morning && morning.resolve;
+    morning.target = null;
+    morning.resolve = null;
+    b.remove();
+    if (done) done();
+  });
+  hotspots.appendChild(b);
+}
+
+function waitSpot(id, label, fx, fy) {
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  const size = Math.max(64, Math.min(96, h * 0.16));
+  const x = Math.max(4, Math.min(w - size - 4, fx * w - size / 2));
+  const y = Math.max(4, Math.min(h - size - 4, fy * h - size / 2));
+  return new Promise((resolve) => {
+    morning.target = { id, label, x, y, w: size, h: size };
+    morning.resolve = resolve;
+    placeMorningTarget();
+  });
+}
+
+async function glide(id, fx, fy) {
+  const a = actor(id);
+  if (!a) return;
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  const tx = Math.max(a.w / 2 + 4, Math.min(w - a.w / 2 - 4, fx * w));
+  const ty = Math.max(a.h + 4, Math.min(h - 4, fy * h));
+  const x0 = a.baseX + a.ox;
+  const y0 = a.baseY + a.oy;
+  const calm = reducedMotion() || state.calm;
+  const ms = calm || fast ? 180 : 900;
+  morning.walking = !calm;
+  morning.walkingId = id;
+  a.dir = tx < x0 ? -1 : 1;
+  const t0 = performance.now();
+  await new Promise((resolve) => {
+    function tick(now) {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = k * k * (3 - 2 * k);
+      a.ox = x0 + (tx - x0) * e - a.baseX;
+      a.oy = y0 + (ty - y0) * e - a.baseY;
+      if (!calm && id === 'collins' && morning) {
+        morning.blooms.push({ x: a.baseX + a.ox, y: a.baseY + a.oy - 4, born: now });
+        if (morning.blooms.length > 18) morning.blooms.shift();
+      }
+      if (k < 1) requestAnimationFrame(tick);
+      else resolve();
+    }
+    requestAnimationFrame(tick);
+  });
+  morning.walking = false;
+  morning.walkingId = '';
+  placeHotspots();
+}
+
+function drawMorning(ctx, w, h, calm) {
+  const t = params.t || 0;
+  if (morning.showDoor) {
+    const x = w * 0.68;
+    const y = h * 0.08;
+    const dw = Math.max(64, Math.min(92, w * 0.2));
+    const dh = dw * 1.45;
+    ctx.fillStyle = '#e7d3b0';
+    ctx.fillRect(x, y, dw, dh);
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, dw, dh);
+    ctx.fillStyle = '#9fd4ff';
+    ctx.fillRect(x + dw * 0.22, y + dh * 0.12, dw * 0.56, dh * 0.28);
+    ctx.strokeRect(x + dw * 0.22, y + dh * 0.12, dw * 0.56, dh * 0.28);
+    ctx.fillStyle = '#e25b4a';
+    ctx.beginPath();
+    ctx.arc(x + dw * 0.78, y + dh * 0.55, 4, 0, 7);
+    ctx.fill();
+  }
+  if (morning.road) {
+    const y = h * 0.78;
+    ctx.fillStyle = '#d7d2c6';
+    ctx.fillRect(0, y, w, h * 0.08);
+    ctx.fillStyle = '#f4efe4';
+    ctx.fillRect(0, y, w, 6);
+    ctx.strokeStyle = '#e25b4a';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.moveTo(8, y + 4);
+    ctx.lineTo(w - 8, y + 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#6d7380';
+    ctx.fillRect(0, y + h * 0.08, w, h - y);
+  }
+  if (morning.busAt != null) {
+    const img = new Image();
+    img.src = 'assets/art/props/bus.webp';
+    const bw = Math.min(280, w * 0.72);
+    const bh = bw * 0.58;
+    const x = morning.busAt * w - bw / 2;
+    const y = h * 0.5;
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, bw, bh);
+    else {
+      ctx.fillStyle = '#ffd45a';
+      ctx.fillRect(x, y, bw, bh * 0.7);
+    }
+    if (!calm) {
+      ctx.fillStyle = 'rgba(255, 248, 200, .85)';
+      for (let i = 0; i < 3; i++) {
+        const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i));
+        ctx.globalAlpha = twinkle;
+        ctx.beginPath();
+        ctx.arc(x + bw * (0.3 + i * 0.2), y + bh * 0.35, 4, 0, 7);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (!calm) {
+    for (const b of morning.blooms) {
+      const age = (performance.now() - b.born) / 1000;
+      ctx.fillStyle = age < 0.4 ? '#ffd166' : '#ff7aa2';
+      ctx.globalAlpha = Math.max(0, 1 - age / 2.4);
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 4, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const c = actor('collins');
+    if (c && morning.walking) {
+      const s = footSlot(c);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = 'rgba(255, 236, 170, .8)';
+        ctx.beginPath();
+        ctx.arc(s.x - 10 + i * 6, s.y - 8 - (t * 20 + i * 8) % 24, 2.2, 0, 7);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+async function playHome(ok) {
+  away.add('mia');
+  layout();
+  morning = { target: null, resolve: null, pack: false, road: false, busAt: null, blooms: [], walking: false, walkingId: '', showDoor: false };
+  away.add('zebra');
+  layout();
+  await glide('collins', 0.34, 0.62);
+  showMorningSteps('wake');
+
+  setDemo(async () => { await say('g_watch'); await say('c_gm'); });
+  await runDemo(); if (!ok()) return;
+  await say('g_yourturn');
+  caption.textContent = 'Good morning!';
+  await waitSpot('step-wake', 'Say good morning', 0.34, 0.48); if (!ok()) return;
+  await say('c_gm');
+  showMorningSteps('pack');
+
+  setDemo(async () => { await say('g_watch'); await say('c_school'); await say('c_pack'); });
+  await runDemo(); if (!ok()) return;
+  await say('g_yourturn');
+  caption.textContent = 'Backpack on!';
+  await waitSpot('step-pack', 'Put the backpack on', 0.34, 0.42); if (!ok()) return;
+  morning.pack = true;
+  await say('c_pack');
+  showMorningSteps('door');
+
+  setDemo(async () => { await say('g_watch'); await say('c_door'); });
+  await runDemo(); if (!ok()) return;
+  await say('g_yourturn');
+  caption.textContent = 'Open the door!';
+  morning.showDoor = true;
+  await waitSpot('step-door', 'Open the door', 0.78, 0.2); if (!ok()) return;
+  morning.showDoor = false;
+  await say('c_door');
+  await glide('collins', 0.58, 0.5);
+  await say('c_hi');
+  showMorningSteps('path');
+
+  setDemo(async () => { await say('g_watch'); await say('c_path'); });
+  await runDemo(); if (!ok()) return;
+  await say('g_yourturn');
+  caption.textContent = 'Walk down the path!';
+  await waitSpot('step-path', 'Walk down the path', 0.5, 0.72); if (!ok()) return;
+  await glide('collins', 0.5, 0.72);
+  await say('c_path');
+  showMorningSteps('road');
+
+  morning.road = true;
+  away.delete('zebra');
+  layout();
+  await glide('zebra', 0.72, 0.9);
   await say('z_gm');
-  const hi = await askButtons([
-    { id: 'hi-gm', label: 'Good morning!', html: '☀️ Good morning!', correct: true, wait: true, line: 'c_gm' },
-    { id: 'hi-hi', label: "Hi! I'm Collins!", html: '👋 Hi!', correct: true, line: 'c_hi' },
-  ]);
-  await say(hi.line);
-  await say('s_help');
-  await say('p_help');
-  celebrate('p_help', 'heart');
-  if (!ok()) return;
+  await say('c_gm');
+  setDemo(async () => {
+    await say('g_watch');
+    await say('c_close');
+    await say('c_wait');
+    await glide('zebra', 0.62, 0.7);
+    await say('z_ok');
+    await glide('zebra', 0.78, 0.92);
+  });
+  await runDemo(); if (!ok()) return;
+  await say('g_yourturn');
+  caption.textContent = 'Too close to the road!';
+  await waitSpot('step-road', 'Help the zebra step back', 0.78, 0.9); if (!ok()) return;
   await say('c_close');
   await say('c_wait');
+  await glide('zebra', 0.28, 0.68);
   await say('z_ok');
+  showMorningSteps('wait');
+
+  setDemo(async () => { await say('g_watch'); await say('c_line'); });
+  await runDemo(); if (!ok()) return;
+  await say('g_yourturn');
+  caption.textContent = 'Wait behind the line!';
+  await waitSpot('step-line', 'Wait behind the line', 0.4, 0.7); if (!ok()) return;
+  await glide('collins', 0.4, 0.7);
+  await say('c_line');
+  showMorningSteps('bus');
+
+  setDemo(async () => { await say('g_watch'); await say('c_bus'); });
+  await runDemo(); if (!ok()) return;
+  morning.busAt = 1.15;
+  const calm = reducedMotion() || state.calm;
+  const arrive = calm || fast ? 1 : 12;
+  for (let i = 0; i < arrive; i++) {
+    morning.busAt = 1.15 - (0.45 * (i + 1)) / arrive;
+    await sleep(fast ? 16 : 80);
+  }
+  morning.busAt = 0.7;
+  if (!calm && state.sound) audio.lullaby(true);
   await say('c_bus');
-  await offerLeave(ok, 'bus', 'Bus stop', 'Bus');
+  await say('g_yourturn');
+  caption.textContent = 'The bus stopped. My turn!';
+  await waitSpot('step-bus', 'The bus stopped. My turn', 0.7, 0.55); if (!ok()) return;
+  await say('c_myturn');
+  showMorningSteps('steps');
+
+  setDemo(async () => { await say('g_watch'); await say('c_rail'); await say('n1'); });
+  await runDemo(); if (!ok()) return;
+  for (let i = 1; i <= 3; i++) {
+    await say('g_yourturn');
+    caption.textContent = 'Step ' + i;
+    await waitSpot('step-up-' + i, 'Step ' + i, 0.62 + i * 0.04, 0.58 - i * 0.04); if (!ok()) return;
+    await say(NUM_IDS[i]);
+    await glide('collins', 0.62 + i * 0.03, 0.66 - i * 0.04);
+  }
+  await say('c_rail');
+  await say('d_gm');
+  await say('c_hidrv');
+  await say('s_sit');
+  await say('s_thanks');
+  audio.lullaby(false);
+  hideMorningSteps();
+  morning = null;
+  fromOpening = true;
+  if (!state.visited.includes('home')) { state.visited.push('home'); save(); }
+  await say('day_bus');
+  const main = $('main');
+  main.classList.add('fade');
+  await sleep(fast ? 40 : 650);
+  if (!ok()) return;
+  enter('bus');
+  main.classList.remove('fade');
 }
 
 async function playBus(ok) {
-  await say('d_gm'); if (!ok()) return;
-  await say('c_rail');
-  await say('c_myturn');
-  for (let i = 1; i <= 3; i++) {
-    await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟 ' + i, correct: true, wait: true }]);
-    await say(NUM_IDS[i]);
+  if (fromOpening) {
+    fromOpening = false;
+  } else {
+    await say('d_gm'); if (!ok()) return;
+    await say('c_rail');
+    await say('c_myturn');
+    for (let i = 1; i <= 3; i++) {
+      await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟 ' + i, correct: true, wait: true }]);
+      await say(NUM_IDS[i]);
+    }
+    await say('c_hidrv');
+    await say('s_sit');
+    await say('s_thanks');
   }
-  await say('c_hidrv');
   await say('d_song');
   const song = await askButtons([
     { id: 'song-wheels', label: 'Wheels on the bus', html: '🚌 Wheels', correct: true, wait: true, line: 'song_wheels' },
@@ -1218,19 +1509,23 @@ function paint(now) {
     return;
   }
   drawBackground(ctx, area, w, h, params.t, calm);
-  for (const p of props) drawProp(ctx, p);
-  for (const f of finds) drawWorldFind(ctx, f);
+  if (!morning) {
+    for (const p of props) drawProp(ctx, p);
+    for (const f of finds) drawWorldFind(ctx, f);
+  }
   if (!calm && (area === 'meadow' || area === 'home')) {
     butterfly(ctx, w * 0.3, h * 0.22, params.t, false);
     butterfly(ctx, w * 0.72, h * 0.16, params.t + 1, false);
   }
+  if (morning) drawMorning(ctx, w, h, calm);
   if (mode !== 'shells') {
     const drawList = actors.filter((a) => !a.away).map((a) => ({ a, s: footSlot(a) })).sort((p, q) => p.s.y - q.s.y);
     for (const item of drawList) {
       const a = item.a;
       drawCharacter(ctx, a.kind, item.s.x, item.s.y, a.h, {
         mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
-        moving: a.id === 'collins' && (joy.dx || joy.dy || walk),
+        moving: (a.id === 'collins' && (joy.dx || joy.dy || walk || (morning && morning.walking))) || (morning && morning.walkingId === a.id),
+        pack: a.id === 'collins' && morning && morning.pack,
       });
     }
   }

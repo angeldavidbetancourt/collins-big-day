@@ -6,7 +6,11 @@ The letter lines are recorded: `let_apple`, `let_dog`, `let_egg`, `let_fish`, `l
 
 | id | speaker | exact text | filename |
 | --- | --- | --- | --- |
+| c_pack | Collins | Backpack on! | c_pack.mp3 |
+| c_door | Collins | I open the door! | c_door.mp3 |
+| c_path | Collins | I walk down the path! | c_path.mp3 |
+| c_line | Collins | I wait behind the line! | c_line.mp3 |
 
-0 lines.
+4 lines.
 
 When a new line is added, put it here and in `docs/voice-lines-needed.json` before a recording exists. Same id, same words, every time. Do not rename an id that already has a file.

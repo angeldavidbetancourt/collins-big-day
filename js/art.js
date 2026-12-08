@@ -363,7 +363,7 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
   const mood = o.mood || 'happy';
   const t = o.t || 0;
   const reduced = !!o.reduced;
-  const bob = reduced ? 0 : Math.sin(t * 2.2 + x * 0.015) * (o.moving ? 3.4 : 1.5);
+  const bob = reduced ? 0 : Math.sin(t * (o.moving ? 8 : 2.2) + x * 0.015) * (o.moving ? 4.2 : 1.5);
   const phase = (t + (Math.abs(x) % 19) * 0.13) % 5.4;
   const blink = !reduced && phase > 5.15;
   const lw = Math.max(1.6, s * 0.028);
@@ -386,7 +386,17 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.ellipse(0, -s * 0.5, dw * 0.55, s * 0.52, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
+    if (!reduced && o.moving) ctx.rotate(Math.sin(t * 8) * 0.05);
     ctx.drawImage(photo, -dw / 2, -s, dw, s);
+    if (o.pack) {
+      ctx.fillStyle = '#3b6fd6';
+      ctx.strokeStyle = '#241433';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-dw * 0.2, -s * 0.58, dw * 0.42, s * 0.26, 8);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
     return;
   }
