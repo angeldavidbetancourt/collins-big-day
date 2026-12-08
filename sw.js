@@ -1,4 +1,4 @@
-const CACHE = 'collins-big-day-m1-v6';
+const CACHE = 'collins-big-day-m1-v7';
 const CORE = [
   './',
   './index.html',
@@ -27,7 +27,8 @@ self.addEventListener('install', (event) => {
       'characters/unicorn.webp', 'characters/lion.webp', 'characters/elephant.webp', 'characters/cow.webp',
       'characters/bear.webp', 'characters/cat.webp', 'characters/puppy.webp',
       'props/flower.webp', 'props/letter.webp', 'props/shell.webp', 'props/ball.webp', 'props/moon.webp',
-      'props/star_sticker.webp',
+      'props/star_sticker.webp', 'props/bus.webp', 'props/school.webp', 'props/sun.webp', 'props/tree.webp',
+      'props/apple.webp', 'props/dog.webp', 'props/egg.webp', 'props/fish.webp', 'props/hat.webp',
       'backgrounds/home_portrait.webp', 'backgrounds/home_landscape.webp',
     ];
     await cache.addAll(artCore.map((name) => './assets/art/' + name));

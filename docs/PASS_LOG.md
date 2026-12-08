@@ -1079,4 +1079,73 @@ Same as pass 16, and the animal word buttons now use the paintings.
 
 Clean streak: 0. The sideways meadow still cannot hold the puppy without covering a friend, and that is not a change worth forcing. No further pass would be a real step.
 
+### Pass 18 — 2026-12-08 — painted words and the puppy's turn
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (85 steps, no page error). Shots: `docs/screenshots/pass-18/`. Bus, school, sun, and tree on the word buttons are the new paintings. The letter turn shows A with the apple, and the next turn shows D dog, E egg, F fish, and H hat, picture plus word. "A says a." still plays from its recording. "A for apple.", "D for dog.", "E for egg.", "F for fish.", and "H for hat." use the device voice until a recording is added. On a sideways phone the puppy is not in the meadow at first. After Zebra's word, Rio steps away and the puppy stands in Rio's place. He does not cover Collins, Zebra, or Jo.
+
+#### Creator
+The word buttons and the letter buttons now use the same painted set as the world. The puppy has a real spot on the short meadow.
+- Findings: None worth changing for her.
+- Verdict: pass
+
+#### Writer
+New lines are the five "letter for word" sentences, listed for recording. Every older line is unchanged.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She hears the letter sound she already knows, then sees the picture and the word together. A is apple. D is dog. E is egg. F is fish. H is hat.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The new sentences are the same words every time. The recorded "A says a." still plays. Nothing asks her to speak.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Letter buttons stay at least 64px and on the phone screen. The puppy's spot is Rio's old spot, so it is a full target and clear of the others.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+Rio's hello can still happen before he steps aside. The puppy is a sharing tap, "Let's share!", not a test.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The new lines use the quiet device voice. No sudden sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+She can see the apple, the dog, the egg, the fish, and the hat. On a sideways phone the puppy shows up beside the cat after the first meadow turn, and nobody is covered.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, phone, phone landscape, tablet, and tablet landscape, every scene. `monkey ok in 184032ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: pass
+
+#### Parent
+The lesson pictures match the props. The short meadow no longer has to choose between a friend and the puppy.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+Playthrough 85 steps at all five sizes. The nine props are in the offline cache with the others. Unit tests passed.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+New pictures are same-origin files. No new network, ads, or links. The unrecorded lines are listed, not invented as if they were clips.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Collins and the friends she still needs stay on screen. Rio leaves only after his meadow part, and only when the puppy had no other spot. Targets stay at least 64px. The letter pictures match the spoken words.
+
+#### Fixes made
+- Added the painted bus, school, sun, tree, apple, dog, egg, fish, and hat props, and used them on the word and letter buttons.
+- Letter turns show the picture and the word. New spoken lines are listed in `docs/voice-lines-needed.md`.
+- On a short meadow, the puppy appears in Rio's place on the next turn.
+
+Clean streak: 1.
+
 
