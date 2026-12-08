@@ -8,6 +8,7 @@ import {
   critterSpots, drawWorld, findPath, followCam, hasWorld, marker, metricsFor,
   planParty, propSpots, screenToWorld, slide,
 } from './world.js';
+import { loadKitArea, loadKitCharacters } from './kit.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -80,6 +81,7 @@ let mode = 'title';
 let actors = [];
 const away = new Set();
 let morning = null;
+let guideSpot = null;
 let worldOn = false;
 let cameraMode = 'fit';
 const cam = { x: 0, y: 0 };
@@ -257,7 +259,7 @@ function updateCamera() {
   if (cameraMode === 'follow') {
     const a = actor('collins');
     if (!a) return;
-    const g = morning && morning.guide;
+    const g = (morning && morning.guide) || guideSpot;
     const next = followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look);
     const snap = reducedMotion() || state.calm || fast;
     if (snap) {
@@ -475,7 +477,7 @@ function placeHotspots() {
     });
     hotspots.appendChild(b);
   }
-  if (morning && morning.guide) syncGuide();
+  if ((morning && morning.guide) || guideSpot) syncGuide();
   if (worldOn) placeDiscoveries();
 }
 
@@ -488,6 +490,18 @@ function boxInside(x, y, w, h) {
 function actorScreen(a) {
   const s = footSlot(a);
   return { x: s.x - s.w / 2, y: s.y - s.h, w: s.w, h: s.h };
+}
+
+function overlapsChrome(rect) {
+  const stageBox = stage.getBoundingClientRect();
+  const box = { x: stageBox.left + rect.x, y: stageBox.top + rect.y, w: rect.w, h: rect.h };
+  for (const el of document.querySelectorAll('#tools .tool, #joy')) {
+    if (el.closest('[hidden]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2) continue;
+    if (box.x < r.right && box.x + box.w > r.left && box.y < r.bottom && box.y + box.h > r.top) return true;
+  }
+  return false;
 }
 
 function overlapsAnyActor(rect) {
@@ -537,7 +551,7 @@ function syncDiscoveries() {
     const y = sy - size * 0.75;
     const rect = { x, y, w: size, h: size };
     const crowded = shown.some((s) => s.x < rect.x + rect.w && rect.x < s.x + s.w && s.y < rect.y + rect.h && rect.y < s.y + s.h);
-    const show = boxInside(x, y, size, size) && !overlapsAnyActor(rect) && !crowded;
+    const show = boxInside(x, y, size, size) && !overlapsAnyActor(rect) && !crowded && !overlapsChrome(rect);
     if (show) shown.push(rect);
     b.hidden = !show;
     if (!show) continue;
@@ -548,8 +562,12 @@ function syncDiscoveries() {
   }
 }
 
+function currentGuide() {
+  return (morning && morning.guide) || guideSpot;
+}
+
 function syncGuide() {
-  const g = morning && morning.guide;
+  const g = currentGuide();
   let b = hotspots.querySelector('.glow-next');
   if (!g) {
     if (b) b.remove();
@@ -584,9 +602,11 @@ function syncGuide() {
 }
 
 function finishGuide() {
-  if (!morning || !morning.guide) return;
-  const done = morning.guide.resolve;
-  morning.guide = null;
+  const g = currentGuide();
+  if (!g) return;
+  const done = g.resolve;
+  if (morning) morning.guide = null;
+  guideSpot = null;
   const b = hotspots.querySelector('.glow-next');
   if (b) b.remove();
   done();
@@ -594,11 +614,13 @@ function finishGuide() {
 
 function waitGuide(id, label, point, opt) {
   return new Promise((resolve) => {
-    morning.guide = {
+    const slot = {
       id, label, x: point.x, y: point.y,
       tapOnly: !!(opt && opt.tapOnly),
       resolve,
     };
+    if (morning) morning.guide = slot;
+    else guideSpot = slot;
     syncGuide();
   });
 }
@@ -689,8 +711,18 @@ function stepWorld(dt) {
       if (morning.sparkles.length > 14) morning.sparkles.shift();
     }
   }
-  const g = morning && morning.guide;
+  const g = currentGuide();
   if (g && !g.tapOnly && Math.hypot(a.wx - g.x, a.wy - g.y) < Math.max(46, m.tile * 0.75)) finishGuide();
+  if (actorWait) {
+    const other = actor(actorWait.id);
+    if (other && Math.hypot(a.wx - other.wx, a.wy - other.wy) < 42) {
+      const done = actorWait.resolve;
+      other.glow = false;
+      actorWait = null;
+      clearWaits();
+      done();
+    }
+  }
   updateCamera();
 }
 
@@ -751,6 +783,27 @@ function onActor(id) {
   }
   const last = onActor.last && onActor.last[id];
   if (last) say(last);
+}
+
+async function approach(id) {
+  const who = actor(id);
+  const me = actor('collins');
+  if (!who || !worldOn) return;
+  const tile = worldMetrics().tile;
+  const side = { unicorn: -1.25, elephant: 1.45, lion: -1.5, jo: -1.2, sam: 1.35, mia: 1.2, dolphin: 1.25, driver: 1.15, zebra: 1.2 }[id] || 1.3;
+  if (me && Math.hypot(who.wx - me.wx, who.wy - me.wy) > tile * 1.6) {
+    who.wx = Math.max(tile, Math.min(worldMetrics().mapW - tile, me.wx + tile * side));
+    who.wy = me.wy;
+    who.facing = side < 0 ? 'right' : 'left';
+    who.dir = side < 0 ? 1 : -1;
+  }
+  who.glow = true;
+  cameraMode = 'follow';
+  updateCamera();
+  placeHotspots();
+  await waitActor(id);
+  who.glow = false;
+  placeHotspots();
 }
 
 function waitActor(id) {
@@ -1115,10 +1168,30 @@ async function modeledBreak(friend, ok) {
 }
 
 async function offerLeave(ok, next, label, html) {
-  const pick = await askButtons([
-    { id: 'onemore-' + next, label: 'One more time.', html: 'One more time', correct: true },
-    { id: 'go-' + next, label, html, correct: true, wait: true },
-  ]);
+  const exit = marker(area, 'exit');
+  let pick;
+  if (exit && worldOn) {
+    let more = false;
+    choices.innerHTML = '';
+    clearWaits();
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice';
+    btn.dataset.hit = '';
+    btn.dataset.hitId = 'onemore-' + next;
+    btn.textContent = 'One more time';
+    btn.setAttribute('aria-label', 'One more time.');
+    btn.addEventListener('click', () => { more = true; });
+    choices.appendChild(btn);
+    const tile = worldMetrics().tile;
+    await waitGuide('go-' + next, label, { x: (exit.c + 0.5) * tile, y: (exit.r + 0.72) * tile });
+    pick = { id: more ? 'onemore-' + next : 'go-' + next };
+  } else {
+    pick = await askButtons([
+      { id: 'onemore-' + next, label: 'One more time.', html: 'One more time', correct: true },
+      { id: 'go-' + next, label, html, correct: true, wait: true },
+    ]);
+  }
   if (!ok()) return;
   if (String(pick.id).startsWith('onemore')) {
     await say('g_onemore');
@@ -1187,6 +1260,7 @@ async function playHome(ok) {
     guide: null, pack: false, doorOpen: false, doorOpenBus: false,
     carX: null, busX: null, sparkles: [], walkingId: '',
   };
+  const still = () => ok() && morning;
   put('collins', 'wake');
   put('zebra', 'yard');
   updateCamera();
@@ -1206,6 +1280,7 @@ async function playHome(ok) {
   caption.textContent = 'Backpack on!';
   await waitGuide('step-pack', 'Put the backpack on', at('pack')); if (!ok()) return;
   await walkTo('collins', at('pack'));
+  if (!still()) return;
   morning.pack = true;
   await say('c_pack');
   showMorningSteps('door');
@@ -1214,7 +1289,7 @@ async function playHome(ok) {
   await runDemo(); if (!ok()) return;
   await say('g_yourturn');
   caption.textContent = 'Open the door!';
-  await waitGuide('step-door', 'Open the door', at('door')); if (!ok()) return;
+  await waitGuide('step-door', 'Open the door', at('door')); if (!still()) return;
   morning.doorOpen = true;
   await walkTo('collins', at('out'));
   await say('c_door');
@@ -1231,12 +1306,15 @@ async function playHome(ok) {
   showMorningSteps('road');
 
   await walkTo('zebra', at('road'));
+  if (!still()) return;
   morning.carX = 1.15;
   const hops = fast ? 1 : 12;
   for (let i = 0; i < hops; i++) {
+    if (!still()) return;
     morning.carX = 1.15 - (1.45 * (i + 1)) / hops;
     await sleep(fast ? 12 : 60);
   }
+  if (!still()) return;
   morning.carX = null;
   await say('z_gm');
   await say('c_gm');
@@ -1261,13 +1339,15 @@ async function playHome(ok) {
   showMorningSteps('bus');
 
   setDemo(async () => { await say('g_watch'); await say('c_bus'); });
-  await runDemo(); if (!ok()) return;
+  await runDemo(); if (!still()) return;
   morning.busX = worldMetrics().mapW;
   const arrive = (reducedMotion() || state.calm || fast) ? 1 : 12;
   for (let i = 0; i < arrive; i++) {
+    if (!still()) return;
     morning.busX = worldMetrics().mapW * (1 - (i + 1) / arrive);
     await sleep(fast ? 16 : 70);
   }
+  if (!still()) return;
   morning.busX = 0;
   morning.doorOpenBus = true;
   if (!(reducedMotion() || state.calm) && state.sound) audio.lullaby(true);
@@ -1324,6 +1404,8 @@ async function playBus(ok) {
     await say('s_sit');
     await say('s_thanks');
   }
+  cameraMode = 'follow';
+  await approach('driver'); if (!ok()) return;
   await say('d_song');
   const song = await askButtons([
     { id: 'song-wheels', label: 'Wheels on the bus', html: '🚌 Wheels', correct: true, wait: true, line: 'song_wheels' },
@@ -1342,6 +1424,7 @@ async function playBus(ok) {
   const n = rung('counting', state.skills.counting.level).n;
   await countActivity(Math.min(n, 12), 'p_count', 'bus', 'cow');
   if (!ok()) return;
+  await approach('unicorn'); if (!ok()) return;
   await say('u_sit');
   await say('s_sit');
   await say('s_thanks');
@@ -1355,6 +1438,8 @@ async function playBus(ok) {
 }
 
 async function playSchool(ok) {
+  cameraMode = 'follow';
+  await approach('mia'); if (!ok()) return;
   await say('c_arrive'); if (!ok()) return;
   await say('s_name');
   await say('s_play');
@@ -1377,6 +1462,8 @@ async function playSchool(ok) {
 }
 
 async function playCave(ok) {
+  cameraMode = 'follow';
+  await approach('dolphin'); if (!ok()) return;
   await say('c_cave'); if (!ok()) return;
   await say('d_hi');
   await modeledBreak('dolphin', ok); if (!ok()) return;
@@ -1386,10 +1473,13 @@ async function playCave(ok) {
   await countActivity(n, 'p_shells', 'shell'); if (!ok()) return;
   await addingActivity(); if (!ok()) return;
   await letterActivity(); if (!ok()) return;
+  await approach('unicorn'); if (!ok()) return;
   await say('u_word2');
   await wordActivity('unicorn', 'u_word2'); if (!ok()) return;
+  await approach('elephant'); if (!ok()) return;
   await say('e_word');
   await wordActivity('elephant', 'e_word'); if (!ok()) return;
+  await approach('lion'); if (!ok()) return;
   await say('l_hi');
   await wordActivity('lion', 'l_hi'); if (!ok()) return;
   await say('s_body', 'Unicorn');
@@ -1410,6 +1500,8 @@ async function playCave(ok) {
 }
 
 async function playMeadow(ok) {
+  cameraMode = 'follow';
+  await approach('zebra'); if (!ok()) return;
   await say('c_meadow'); if (!ok()) return;
   await say('u_welcome');
   await say('c_fairies');
@@ -1418,6 +1510,7 @@ async function playMeadow(ok) {
   await wordActivity('zebra', 'z_word'); if (!ok()) return;
   revealPuppy();
   await wordActivity('cat', 'u_cat'); if (!ok()) return;
+  await approach('jo'); if (!ok()) return;
   const share = await shareChoice('jo'); if (!ok()) return;
   if (share.id === 'share-yes') {
     await say('s_share');
@@ -1434,6 +1527,8 @@ async function playMeadow(ok) {
 }
 
 async function playGround(ok) {
+  cameraMode = 'follow';
+  await approach('mia'); if (!ok()) return;
   setDemo(async () => {
     await say('g_watch');
     await say('g_turns');
@@ -1460,6 +1555,7 @@ async function playGround(ok) {
     await say('f_happy');
   });
   await runDemo();
+  await approach('sam'); if (!ok()) return;
   await askButtons([{ id: 'say-stop', label: "Stop, I don't like that.", html: '✋ Stop', correct: true, wait: true }]);
   await say('s_stop');
   await say('p_brave');
@@ -1476,6 +1572,8 @@ async function playGround(ok) {
 }
 
 async function playNight(ok) {
+  cameraMode = 'follow';
+  await approach('zebra'); if (!ok()) return;
   await feelingsCheck('zebra'); if (!ok()) return;
   await say('s_bigday');
   await say('s_love');
@@ -1505,6 +1603,7 @@ const STORIES = {
 
 function enter(next, quiet) {
   preloadArea(next);
+  loadKitArea(next);
   activeEpoch++;
   breakGen++;
   if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); }
@@ -1513,6 +1612,7 @@ function enter(next, quiet) {
   const ok = () => token === activeEpoch;
   away.clear();
   morning = null;
+  guideSpot = null;
   route = [];
   cameraMode = 'fit';
   hideMorningSteps();
@@ -1722,13 +1822,13 @@ function paint(now) {
       y: a.wy,
       draw: () => drawCharacter(ctx, a.kind, a.wx, a.wy, a.h, {
         mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
-        facing: a.facing, step: a.step,
+        facing: a.facing, step: a.step, worldTile: worldMetrics().tile,
         moving: (a.id === 'collins' && (joy.dx || joy.dy || route.length || (morning && morning.walkingId === 'collins')))
           || (morning && morning.walkingId === a.id),
         pack: a.id === 'collins' && !!(morning && morning.pack),
       }),
     }));
-    const g = morning && morning.guide;
+    const g = (morning && morning.guide) || guideSpot;
     drawWorld(ctx, {
       area, cam, metrics: worldMetrics(), t: params.t, calm, flags: worldFlags(),
       actors: drawActors, guide: g ? { x: g.x, y: g.y } : null,
@@ -1944,6 +2044,8 @@ async function preloadCore() {
     ...chars.map(async (name) => setSprite('char:' + name, await loadArt(`${ART_ROOT}characters/${name}.webp`))),
     ...props.map(async (name) => setSprite('prop:' + name, await loadArt(`${ART_ROOT}props/${name}.webp`))),
     preloadArea('home'),
+    loadKitCharacters(),
+    loadKitArea('home'),
   ]);
   window.__collins.artReady = true;
 }
@@ -1952,7 +2054,11 @@ window.__collins = {
   enter,
   inspect,
   layout,
-  prepare: (name) => preloadArea(name || area || 'home'),
+  prepare: async (name) => {
+    const which = name || area || 'home';
+    await preloadArea(which);
+    await loadKitArea(which);
+  },
   artReady: false,
   openBreak: () => openBreak(false),
   showShells(n) {

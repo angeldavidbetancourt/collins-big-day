@@ -8,7 +8,7 @@ She starts at home in the morning, in one walkable place: the house, the yard, t
 
 Learning sits inside the day. She watches someone do it, then it is her turn. Words show a picture and the word. Letters show a picture too: A apple, D dog, E egg, F fish, H hat. Counting and adding use groups she can see. Sharing, feelings, and "I need a break" use the same sentences every time. A miss is a hint. After two misses the answer is shown and the day moves on. Nothing is marked wrong with a buzzer or a red X.
 
-The bear says "I need a hug." The moon she taps is the moon in the bedroom window. On a sideways phone the puppy waits until Rio steps aside, then stands in that spot.
+The bear says "I need a hug." At night the cottage is lit, and the moon she taps is the moon in the sky. On a sideways phone the puppy waits until Rio steps aside, then stands in that spot.
 
 ## How to play
 

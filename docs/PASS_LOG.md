@@ -1695,4 +1695,75 @@ Collins stays on screen and at least 64px. The break pillow stays in the corner 
 
 Clean streak: 0. The screen and the morning scale are in place. The later rooms are still too plain, and the painted kit is not here yet.
 
+### Pass 27 — 2026-12-08 — the painted kit is the world
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (99 steps, no page error). Phone and tablet shots of every place: `docs/screenshots/kit/`. The morning yard uses the painted kit. On a tablet it shows the cottage, the pink tree, the fence, the gnome, the bear, the cat, the mailbox, the flower bed, the stone path, the bus stop, the bench, and the car, which is the density of the morning mock. Collins is drawn about 1.4 tiles tall. The world is about 93% of a phone.
+
+#### Creator
+Every place is painted now: grass, the cottage, the night cottage, the school, the cave pools and crystals, the meadow pond and picnic, the playground swings, slide, and sandbox. The bus floor is the wood tile. The seats are simple wood shapes, because the kit has no seat picture, and the window still shows the passing cows. The side-on bus is the one that pulls up at the stop.
+- Findings: None worth another pass. A painted seat would need art the kit does not include.
+- Verdict: pass
+
+#### Writer
+No new sentence. The gnome says "Hi!", the butterfly and the crystal say the sparkle line, and the bear still says "I need a hug."
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She still watches, then walks the step. The words and the counting are unchanged.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The same phrase ids. Recorded clips still play when a file exists.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Targets stay at least 64px. The cave-door crystal is on screen and tappable at phone and tablet sizes, including sideways. Discoveries that land on the corner buttons hide instead of sitting under them.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+She can wander, tap the mailbox, the cat, the flowers, the moon, and the bear. The next step still glows. Nothing is timed.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sound. The morning lines still play from the files.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The yard looks like the mock. The cave, the meadow, the playground, and the night cottage are full of things to look at. The bus has rows of seats and a window.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 184242ms`. No page errors. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: pass
+
+#### Parent
+I compared each place with the morning mock. The yard matches it. School, the cave, the meadow, the playground, and the night cottage are as full of painted things. The bus interior is the plainest, and it still reads as a bus she can walk through. I would leave this build as the one she plays.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+99 steps, no page error, all five sizes. The kit is 78 pictures, about 2 MB, listed in the offline cache from the manifest, and each place loads its own pictures. Leaving the morning mid-animation no longer throws.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No new network. The kit files are local and go into the offline cache.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Yes on phone and tablet, same as pass 22. Collins stays on screen and at least 64px in every place, including the cave.
+
+#### Fixes made
+- Drew every place from the painted kit: ground tiles, props at their manifest anchors, and baked shadows.
+- Mapped Collins's front, back, left, and right two-frame walks, plus the zebra, bear, cat, Mia, and the driver.
+- Used the night cottage and night tiles for home at night, and the side-on bus for the stop.
+- Filled the kit gaps in code: path strips, a wall band, grain on the wood floor, and bus seats.
+- Kept the world at about 93% of a phone and Collins about 1.4 tiles tall.
+
+Clean streak: 1. This pass is clean. The painted kit is in, and the seats are the code fill the kit left open.
+
 

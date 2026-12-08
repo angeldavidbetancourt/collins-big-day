@@ -1,6 +1,7 @@
 /** Top-down toy world. One connected map per place, camera, collision, and y-sorted props. */
 
 import { drawCharacter } from './art.js';
+import { drawKit, drawKitGround, kitHas } from './kit.js';
 
 const HOME = [
   'hhhhhhhhhhhhhhhhhhhhhh',
@@ -25,112 +26,233 @@ const HOME = [
 
 /** Props sit on the map in tile units. x,y is the foot point. footprint is the collision box. */
 const HOME_PROPS = [
-  { name: 'tree', x: 1.1, y: 3.4, footprint: { w: 0.8, h: 0.45 }, blocks: true },
-  { name: 'tree', x: 9.4, y: 2.8, footprint: { w: 0.85, h: 0.5 }, blocks: true },
-  { name: 'tree', x: 13.6, y: 3.2, footprint: { w: 0.75, h: 0.45 }, blocks: true },
-  { name: 'tree', x: 18.4, y: 4.2, footprint: { w: 0.9, h: 0.5 }, blocks: true },
-  { name: 'tree', x: 20.2, y: 7.4, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'tree_round', x: 1.1, y: 3.4, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'tree_round', x: 9.4, y: 2.8, footprint: { w: 0.85, h: 0.5 }, blocks: true },
+  { name: 'tree_round', x: 13.6, y: 3.2, footprint: { w: 0.75, h: 0.45 }, blocks: true },
+  { name: 'tree_round', x: 18.4, y: 4.2, footprint: { w: 0.9, h: 0.5 }, blocks: true },
+  { name: 'tree_round', x: 20.2, y: 7.4, footprint: { w: 0.8, h: 0.45 }, blocks: true },
   { name: 'bush', x: 1.3, y: 6.7, footprint: { w: 0.7, h: 0.4 }, blocks: true },
   { name: 'bush', x: 8.6, y: 6.5, footprint: { w: 0.65, h: 0.35 }, blocks: true },
   { name: 'bush', x: 11.4, y: 7.3, footprint: { w: 0.6, h: 0.35 }, blocks: true },
   { name: 'bush', x: 17.2, y: 7.5, footprint: { w: 0.7, h: 0.4 }, blocks: true },
-  { name: 'fence', x: 1.3, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
-  { name: 'fence', x: 3.2, y: 7.2, footprint: { w: 1.4, h: 0.28 }, blocks: true },
-  { name: 'fence', x: 7.6, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
-  { name: 'fence', x: 9.8, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
-  { name: 'fence', x: 12.4, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
-  { name: 'fence', x: 15.2, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence_corner', x: 1.3, y: 7.2, footprint: { w: 0.7, h: 0.7 }, blocks: true },
+  { name: 'fence_straight', x: 3.2, y: 7.2, footprint: { w: 1.4, h: 0.28 }, blocks: true },
+  { name: 'fence_straight', x: 7.6, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence_straight', x: 9.8, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence_straight', x: 12.4, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence_straight', x: 15.2, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'path_stone', x: 5.5, y: 7.4, footprint: { w: 0.4, h: 0.3 }, blocks: false },
+  { name: 'path_stone', x: 5.5, y: 8.6, footprint: { w: 0.4, h: 0.3 }, blocks: false },
+  { name: 'bus_stop', x: 8.4, y: 9.15, footprint: { w: 0.5, h: 0.4 }, blocks: false },
+  { name: 'car', x: 12.4, y: 11.65, footprint: { w: 1.4, h: 0.7 }, blocks: true },
+  { name: 'house', x: 5.0, y: 6.15, footprint: { w: 4.2, h: 0.4 }, blocks: false },
+  { name: 'tree_blossom', x: 8.6, y: 4.4, footprint: { w: 0.9, h: 0.45 }, blocks: true },
+  { name: 'tree_pine', x: 1.6, y: 5.2, footprint: { w: 0.7, h: 0.4 }, blocks: true },
+  { name: 'hedge', x: 7.8, y: 6.55, footprint: { w: 1.6, h: 0.35 }, blocks: true },
+  { name: 'gnome', x: 2.6, y: 7.55, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'c_hi', label: 'Gnome', id: 'gnome' },
+  { name: 'butterfly', x: 4.2, y: 7.2, footprint: { w: 0.3, h: 0.2 }, blocks: false, line: 'c_sparkle', label: 'Butterfly', id: 'butterfly' },
   { name: 'mailbox', id: 'mail', x: 7.4, y: 6.4, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter', label: 'Mailbox' },
   { name: 'cat', id: 'cat', x: 8.6, y: 6.7, footprint: { w: 0.55, h: 0.35 }, blocks: true, line: 'w_cat', label: 'Cat' },
-  { name: 'flowers', id: 'flower', x: 3.4, y: 9.45, footprint: { w: 0.7, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower' },
-  { name: 'bear', id: 'bear', x: 4.2, y: 3.55, footprint: { w: 0.5, h: 0.35 }, blocks: false, line: 'f_hug', label: 'Bear' },
+  { name: 'flower_bed', id: 'flower', x: 3.4, y: 9.45, footprint: { w: 0.7, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower' },
+  { name: 'bear', id: 'bear', x: 3.3, y: 7.75, footprint: { w: 0.5, h: 0.35 }, blocks: false, line: 'f_hug', label: 'Bear' },
 ];
 
 const BUS = [
   'WWWWWWWWWWWWWWWW',
-  'WNNNWWWWWWWWWNNW',
-  'WSSSWWWWWWWWWSSW',
-  'WSSSWWWWWWWWWSSW',
+  'WNNNNNNNNNNNNNNW',
+  'WSSSSSS..SSSSSSW',
+  'WSSSSSS..SSSSSSW',
+  'WSSSSSS..SSSSSSW',
   'W..............W',
   'W..............W',
-  'W..............W',
-  'W..............W',
-  'W..............W',
-  'W..............W',
+  'WSSSSSS..SSSSSSW',
   'W......DD......W',
   'WWWWWWWWWWWWWWWW',
 ];
 
+const BUS_PROPS = [
+  { name: 'bench', x: 3.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
+  { name: 'bench', x: 5.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
+  { name: 'bench', x: 11.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
+  { name: 'bench', x: 13.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
+  { name: 'bench', x: 3.2, y: 4.2, footprint: { w: 1.2, h: 0.45 }, blocks: true },
+  { name: 'bench', x: 12.4, y: 4.2, footprint: { w: 1.2, h: 0.45 }, blocks: true },
+  { name: 'bench', id: 'seat', x: 10.2, y: 5.6, footprint: { w: 0.9, h: 0.4 }, blocks: false, line: 's_sit', label: 'Seat' },
+];
+
 const SCHOOL = [
-  'WWWWWWWWWWWWWWWWWW',
-  'WTTT..........TTTW',
-  'WTTT..........TTTW',
-  'W................W',
-  'W................W',
-  'W................W',
-  'W................W',
-  'W................W',
-  'W................W',
-  'W................W',
-  'W......DDDD......W',
-  'WWWWWWWWWWWWWWWWWW',
+  'tttttttttttttttttttt',
+  '....................',
+  '....WWWWWWWWWWWW....',
+  '....WiiiiiiiiiiW....',
+  '....WiiiiiiiiiiW....',
+  '....WWWWWDWWWWWW....',
+  '.........p..........',
+  '.........p..........',
+  '....................',
+  '....................',
+  ',,,,,,,,,,,,,,,,,,,,',
+  '....................',
+  'tttttttttttttttttttt',
+  '....................',
+];
+
+const SCHOOL_PROPS = [
+  { name: 'school_building', x: 9.2, y: 6.05, footprint: { w: 6.5, h: 0.6 }, blocks: false },
+  { name: 'hedge', x: 5.2, y: 6.7, footprint: { w: 1.4, h: 0.35 }, blocks: true },
+  { name: 'hedge', x: 13.2, y: 6.7, footprint: { w: 1.4, h: 0.35 }, blocks: true },
+  { name: 'tree_round', x: 1.4, y: 1.6, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'tree_round', x: 17.6, y: 1.5, footprint: { w: 0.85, h: 0.5 }, blocks: true },
+  { name: 'bush', x: 2.2, y: 8.4, footprint: { w: 0.6, h: 0.35 }, blocks: true },
+  { name: 'bush', x: 16.4, y: 8.2, footprint: { w: 0.6, h: 0.35 }, blocks: true },
+  { name: 'flower_bed', x: 4.2, y: 10.5, footprint: { w: 0.8, h: 0.4 }, blocks: false, line: 'find_flower', label: 'Flower', id: 'flower' },
+  { name: 'path_stone', x: 9.5, y: 6.5, footprint: { w: 0.4, h: 0.3 }, blocks: false },
+  { name: 'path_stone', x: 9.5, y: 7.6, footprint: { w: 0.4, h: 0.3 }, blocks: false },
+  { name: 'crystal', id: 'cave-door', x: 10.6, y: 6.95, footprint: { w: 0.5, h: 0.4 }, blocks: false, line: 'u_magic', label: 'Magic door' },
 ];
 
 const CAVE = [
-  '~~~~~~~~~~~~~~~~~~',
-  '~~~~~~~~~~~~~~~~~~',
-  '..................',
-  '..................',
-  '..................',
-  '.....oooo.........',
-  '..................',
-  '..................',
-  '..................',
-  '..................',
-  '..................',
-  'tttttttttttttttttt',
+  'tttttttttttttttttttt',
+  '....................',
+  '~~~~............~~~~',
+  '~~~~.....p......~~~~',
+  '~~.......p........~~',
+  '.........p..........',
+  '....................',
+  '....................',
+  '....................',
+  ',,,,,,,,,pp,,,,,,,,,',
+  '....................',
+  '~~................~~',
+  '....................',
+  'tttttttttttttttttttt',
+];
+
+const CAVE_PROPS = [
+  { name: 'pool', x: 6.4, y: 3.4, footprint: { w: 1.8, h: 1.2 }, blocks: true },
+  { name: 'pool', x: 12.6, y: 3.6, footprint: { w: 1.7, h: 1.1 }, blocks: true },
+  { name: 'coral', x: 6.2, y: 6.2, footprint: { w: 0.6, h: 0.4 }, blocks: true },
+  { name: 'coral', x: 12.4, y: 6.4, footprint: { w: 0.6, h: 0.4 }, blocks: true },
+  { name: 'crystal', x: 7.4, y: 5.4, footprint: { w: 0.4, h: 0.35 }, blocks: true, line: 'c_sparkle', label: 'Crystal', id: 'crystal' },
+  { name: 'crystal', x: 11.6, y: 10.2, footprint: { w: 0.4, h: 0.35 }, blocks: false },
+  { name: 'shell', x: 7.2, y: 10.3, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'find_shell', label: 'Shell', id: 'shell' },
+  { name: 'shell', x: 12.2, y: 9.4, footprint: { w: 0.4, h: 0.3 }, blocks: false },
+  { name: 'rock', x: 5.6, y: 6.8, footprint: { w: 0.5, h: 0.35 }, blocks: true },
+  { name: 'rock', x: 13.2, y: 7.2, footprint: { w: 0.55, h: 0.35 }, blocks: true },
+  { name: 'path_stone', x: 9.5, y: 5.6, footprint: { w: 0.35, h: 0.25 }, blocks: false },
+  { name: 'path_stone', x: 9.5, y: 7.4, footprint: { w: 0.35, h: 0.25 }, blocks: false },
 ];
 
 const MEADOW = [
-  'tttttttttttttttttt',
-  't................t',
-  't..c......o......t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  'tttttttttttttttttt',
+  'tttttttttttttttttttt',
+  '....................',
+  '....................',
+  '..............~~~~..',
+  '..............~~~~..',
+  '........p...........',
+  '........p...........',
+  '....................',
+  '....................',
+  ',,,,,,,,,,,,,,,,,,,,',
+  '....................',
+  '....................',
+  'tttttttttttttttttttt',
+  '....................',
+];
+
+const MEADOW_PROPS = [
+  { name: 'tree_round', x: 2.2, y: 2.4, footprint: { w: 0.85, h: 0.5 }, blocks: true },
+  { name: 'tree_round', x: 12.4, y: 2.2, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'tree_round', x: 2.4, y: 12.2, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'bush', x: 3.4, y: 6.4, footprint: { w: 0.6, h: 0.35 }, blocks: true },
+  { name: 'bush', x: 14.2, y: 7.4, footprint: { w: 0.6, h: 0.35 }, blocks: true },
+  { name: 'flower_bed', x: 4.5, y: 9.5, footprint: { w: 0.8, h: 0.4 }, blocks: false, line: 'find_flower', label: 'Flower', id: 'flower' },
+  { name: 'flower_bed', x: 12.2, y: 9.6, footprint: { w: 0.8, h: 0.4 }, blocks: false },
+  { name: 'pool', x: 12.4, y: 4.4, footprint: { w: 2.2, h: 1.4 }, blocks: true },
+  { name: 'rug', x: 5.2, y: 5.6, footprint: { w: 1.6, h: 1.0 }, blocks: false },
+  { name: 'table', x: 5.2, y: 5.2, footprint: { w: 0.8, h: 0.55 }, blocks: true },
+  { name: 'bench', x: 5.2, y: 6.3, footprint: { w: 0.9, h: 0.35 }, blocks: true },
+  { name: 'path_stone', x: 8.5, y: 6.4, footprint: { w: 0.35, h: 0.25 }, blocks: false },
+  { name: 'rock', x: 15.2, y: 5.6, footprint: { w: 0.5, h: 0.35 }, blocks: true },
 ];
 
 const PLAY = [
-  'tttttttttttttttttt',
-  'tUUU..........UUUt',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't................t',
-  't.......o........t',
-  'tUUU..........UUUt',
-  'tttttttttttttttttt',
+  'tttttttttttttttttttt',
+  '....................',
+  '....................',
+  '........p...........',
+  '........p...........',
+  '....................',
+  '....................',
+  '....................',
+  '....................',
+  ',,,,,,,,,,,,,,,,,,,,',
+  '....................',
+  '....................',
+  'tttttttttttttttttttt',
+  '....................',
+];
+
+const PLAY_PROPS = [
+  { name: 'tree_round', x: 1.6, y: 2.2, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'tree_round', x: 17.8, y: 2.4, footprint: { w: 0.85, h: 0.5 }, blocks: true },
+  { name: 'swing', x: 5.4, y: 4.8, footprint: { w: 1.1, h: 0.7 }, blocks: true, line: 's_play', label: 'Swing', id: 'swing' },
+  { name: 'swing', x: 5.4, y: 6.5, footprint: { w: 1.1, h: 0.7 }, blocks: true },
+  { name: 'slide', x: 12.2, y: 4.6, footprint: { w: 1.2, h: 1.3 }, blocks: true },
+  { name: 'sandbox', x: 12.4, y: 6.6, footprint: { w: 1.5, h: 1.0 }, blocks: true },
+  { name: 'bench', x: 10.6, y: 6.2, footprint: { w: 1.0, h: 0.4 }, blocks: true },
+  { name: 'flower_bed', x: 6.2, y: 9.5, footprint: { w: 0.7, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower', id: 'flower' },
+  { name: 'rock', x: 10.4, y: 10.6, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'find_ball', label: 'Ball', id: 'ball' },
+  { name: 'path_stone', x: 8.5, y: 4.4, footprint: { w: 0.35, h: 0.25 }, blocks: false },
+  { name: 'bush', x: 18.2, y: 8.4, footprint: { w: 0.6, h: 0.35 }, blocks: true },
+];
+
+const NIGHT = [
+  'WWWWWWWWWWWWWWWWWW',
+  'WiiiiiiiiiiiiiiiiW',
+  'WiiiiiiiiiiiiiiiiW',
+  'WiiiiiiiiiiiiiiiiW',
+  'WiiiiiiiiiiiiiiiiW',
+  'WiiiiiiiiiiiiiiiiW',
+  'WiiiiiiiiiiiiiiiiW',
+  'WiiiiiiiiiiiiiiiiW',
+  'WWWWWWWDWWWWWWWWWW',
+  '..................',
+];
+
+const NIGHT_PROPS = [
+  { name: 'bed', x: 5.2, y: 2.6, footprint: { w: 1.6, h: 1.0 }, blocks: true },
+  { name: 'rug', x: 9.2, y: 5.2, footprint: { w: 2.2, h: 1.4 }, blocks: false },
+  { name: 'table', x: 14.2, y: 3.2, footprint: { w: 0.8, h: 0.55 }, blocks: true },
+  { name: 'bench', x: 14.2, y: 4.1, footprint: { w: 0.7, h: 0.3 }, blocks: true },
+  { name: 'crystal', id: 'moon', x: 14.5, y: 1.35, footprint: { w: 0.5, h: 0.4 }, blocks: false, line: 'find_moon', label: 'Moon' },
+  { name: 'bear', id: 'bear', x: 5.2, y: 2.15, footprint: { w: 0.45, h: 0.35 }, blocks: false, line: 'f_hug', label: 'Bear' },
+];
+
+const NIGHT_YARD = [
+  { name: 'house', x: 5.0, y: 6.15, footprint: { w: 4.2, h: 0.4 }, blocks: false },
+  { name: 'tree_round', x: 1.2, y: 4.2, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'tree_round', x: 8.8, y: 4.2, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'bush', x: 3.2, y: 6.6, footprint: { w: 0.6, h: 0.35 }, blocks: true },
+  { name: 'fence_straight', x: 8.2, y: 7.3, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'mailbox', id: 'mail', x: 7.2, y: 7.5, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter', label: 'Mailbox' },
+  { name: 'flower_bed', id: 'flower', x: 3.6, y: 7.6, footprint: { w: 0.8, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower' },
+  { name: 'moon', id: 'moon', x: 2.4, y: 1.5, footprint: { w: 0.6, h: 0.5 }, blocks: false, line: 'find_moon', label: 'Moon' },
+  { name: 'window_glow', x: 4.2, y: 4.6, footprint: { w: 0.4, h: 0.3 }, blocks: false },
+  { name: 'lantern_glow', x: 5.0, y: 6.4, footprint: { w: 0.5, h: 0.4 }, blocks: false },
+  { name: 'bear', id: 'bear', x: 3.4, y: 7.7, footprint: { w: 0.45, h: 0.35 }, blocks: false, line: 'f_hug', label: 'Bear' },
 ];
 
 export const ACTOR_TILES = 1.2;
 
 export const MAPS = {
   home: { rows: HOME, props: HOME_PROPS, plaza: { c: 6, r: 8 }, skin: 'day' },
-  night: { rows: HOME, props: HOME_PROPS, plaza: { c: 6, r: 8 }, skin: 'night' },
-  bus: { rows: BUS, plaza: { c: 8, r: 7 }, skin: 'bus' },
-  school: { rows: SCHOOL, plaza: { c: 9, r: 6 }, skin: 'school' },
-  cave: { rows: CAVE, plaza: { c: 9, r: 7 }, skin: 'cave' },
-  meadow: { rows: MEADOW, plaza: { c: 9, r: 7 }, skin: 'meadow' },
-  play: { rows: PLAY, plaza: { c: 9, r: 6 }, skin: 'play' },
+  night: { rows: HOME, props: NIGHT_YARD, plaza: { c: 6, r: 8 }, skin: 'night' },
+  bus: { rows: BUS, props: BUS_PROPS, plaza: { c: 8, r: 5 }, skin: 'bus' },
+  school: { rows: SCHOOL, props: SCHOOL_PROPS, plaza: { c: 9, r: 9 }, skin: 'school' },
+  cave: { rows: CAVE, props: CAVE_PROPS, plaza: { c: 9, r: 8 }, skin: 'cave' },
+  meadow: { rows: MEADOW, props: MEADOW_PROPS, plaza: { c: 8, r: 8 }, skin: 'meadow' },
+  play: { rows: PLAY, props: PLAY_PROPS, plaza: { c: 8, r: 8 }, skin: 'play' },
 };
 
 const MARKERS = {
@@ -145,6 +267,12 @@ const MARKERS = {
     bus: { c: 10, r: 10 },
     yard: { c: 12, r: 8 },
   },
+  bus: { exit: { c: 7, r: 8 } },
+  school: { exit: { c: 10, r: 7 } },
+  cave: { exit: { c: 9, r: 11 } },
+  meadow: { exit: { c: 8, r: 11 } },
+  play: { exit: { c: 8, r: 11 } },
+  night: { bed: { c: 5, r: 2 }, window: { c: 14, r: 1 } },
 };
 
 export function propsFor(area) {
@@ -367,6 +495,7 @@ function skinOf(area) {
 }
 
 function drawGround(ctx, area, m, t, calm) {
+  if (drawKitGround(ctx, area, MAPS[area].rows, m.tile)) return;
   const skin = skinOf(area);
   const night = skin === 'night';
   const grass = night ? ['#1c4d3c', '#246349'] : ['#7dce6b', '#91db7c'];
@@ -380,7 +509,7 @@ function drawGround(ctx, area, m, t, calm) {
       let fill = grass[0];
       if (ch === '.' && indoor) fill = skin === 'bus' ? '#e7d3a4' : '#f3ddb8';
       if (ch === '.' && skin === 'cave') fill = '#f6e3c4';
-      if (ch === '.' && skin === 'play') fill = '#ead7a4';
+      if (ch === '.' && skin === 'play') fill = grass[0];
       if (ch === 'h') fill = night ? '#16324a' : '#9ed4f4';
       else if (ch === 'i' || ch === 'D') fill = night ? '#c9a36a' : '#f0d2a4';
       else if (ch === 'p') fill = '#e4c48a';
@@ -552,16 +681,166 @@ function drawBush(ctx, x, y, s) {
   ctx.fill();
 }
 
-function drawMapProp(ctx, prop, m, t, calm) {
+function drawMapProp(ctx, prop, m, t, calm, area) {
   const x = prop.x * m.tile;
   const y = prop.y * m.tile;
   const s = m.tile * 0.95;
-  const painted = null;
-  if (painted) return;
-  if (prop.name === 'tree') drawTree(ctx, x, y, s * (0.85 + (prop.x % 1) * 0.2), t, calm);
-  else if (prop.name === 'bush') drawBush(ctx, x, y, s * 0.7);
-  else if (prop.name === 'fence') drawFenceProp(ctx, x, y, s);
-  else if (prop.name === 'flowers') drawFlower(ctx, x, y - 4, s * 0.28, t, calm);
+  const name = prop.name === 'tree' ? 'tree_round' : prop.name === 'fence' ? 'fence_straight' : prop.name === 'flowers' ? 'flower_bed' : prop.name;
+  if (drawKit(ctx, name, x, y, m.tile, area)) return;
+  if (!kitHas(name, area) && kitHas('blob_shadow')) drawKit(ctx, 'blob_shadow', x, y, m.tile, area);
+  if (name === 'tree_round') drawTree(ctx, x, y, s * (0.85 + (prop.x % 1) * 0.2), t, calm);
+  else if (name === 'bush') drawBush(ctx, x, y, s * 0.7);
+  else if (name === 'fence_straight') drawFenceProp(ctx, x, y, s);
+  else if (name === 'fence_corner') {
+    drawFenceProp(ctx, x, y, s * 0.8);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-Math.PI / 2);
+    drawFenceProp(ctx, 0, 0, s * 0.8);
+    ctx.restore();
+  } else if (name === 'flower_bed') {
+    drawFlower(ctx, x - 8, y, s * 0.22, t, calm);
+    drawFlower(ctx, x + 8, y - 2, s * 0.2, t + 1, calm);
+    drawFlower(ctx, x, y - 8, s * 0.18, t + 2, calm);
+  } else if (name === 'path_stone') {
+    ctx.fillStyle = '#e7d3a8';
+    ctx.beginPath();
+    ctx.ellipse(x, y, s * 0.16, s * 0.1, 0.4, 0, 7);
+    ctx.fill();
+  } else if (name === 'mailbox') drawMailbox(ctx, x, y, s * 0.7);
+  else if (name === 'bus_stop') drawSign(ctx, x, y, s * 0.7);
+  else if (name === 'car') drawCar(ctx, x - s * 0.45, y - s * 0.28, s * 0.9, s * 0.42);
+  else if (name === 'bench') {
+    if (area === 'bus' && !prop.id) return;
+    footShadow(ctx, x, y, s * 0.42, 5);
+    ctx.fillStyle = '#8d5a3c';
+    ctx.fillRect(x - s * 0.36, y - s * 0.08, 5, s * 0.16);
+    ctx.fillRect(x + s * 0.28, y - s * 0.08, 5, s * 0.16);
+    round(ctx, x - s * 0.42, y - s * 0.16, s * 0.84, s * 0.14, 4);
+    ctx.fillStyle = '#e0b56a';
+    ctx.fill();
+    ctx.strokeStyle = '#3a2a22';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    round(ctx, x - s * 0.38, y - s * 0.42, s * 0.76, s * 0.28, 4);
+    ctx.fillStyle = '#c4844a';
+    ctx.fill();
+    ctx.stroke();
+  } else if (name === 'table') {
+    footShadow(ctx, x, y, s * 0.32, 5);
+    ctx.fillStyle = '#e0b56a';
+    ctx.beginPath();
+    ctx.ellipse(x, y - s * 0.12, s * 0.32, s * 0.2, 0, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#3a2a22';
+    ctx.stroke();
+  } else if (name === 'rug') {
+    ctx.fillStyle = 'rgba(226, 91, 74, .45)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, s * 0.7, s * 0.4, 0, 0, 7);
+    ctx.fill();
+  } else if (prop.id === 'moon') {
+    round(ctx, x - s * 0.35, y - s * 0.7, s * 0.7, s * 0.55, 8);
+    ctx.fillStyle = '#1c3a66';
+    ctx.fill();
+    ctx.strokeStyle = '#f6e2c4';
+    ctx.stroke();
+    ctx.fillStyle = '#fff6d2';
+    ctx.beginPath();
+    ctx.arc(x, y - s * 0.42, s * 0.16, 0, 7);
+    ctx.fill();
+  } else if (name === 'bed') {
+    footShadow(ctx, x, y, s * 0.7, 7);
+    round(ctx, x - s * 0.85, y - s * 1.05, s * 1.7, s * 1.05, 10);
+    ctx.fillStyle = '#f4f0fa';
+    ctx.fill();
+    ctx.strokeStyle = '#3a2a22';
+    ctx.stroke();
+    ctx.fillStyle = '#d7c4ff';
+    ctx.fillRect(x - s * 0.42, y - s * 0.62, s * 0.84, s * 0.22);
+  } else if (name === 'pool') {
+    ctx.fillStyle = '#7ec8ea';
+    ctx.beginPath();
+    ctx.ellipse(x, y - 4, s * 0.7, s * 0.38, 0, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.7)';
+    ctx.stroke();
+  } else if (name === 'rock') {
+    footShadow(ctx, x, y, s * 0.22, 4);
+    ctx.fillStyle = '#b7b1a8';
+    ctx.beginPath();
+    ctx.ellipse(x, y - s * 0.12, s * 0.22, s * 0.14, 0, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#3a2a22';
+    ctx.stroke();
+  } else if (name === 'shell') {
+    ctx.fillStyle = '#fff8ee';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 14, 9, 0.3, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#d7b48a';
+    ctx.stroke();
+  } else if (name === 'coral') {
+    ctx.strokeStyle = '#e25b4a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 8, y - 16);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 6, y - 18);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 2, y - 12);
+    ctx.stroke();
+  } else if (name === 'crystal') {
+    ctx.fillStyle = '#b7ecff';
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.45);
+    ctx.lineTo(x + s * 0.16, y);
+    ctx.lineTo(x, y + 4);
+    ctx.lineTo(x - s * 0.16, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#3a2a22';
+    ctx.stroke();
+  } else if (name === 'swing') {
+    ctx.strokeStyle = '#8d5a3c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.3, y);
+    ctx.lineTo(x - s * 0.3, y - s * 0.7);
+    ctx.lineTo(x + s * 0.3, y - s * 0.7);
+    ctx.lineTo(x + s * 0.3, y);
+    ctx.stroke();
+    ctx.strokeStyle = '#241433';
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - s * 0.55);
+    ctx.lineTo(x - 8, y - s * 0.2);
+    ctx.moveTo(x + 8, y - s * 0.55);
+    ctx.lineTo(x + 8, y - s * 0.2);
+    ctx.stroke();
+    ctx.fillStyle = '#e25b4a';
+    ctx.fillRect(x - 12, y - s * 0.24, 24, 6);
+  } else if (name === 'slide') {
+    ctx.fillStyle = '#f0c84a';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.15, y - s * 0.7);
+    ctx.lineTo(x + s * 0.35, y);
+    ctx.lineTo(x + s * 0.15, y);
+    ctx.lineTo(x - s * 0.35, y - s * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#3a2a22';
+    ctx.stroke();
+    ctx.fillStyle = '#e25b4a';
+    ctx.fillRect(x - s * 0.4, y - s * 0.85, s * 0.3, s * 0.2);
+  } else if (name === 'sandbox') {
+    round(ctx, x - s * 0.45, y - s * 0.3, s * 0.9, s * 0.4, 6);
+    ctx.fillStyle = '#f0d7a4';
+    ctx.fill();
+    ctx.strokeStyle = '#c4844a';
+    ctx.stroke();
+  } else if (name === 'cat') drawCharacter(ctx, 'cat', x, y, s * 0.7, { t, reduced: calm, mood: 'happy' });
+  else if (name === 'bear') drawCharacter(ctx, 'bear', x, y, s * 0.75, { t, reduced: calm, mood: 'happy' });
 }
 
 function drawTree(ctx, x, y, s, t, calm) {
@@ -675,6 +954,7 @@ function drawHouse(ctx, area, m, t, calm, flags) {
 }
 
 function drawTreeProps(area, m, t, calm) {
+  if (kitHas('grass_a') || kitHas('night_grass', area) || kitHas('meadow_grass', area) || kitHas('cave_floor', area) || kitHas('playground_grass', area)) return [];
   const props = [];
   const rows = MAPS[area].rows;
   for (let r = 0; r < rows.length; r++) {
@@ -824,9 +1104,6 @@ export function propSpots(area, m, flags) {
       kind: prop.name === 'mailbox' ? 'mail' : prop.name,
     });
   }
-  if (area === 'night') {
-    spots.push({ id: 'moon', x: m.tile * 16.2, y: m.tile * 0.6, line: 'find_moon', label: 'Moon', kind: 'moon' });
-  }
   if (area === 'meadow' && flags && flags.puppy) {
     spots.push({ id: 'puppy', x: m.tile * 12.5, y: m.tile * 3.2, line: 's_share', label: 'Puppy', kind: 'puppy' });
   }
@@ -930,38 +1207,62 @@ export function drawWorld(ctx, spec) {
   drawGround(ctx, area, m, t, calm);
   drawWalk(ctx, area, m);
   const props = drawTreeProps(area, m, t, calm);
-  if (area === 'home' || area === 'night') {
+  const building = area === 'school' ? 'school_building' : area === 'night' ? 'house_night' : 'house';
+  if ((area === 'home' || area === 'night' || area === 'school') && !kitHas(building, area)) {
     const b = houseBounds(area, m);
     if (b) props.push({ sort: b.y + m.tile, draw: (c) => drawHouse(c, area, m, t, calm, flags) });
   }
+  if (skin === 'cave') {
+    ctx.save();
+    ctx.globalAlpha = calm ? 0.05 : 0.08;
+    ctx.fillStyle = '#fff6d2';
+    for (let i = 0; i < 3; i++) {
+      const x = m.tile * (3 + i * 5.4);
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + m.tile * 0.8, m.mapH);
+      ctx.lineTo(x + m.tile * 1.8, m.mapH);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  const drawnIds = new Set(propsFor(area).map((p) => p.id || p.name));
   for (const spot of propSpots(area, m, flags)) {
+    if (drawnIds.has(spot.id) || spot.kind === 'cow') continue;
     props.push({ sort: spot.y, draw: (c) => drawPropArt(c, spot, t, calm) });
   }
   for (const prop of propsFor(area)) {
-    if (prop.line) continue;
     props.push({
       sort: prop.y * m.tile,
-      draw: (c) => drawMapProp(c, prop, m, t, calm),
+      draw: (c) => drawMapProp(c, prop, m, t, calm, area),
     });
   }
   if (skin === 'bus') {
-    const rows = MAPS[area].rows;
-    for (let r = 0; r < rows.length; r++) {
-      for (let c = 0; c < m.cols; c++) {
-        if (rows[r][c] !== 'N') continue;
-        const x = (c + 0.5) * m.tile;
-        const y = (r + 0.75) * m.tile;
-        props.push({
-          sort: y,
-          draw: (ctx2) => drawCharacter(ctx2, 'cow', x, y, m.tile * 0.85, { t, reduced: calm, mood: 'happy' }),
-        });
-      }
-    }
+    props.push({
+      sort: m.tile * 1.15,
+      draw: (ctx2) => {
+        const y = m.tile * 1.15;
+        ctx2.save();
+        ctx2.beginPath();
+        ctx2.rect(m.tile * 0.8, y - m.tile * 0.55, m.mapW - m.tile * 1.6, m.tile * 0.7);
+        ctx2.clip();
+        ctx2.fillStyle = '#9ed4f4';
+        ctx2.fillRect(0, y - m.tile * 0.55, m.mapW, m.tile * 0.28);
+        ctx2.fillStyle = '#8ed67c';
+        ctx2.fillRect(0, y - m.tile * 0.28, m.mapW, m.tile * 0.5);
+        for (let i = 0; i < 3; i++) {
+          const x = ((i * m.tile * 4.2 + (calm ? 40 : t * 22)) % (m.mapW + m.tile)) - m.tile * 0.2;
+          drawCharacter(ctx2, 'cow', x, y + 4, m.tile * 0.55, { t, reduced: calm, mood: 'happy' });
+        }
+        ctx2.restore();
+      },
+    });
   }
   const rows = MAPS[area].rows;
   for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < m.cols; c++) {
-      if (rows[r][c] !== 'b') continue;
+      if (rows[r][c] !== 'b' || kitHas('bus_stop', area)) continue;
       const x = (c + 0.5) * m.tile;
       const y = (r + 0.85) * m.tile;
       props.push({ sort: y, draw: (ctx2) => drawSign(ctx2, x, y, m.tile * 0.7) });
@@ -980,7 +1281,11 @@ export function drawWorld(ctx, spec) {
     const y = stop.r * m.tile - h * 0.15;
     props.push({
       sort: y + 8,
-      draw: (c) => drawBusBody(c, x, y, w, h, t, calm, !!flags.doorOpenBus),
+      draw: (c) => {
+        const footX = (stop.c + 0.5) * m.tile + (flags.busX || 0);
+        const footY = (stop.r + 1.45) * m.tile;
+        if (!drawKit(c, 'school_bus', footX, footY, m.tile, 'home')) drawBusBody(c, x, y, w, h, t, calm, !!flags.doorOpenBus);
+      },
     });
   }
   for (const spot of critterSpots(area, m, t, calm)) {
