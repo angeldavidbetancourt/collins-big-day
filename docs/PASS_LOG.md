@@ -1011,4 +1011,72 @@ Collins and the friends stay fully visible. The larger taps do not cover a torso
 
 Clean streak: 0. The sideways meadow still cannot hold the puppy without covering a friend.
 
+### Pass 17 — 2026-12-08 — the word buttons match the animals
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (84 steps, no page error). Shots: `docs/screenshots/pass-17/`. The word choices for cat, zebra, dolphin, unicorn, elephant, and lion use the same paintings as the friends in the world. School, bus, sun, and tree stay simple pictures because those objects are not separate paintings.
+
+#### Creator
+A word turn now shows the animal she just met, not a flat stand-in.
+- Findings: Bus, school, sun, and tree are still simple shapes on the button. There is no separate painting of those things to swap in.
+- Verdict: notes
+
+#### Writer
+The words are unchanged. Only the picture beside them changed.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+The picture and the word agree for the animals. She can match the cat in the meadow to the cat on the button.
+- Findings: The four object words are still the simple drawings.
+- Verdict: notes
+
+#### Speech-Language Pathologist
+The spoken word is the same line as before.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The buttons stay at least 64px. The animal picture sits inside the button.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+No new demand. A miss is still a hint, then the answer.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sounds.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The animal on the button is the animal in the scene.
+- Findings: On a sideways phone the meadow still has the cat and not the puppy. Four friends already fill that short strip, and a 64px puppy would cover one of them.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, phone, phone landscape, tablet, and tablet landscape, every scene. `monkey ok in 183948ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+The lesson pictures match the story pictures.
+- Findings: None that would stop her playing.
+- Verdict: pass
+
+#### Vibe Coder
+Playthrough passed at all five sizes. Unit tests passed. The pictures are files already in the cache.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No new network, ads, or links.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same as pass 16, and the animal word buttons now use the paintings.
+
+#### Fixes made
+- Word buttons for cat, zebra, dolphin, unicorn, elephant, and lion use the painted characters.
+
+Clean streak: 0. The sideways meadow still cannot hold the puppy without covering a friend, and that is not a change worth forcing. No further pass would be a real step.
+
 
