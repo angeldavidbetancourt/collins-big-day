@@ -30,6 +30,6 @@ The game can also keep its pictures and recordings on the device after the first
 
 ## What's left
 
-Four morning lines are still waiting for a recording: "Backpack on!", "I open the door!", "I walk down the path!", and "I wait behind the line!" Until those files are dropped in, the device speaks them. Every other line, including "A for apple.", "D for dog.", "E for egg.", "F for fish.", and "H for hat.", already has a file. The apple recording is spoken "A. For apple." and the egg recording is spoken "Ee for egg." The words on screen stay "A for apple." and "E for egg."
+The morning lines are recorded: "Backpack on!", "I open the door!", "I walk down the path!", and "I wait behind the line!" Every other line, including "A for apple.", "D for dog.", "E for egg.", "F for fish.", and "H for hat.", already has a file too. The apple recording is spoken "A. For apple." and the egg recording is spoken "Ee for egg." The words on screen stay "A for apple." and "E for egg."
 
 If you add a new sentence later, put it in `docs/voice-lines-needed.md` before a recording exists, and keep the same words every time.

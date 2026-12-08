@@ -33,23 +33,19 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  display: grid;
-  grid-template-rows: minmax(140px, 1fr) auto;
   transition: opacity .65s linear;
 }
 #main.fade { opacity: 0; }
 
 #top {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
   align-items: stretch;
-  padding: 8px;
+  padding: 4px 6px;
   min-width: 0;
   max-width: 100%;
   background: rgba(255, 248, 238, .94);
-  border-bottom: 4px solid var(--ink);
-  z-index: 5;
+  border-bottom: 3px solid var(--ink);
+  z-index: 6;
 }
 #daypath {
   display: flex;
@@ -65,43 +61,54 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   flex: 1 1 0;
   min-width: 0;
   width: auto;
-  max-width: 76px;
-  aspect-ratio: 1;
+  height: 46px;
   min-height: 44px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #fff;
-  border: 3px solid var(--ink);
+  border: 2px solid var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  padding: 2px;
+  gap: 0;
+  padding: 1px 2px;
 }
 .day.on { background: var(--sun); }
 .day.done { background: #e7f6ea; }
 .day.next { box-shadow: inset 0 0 0 4px #2f7ed0; }
 .day svg, .tool svg, .choice svg, .icon svg { width: 32px; height: 32px; display: block; }
-.day svg { width: 22px; height: 22px; }
+.day svg { width: 16px; height: 16px; }
 .day span { font-size: 8px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
-#tools { display: flex; gap: 6px; min-width: 0; max-width: 100%; }
+body[data-mode="title"] #tools { display: none; }
+body[data-mode="shells"] #joy { visibility: hidden; }
+#tools {
+  position: absolute;
+  z-index: 9;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  grid-template-columns: 64px 64px;
+  gap: 6px;
+  pointer-events: none;
+}
+#btn-break { grid-column: 2; }
 .tool {
-  flex: 1 1 64px;
-  width: auto;
-  max-width: 76px;
-  height: var(--tap);
+  width: 64px;
+  height: 64px;
   min-width: 64px;
   min-height: 64px;
+  pointer-events: auto;
   border-radius: 50%;
-  background: #fff;
+  background: rgba(255, 253, 248, .92);
   border: 3px solid var(--ink);
   display: grid;
   place-items: center;
+  box-shadow: 0 2px 0 rgba(36, 20, 51, .12);
 }
 .tool[aria-pressed="false"] .on { display: none; }
 .tool[aria-pressed="true"] .off { display: none; }
 
-#stage { position: relative; min-height: 0; overflow: hidden; background: #7ec8f0; }
+#stage { position: absolute; inset: 0; min-height: 0; overflow: hidden; background: #7ec8f0; }
 #view { width: 100%; height: 100%; display: block; touch-action: none; }
 #hotspots { position: absolute; inset: 0; pointer-events: none; }
 .hot {
@@ -164,35 +171,42 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .shell.glow, .group.glow, .choice.glow { box-shadow: 0 0 0 5px #ffcf3f; }
 
 #bottom {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 8px;
-  padding: 8px;
-  background: rgba(255, 248, 238, .96);
-  border-top: 4px solid var(--ink);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 5;
-  max-height: 46vh;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom)) 100px;
+  background: linear-gradient(to top, rgba(255, 248, 238, .9), rgba(255, 248, 238, 0));
+  pointer-events: none;
+  max-height: 42%;
+}
+#bottom:not(:has(#caption:not(:empty))):not(:has(#choices:not(:empty))):not(:has(#steps:not([hidden]))) {
+  background: none;
 }
 #joy {
-  width: 100px;
-  height: 100px;
+  position: absolute;
+  z-index: 6;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
-  background: #fff;
-  border: 3px solid var(--ink);
-  position: relative;
+  background: rgba(255, 253, 248, .4);
+  border: 3px solid rgba(36, 20, 51, .72);
   touch-action: none;
 }
 #knob {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--coral);
+  background: rgba(226, 91, 74, .82);
   border: 3px solid var(--ink);
   position: absolute;
-  left: 26px;
-  top: 26px;
+  left: 19px;
+  top: 19px;
 }
-#dock { min-width: 0; overflow: auto; }
+#dock { min-width: 0; overflow: auto; pointer-events: auto; }
 #steps {
   display: flex;
   gap: 4px;
@@ -224,6 +238,10 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
+  background: rgba(255, 253, 248, .92);
+  border-radius: 16px;
+  padding: 6px 12px;
+  display: inline-block;
 }
 #caption:empty { display: none; }
 #choices { display: flex; flex-wrap: wrap; gap: 8px; }

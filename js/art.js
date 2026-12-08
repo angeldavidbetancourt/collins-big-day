@@ -367,12 +367,17 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
   const phase = (t + (Math.abs(x) % 19) * 0.13) % 5.4;
   const blink = !reduced && phase > 5.15;
   const lw = Math.max(1.6, s * 0.028);
+  const facing = o.facing || (o.dir < 0 ? 'left' : 'right');
+  const frame = o.moving ? (o.step ? 1 : 0) : 0;
+  // Kit drop-in: char:<kind>:<front|back|right>:<0|1>. Left uses the right frame, flipped.
+  const posed = sprite('char:' + kind + ':' + facing + ':' + frame) || sprite('char:' + kind + ':' + facing);
   ctx.save();
   ctx.translate(x, y + bob);
-  if (o.dir < 0) ctx.scale(-1, 1);
+  if (!posed && facing === 'left') ctx.scale(-1, 1);
+  else if (!posed && !o.facing && o.dir < 0) ctx.scale(-1, 1);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  const photo = sprite('char:' + kind);
+  const photo = posed || sprite('char:' + kind);
   if (photo) {
     const dw = s * (photo.width / photo.height);
     ctx.fillStyle = 'rgba(40, 28, 20, .22)';
@@ -387,7 +392,10 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.stroke();
     }
     if (!reduced) ctx.scale(1, 1 + Math.sin(t * 1.7) * (o.moving ? 0.02 : 0.012));
-    if (!reduced && o.moving) ctx.rotate(Math.sin(t * 8) * 0.05);
+    if (!reduced && o.moving) {
+      ctx.rotate(Math.sin(t * 8) * 0.05);
+      if (!posed) ctx.translate((frame ? 1 : -1) * Math.min(3, s * 0.03), 0);
+    }
     ctx.drawImage(photo, -dw / 2, -s, dw, s);
     if (o.pack) {
       ctx.fillStyle = '#3b6fd6';
