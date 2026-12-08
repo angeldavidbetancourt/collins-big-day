@@ -3,7 +3,7 @@ import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
 import { boxesOverlap, layoutCast, occlusionList, placeFinds, placeProps, rectInside, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
-import { butterfly, drawBackground, drawCharacter, drawProp, drawWorldFind } from './art.js';
+import { butterfly, busCowSpot, drawBackground, drawCharacter, drawProp, drawWorldFind, setSprite } from './art.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -182,13 +182,13 @@ function jumpTo(next) {
 }
 
 const SCENIC = {
-  home: [[0.18, 0.82], [0.5, 0.62], [0.82, 0.76]],
-  bus: [[0.2, 0.78], [0.5, 0.66], [0.8, 0.76]],
-  school: [[0.14, 0.8], [0.38, 0.62], [0.62, 0.8], [0.86, 0.64]],
-  cave: [[0.1, 0.82], [0.3, 0.62], [0.5, 0.8], [0.7, 0.6], [0.9, 0.76]],
-  meadow: [[0.14, 0.8], [0.38, 0.62], [0.62, 0.8], [0.86, 0.66]],
-  play: [[0.14, 0.82], [0.4, 0.62], [0.64, 0.8], [0.88, 0.66]],
-  night: [[0.28, 0.74], [0.62, 0.58]],
+  home: [[0.34, 0.84], [0.5, 0.68], [0.66, 0.8]],
+  bus: [[0.38, 0.82], [0.5, 0.7], [0.62, 0.8]],
+  school: [[0.22, 0.82], [0.4, 0.66], [0.58, 0.82], [0.76, 0.68]],
+  cave: [[0.16, 0.84], [0.34, 0.66], [0.5, 0.82], [0.66, 0.64], [0.84, 0.78]],
+  meadow: [[0.22, 0.82], [0.4, 0.66], [0.58, 0.82], [0.76, 0.7]],
+  play: [[0.2, 0.84], [0.4, 0.66], [0.58, 0.82], [0.78, 0.7]],
+  night: [[0.32, 0.78], [0.58, 0.66]],
 };
 
 function scenicSlots(count, lay, w, h) {
@@ -302,6 +302,7 @@ function placeHotspots() {
     b.style.width = f.w + 'px';
     b.style.height = f.h + 'px';
     b.setAttribute('aria-label', f.label);
+    if (f.id === 'moon') b.dataset.find = 'moon';
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       say(f.line);
@@ -940,6 +941,7 @@ const STORIES = {
 };
 
 function enter(next, quiet) {
+  preloadArea(next);
   activeEpoch++;
   breakGen++;
   if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); }
@@ -1244,6 +1246,14 @@ function frame(now) {
   last = now;
   step(dt);
   paint(now);
+  const cow = busCowSpot();
+  const cowBtn = hotspots.querySelector('[data-hit-id="find-cow"]');
+  if (cow && cowBtn && area === 'bus' && mode !== 'shells') {
+    cowBtn.style.left = cow.x + 'px';
+    cowBtn.style.top = cow.y + 'px';
+    cowBtn.style.width = Math.max(64, cow.w) + 'px';
+    cowBtn.style.height = Math.max(64, cow.h) + 'px';
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -1284,10 +1294,47 @@ function inspect() {
   return { area, mode, characters, props: propBoxes, covered, miss: missNote };
 }
 
+const ART_ROOT = 'assets/art/';
+const BG_NAME = {
+  home: 'home', bus: 'bus', school: 'school', cave: 'cave',
+  meadow: 'field', play: 'playground', night: 'night',
+};
+const areaLoads = new Map();
+function loadArt(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+function preloadArea(areaName) {
+  const file = BG_NAME[areaName] || 'home';
+  if (areaLoads.has(file)) return areaLoads.get(file);
+  const job = Promise.all(['portrait', 'landscape'].map(async (ori) => {
+    const key = ori === 'portrait' ? ':port' : ':land';
+    setSprite('bg:' + file + key, await loadArt(`${ART_ROOT}backgrounds/${file}_${ori}.webp`));
+  }));
+  areaLoads.set(file, job);
+  return job;
+}
+async function preloadCore() {
+  const chars = ['collins', 'mia', 'jo', 'sam', 'rio', 'driver', 'zebra', 'dolphin', 'unicorn', 'lion', 'elephant', 'cow'];
+  const props = ['flower', 'letter', 'shell', 'ball', 'moon', 'star_sticker'];
+  await Promise.all([
+    ...chars.map(async (name) => setSprite('char:' + name, await loadArt(`${ART_ROOT}characters/${name}.webp`))),
+    ...props.map(async (name) => setSprite('prop:' + name, await loadArt(`${ART_ROOT}props/${name}.webp`))),
+    preloadArea('home'),
+  ]);
+  window.__collins.artReady = true;
+}
+
 window.__collins = {
   enter,
   inspect,
   layout,
+  prepare: (name) => preloadArea(name || area || 'home'),
+  artReady: false,
   openBreak: () => openBreak(false),
   showShells(n) {
     area = 'cave';
@@ -1437,6 +1484,7 @@ applyLook();
 buildDaypath();
 setMode('title');
 audio.loadClips();
+preloadCore();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

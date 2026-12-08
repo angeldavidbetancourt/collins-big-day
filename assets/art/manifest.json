@@ -1,0 +1,297 @@
+{
+ "style": "Soft hand-painted gouache storybook, warm pastel, low contrast, no text",
+ "files": [
+  {
+   "file": "backgrounds/home_portrait.webp",
+   "what": "Cozy cottage, flower garden, stone path and mailbox; empty grassy yard in lower two thirds",
+   "type": "background",
+   "width": 720,
+   "height": 1280,
+   "bytes": 325066,
+   "orientation": "portrait 9:16",
+   "note": "generated 720x1280"
+  },
+  {
+   "file": "backgrounds/home_landscape.webp",
+   "what": "Cozy cottage, flower garden, stone path and mailbox; empty grassy yard in lower two thirds",
+   "type": "background",
+   "width": 1280,
+   "height": 720,
+   "bytes": 328614,
+   "orientation": "landscape 16:9",
+   "note": "generated 1024x576, upscaled to 1280x720"
+  },
+  {
+   "file": "backgrounds/bus_portrait.webp",
+   "what": "Inside a yellow school bus, big window with meadow and cows; empty aisle in middle/lower third",
+   "type": "background",
+   "width": 720,
+   "height": 1280,
+   "bytes": 199996,
+   "orientation": "portrait 9:16",
+   "note": "generated 720x1280"
+  },
+  {
+   "file": "backgrounds/bus_landscape.webp",
+   "what": "Inside a yellow school bus, big window with meadow and cows; empty aisle in middle/lower third",
+   "type": "background",
+   "width": 1280,
+   "height": 720,
+   "bytes": 169020,
+   "orientation": "landscape 16:9",
+   "note": "generated 1024x576, upscaled to 1280x720"
+  },
+  {
+   "file": "backgrounds/school_portrait.webp",
+   "what": "Bright kindergarten classroom, tables, chairs, shelves, blank chalkboard; empty wooden floor",
+   "type": "background",
+   "width": 720,
+   "height": 1280,
+   "bytes": 164050,
+   "orientation": "portrait 9:16",
+   "note": "generated 720x1280"
+  },
+  {
+   "file": "backgrounds/school_landscape.webp",
+   "what": "Bright kindergarten classroom, tables, chairs, shelves, blank chalkboard; empty wooden floor",
+   "type": "background",
+   "width": 1280,
+   "height": 720,
+   "bytes": 138112,
+   "orientation": "landscape 16:9",
+   "note": "generated 1024x576, upscaled to 1280x720"
+  },
+  {
+   "file": "backgrounds/cave_portrait.webp",
+   "what": "Magical mermaid cave, teal pool, kelp, shells, pearls; empty pale sand",
+   "type": "background",
+   "width": 720,
+   "height": 1280,
+   "bytes": 189988,
+   "orientation": "portrait 9:16",
+   "note": "generated 720x1280"
+  },
+  {
+   "file": "backgrounds/cave_landscape.webp",
+   "what": "Magical mermaid cave, teal pool, kelp, shells, pearls; empty pale sand",
+   "type": "background",
+   "width": 1280,
+   "height": 720,
+   "bytes": 162902,
+   "orientation": "landscape 16:9",
+   "note": "generated 1024x576, upscaled to 1280x720"
+  },
+  {
+   "file": "backgrounds/field_portrait.webp",
+   "what": "Wildflower meadow; open grass in middle and lower third",
+   "type": "background",
+   "width": 720,
+   "height": 1280,
+   "bytes": 312230,
+   "orientation": "portrait 9:16",
+   "note": "generated 720x1280"
+  },
+  {
+   "file": "backgrounds/field_landscape.webp",
+   "what": "Wildflower meadow; open grass in middle and lower third",
+   "type": "background",
+   "width": 1280,
+   "height": 720,
+   "bytes": 325214,
+   "orientation": "landscape 16:9",
+   "note": "generated 1024x576, upscaled to 1280x720"
+  },
+  {
+   "file": "backgrounds/playground_portrait.webp",
+   "what": "Slide, swings, sandbox with toys at the top; open grass below",
+   "type": "background",
+   "width": 720,
+   "height": 1280,
+   "bytes": 324248,
+   "orientation": "portrait 9:16",
+   "note": "generated 720x1280"
+  },
+  {
+   "file": "backgrounds/playground_landscape.webp",
+   "what": "Slide, swings, sandbox with toys at the top; open grass below",
+   "type": "background",
+   "width": 1280,
+   "height": 720,
+   "bytes": 312832,
+   "orientation": "landscape 16:9",
+   "note": "generated 1024x576, upscaled to 1280x720"
+  },
+  {
+   "file": "backgrounds/night_portrait.webp",
+   "what": "Cozy bedroom at night, window with crescent moon and stars, bed with plush toys, rug",
+   "type": "background",
+   "width": 720,
+   "height": 1280,
+   "bytes": 180246,
+   "orientation": "portrait 9:16",
+   "note": "generated 720x1280"
+  },
+  {
+   "file": "backgrounds/night_landscape.webp",
+   "what": "Cozy bedroom at night, window with crescent moon and stars, bed with plush toys, rug",
+   "type": "background",
+   "width": 1280,
+   "height": 720,
+   "bytes": 133342,
+   "orientation": "landscape 16:9",
+   "note": "generated 1024x576, upscaled to 1280x720"
+  },
+  {
+   "file": "characters/collins.webp",
+   "what": "Collins: 5-year-old girl, light brown skin, dark curly hair in two puffs, yellow star shirt, blue shorts, pink sneakers",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 407,
+   "height": 900,
+   "bytes": 76800
+  },
+  {
+   "file": "characters/zebra.webp",
+   "what": "Friendly zebra",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 613,
+   "height": 826,
+   "bytes": 83902
+  },
+  {
+   "file": "characters/dolphin.webp",
+   "what": "Friendly dolphin with smiling beak and curved dorsal fin",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 491,
+   "height": 881,
+   "bytes": 42648
+  },
+  {
+   "file": "characters/unicorn.webp",
+   "what": "Friendly cream unicorn with pastel mane and golden horn",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 631,
+   "height": 873,
+   "bytes": 68578
+  },
+  {
+   "file": "characters/lion.webp",
+   "what": "Friendly lion, sitting pose",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 653,
+   "height": 851,
+   "bytes": 88998
+  },
+  {
+   "file": "characters/elephant.webp",
+   "what": "Friendly baby elephant",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 714,
+   "height": 800,
+   "bytes": 62266
+  },
+  {
+   "file": "characters/mia.webp",
+   "what": "Mia: kindergarten girl, red-orange ponytail, green dress",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 406,
+   "height": 900,
+   "bytes": 71998
+  },
+  {
+   "file": "characters/jo.webp",
+   "what": "Jo: kindergarten child, black bob, round glasses, orange hoodie",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 390,
+   "height": 900,
+   "bytes": 72080
+  },
+  {
+   "file": "characters/sam.webp",
+   "what": "Sam: kindergarten boy, wavy brown hair, blue tee, tan shorts",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 332,
+   "height": 900,
+   "bytes": 70080
+  },
+  {
+   "file": "characters/rio.webp",
+   "what": "Rio: kindergarten girl, dark skin, curly hair with beads, pink-purple sweater",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 385,
+   "height": 900,
+   "bytes": 79382
+  },
+  {
+   "file": "characters/driver.webp",
+   "what": "Kind bus driver, gray beard, yellow-orange cap, navy jacket",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 370,
+   "height": 900,
+   "bytes": 58408
+  },
+  {
+   "file": "characters/cow.webp",
+   "what": "Friendly cow with brown patches",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 690,
+   "height": 815,
+   "bytes": 70570
+  },
+  {
+   "file": "characters/bear.webp",
+   "what": "Bear in superhero outfit: teal cape, mask, gold star badge (no letters)",
+   "type": "character sprite (transparent, cropped to bounds)",
+   "width": 610,
+   "height": 890,
+   "bytes": 62914
+  },
+  {
+   "file": "props/flower.webp",
+   "what": "Pink daisy-like flower",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 188,
+   "height": 320,
+   "bytes": 20630
+  },
+  {
+   "file": "props/letter.webp",
+   "what": "Blank cream envelope with heart seal (no writing)",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 432,
+   "height": 320,
+   "bytes": 23298
+  },
+  {
+   "file": "props/shell.webp",
+   "what": "Pink scallop seashell",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 318,
+   "height": 320,
+   "bytes": 26758
+  },
+  {
+   "file": "props/ball.webp",
+   "what": "Red ball with cream stripe",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 323,
+   "height": 320,
+   "bytes": 18336
+  },
+  {
+   "file": "props/moon.webp",
+   "what": "Pale yellow crescent moon",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 294,
+   "height": 320,
+   "bytes": 12948
+  },
+  {
+   "file": "props/star_sticker.webp",
+   "what": "Gold star sticker on cream disc",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 311,
+   "height": 320,
+   "bytes": 15406
+  }
+ ]
+}

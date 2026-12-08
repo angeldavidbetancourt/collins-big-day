@@ -800,6 +800,78 @@ Same checks. One moon, fully tappable, not covering Collins or Zebra.
 
 Clean streak: 0. Passes 10 through 13 each still have something worth doing. The streak does not move. A further pass that only recolors shapes would not be a real step, and calling it clean would be false.
 
+### Pass 14 — 2026-12-08 — the painted day
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (84 steps, no page error). Shots: `docs/screenshots/pass-14/`. The vector scenes are replaced by the painted backgrounds. Portrait or landscape is chosen from the stage shape, and the picture is cropped so the open ground stays in view. Collins, her friends, and the animals are the transparent paintings, with a soft shadow under their feet and a small idle bob. On a large iPad they are much bigger than the old 112px cap. Flower, letter, shell, ball, and moon are the painted props. Cows drift across the bus window, and one of them can be tapped. Petals and cave bubbles still drift, and they stop when motion is reduced. The moon button has a soft glow. Places she has not opened yet are not in the first download; the service worker precaches the characters, the props, and home, and caches each new place when she arrives.
+
+#### Creator
+This is the picture the day was missing. Home is a flower garden, the bus is a real bus, school is a classroom, the cave is a mermaid shore, the meadow and playground are painted fields, and bedtime is a bedroom.
+- Findings: A drifting cow can be half outside the window for a moment as it enters. The painted bedroom already has a moon, so the glowing moon prop sits with that sky. The meadow no longer has a clip-art cat on the flowers.
+- Verdict: notes
+
+#### Writer
+No new sentences. The same lines play.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She still watches, then taps. The props are the things she taps. Friends are big enough to see on the tablet.
+- Findings: The word "cat" is still a picture on the button. There is no cat standing in the meadow.
+- Verdict: notes
+
+#### Speech-Language Pathologist
+Recordings are unchanged. Tapping a friend still says their hello.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Idle bob is small and turns off with reduced motion or calm colors. Targets stay at least 64px. Shadows are soft.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+The break still shows the friend who needed it, now in the painted style.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sounds. The pictures do not flash.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+She can see who everyone is. Collins is never behind the scenery. She can walk on the open grass between friends.
+- Findings: A cow sliding in from the edge of the window looks cut off until it is fully inside.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 183818ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+This is the first build that looks like a book she would want open. Worth the screen time.
+- Findings: The day is still the same activities. The picture is what changed.
+- Verdict: notes
+
+#### Vibe Coder
+Art is about 4.2 MB. Home, the characters, and the props are precached. Other places load when she enters them, then stay in the cache. Playthrough passed at all five sizes, including phone landscape and 1024×1366.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+Images are same-origin files. No new network, ads, or links.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Characters stay fully visible, including Collins, at phone, phone landscape, tablet, and 1024×1366. Countables are still in the tray. Ambient motion respects reduced motion. The break still matches the friend.
+
+#### Fixes made
+- Painted backgrounds and character paintings replace the vector scenes.
+- Friends are larger on a big screen and stand on the open ground, with soft shadows and a small bob.
+- Props are the tap targets. Cows drift in the bus window, one of them tappable.
+- Moon button glows. Offline cache includes the shared art and home, and loads each later place on arrival.
+
+Clean streak: 0.
+
+
 
 
 

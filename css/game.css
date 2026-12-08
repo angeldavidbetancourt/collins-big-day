@@ -117,6 +117,10 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   background: transparent;
   border-radius: 18px;
 }
+.hot.find[data-find="moon"] {
+  border-radius: 50%;
+  box-shadow: 0 0 22px 10px rgba(255, 236, 170, .95);
+}
 .word-pic { display: flex; align-items: center; gap: 8px; }
 .word-pic svg { width: 40px; height: 40px; flex: none; }
 #count-layer {
