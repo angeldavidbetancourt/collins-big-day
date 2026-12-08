@@ -1,10 +1,4 @@
 {
-  "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json. find_letter, the other find lines, and hello_sam, hello_jo, hello_rio, hello_elephant are recorded.",
-  "lines": [
-    { "id": "let_apple", "speaker": "Collins", "text": "A for apple.", "filename": "let_apple.mp3" },
-    { "id": "let_dog", "speaker": "Collins", "text": "D for dog.", "filename": "let_dog.mp3" },
-    { "id": "let_egg", "speaker": "Collins", "text": "E for egg.", "filename": "let_egg.mp3" },
-    { "id": "let_fish", "speaker": "Collins", "text": "F for fish.", "filename": "let_fish.mp3" },
-    { "id": "let_hat", "speaker": "Collins", "text": "H for hat.", "filename": "let_hat.mp3" }
-  ]
+  "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json. The letter lines let_apple, let_dog, let_egg, let_fish, and let_hat are recorded.",
+  "lines": []
 }

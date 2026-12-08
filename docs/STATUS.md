@@ -1,31 +1,35 @@
-# Collins' Big Day — status (Milestone 1)
+# Collins' Big Day
 
-This is a snapshot of the repo as it stood on the branch `cursor/collins-big-day-53a4` (same commit as `main`, `9e3f5d4`) and what Milestone 1 changed.
+A short, calm game for Collins. She moves through one day, taps to hear the same words every time, and plays at her own pace. There are no ads, no scores, no timers, and no account.
 
-## What was already here
+## What it is
 
-A single-file 3D story, `index.html` (now `legacy/index-3d.html`), plus `voice.json` (17 base64 MP3s) and a GitHub Pages workflow.
+She starts at home in the morning. The day goes bus, school, mermaid cave, meadow, playground, and bedtime. Friends and animals are painted. She can tap them, and she can tap things in the picture: a flower, a letter, a cow in the bus window, a shell, a cat, a puppy, a ball, the moon, and her superhero bear.
 
-- **Engine:** Three.js r160 loaded from jsDelivr / unpkg. Google Fonts (Titan One, Andika) from a CDN. Both break the offline / no-third-party rule.
-- **Play:** A scripted camera ride. Collins walks out of her house, meets Zebra, waits back from the road, boards the bus (three steps), rides to school, finds the word *school*, and the classroom becomes a mermaid cave. Dolphin, Elephant, Unicorn, and Lion teach words and tiny sums. A portal opens a rainbow meadow. Hold Home to rest.
-- **Cast:** Collins (brown curls, red bow, blue suit, red cape, gold star), Zebra, Unicorn, Dolphin, Elephant, Lion, the bus driver, fairies.
-- **Lines:** `const LINES` in the 3D file. `voice.json` covered 17 early lines. Angel's later archive (`final/*.mp3`) covers the full story line list (56 clips).
-- **Learning:** school, dolphin, unicorn, elephant, lion, zebra; 1+1, 2+1, 1+2; count 3 shells. After two misses, wrong choices faded. There is a "Try again!" line. No day map, no free replay, no feelings, no sharing scripts, no break button.
-- **Save:** `localStorage` key `collins-big-day-3d-1` stores sound on/off only.
-- **Branches:** `main` and `cursor/collins-big-day-53a4` are the same commit. `gh-pages` is an older snapshot of the 3D file (behind by the Pages workflow and the lion framing commit). The new game is built on the newer commit, not on `gh-pages`.
+Learning sits inside the day. She watches someone do it, then it is her turn. Words show a picture and the word. Letters show a picture too: A apple, D dog, E egg, F fish, H hat. Counting and adding use groups she can see. Sharing, feelings, and "I need a break" use the same sentences every time. A miss is a hint. After two misses the answer is shown and the day moves on. Nothing is marked wrong with a buzzer or a red X.
 
-## Bugs in the 3D build
+The bear says "I need a hug." The moon she taps is the moon in the bedroom window. On a sideways phone the puppy waits until Rio steps aside, then stands in that spot.
 
-- **Shells behind Collins.** Later commits moved her aside and aimed the camera, and Angel still saw the shells covered. The 3D shells live on the cave floor in the same space as her body.
-- **Collins behind a cave pillar.** She can spawn where a column draws over her.
-- **Animals off screen.** On a phone the camera can frame the room so the friend she needs is outside the picture.
-- **CDN required.** With no network the 3D world shows "could not start."
-- **Bus is a transition.** The ride is a camera move, not a scene she plays.
+## How to play
 
-## What Milestone 1 ships
+Open the game and tap **Play**. The day map stays across the top. The place she is in is highlighted. She can tap another place when she wants to go there.
 
-A new top-down game at `index.html` (plain HTML, CSS, and JS, no build step, no CDN). The 3D file is kept at `legacy/index-3d.html` so that work is not thrown away. It is not the game we publish.
+The round pad at the bottom moves Collins. Tap a friend or a thing in the picture to hear their line. Tap **Hear that again** to replay the last line. Tap the eye for **Show me again** during an activity. Tap the bed for **I need a break**. The break pauses the day. **I'm ready** brings her back to the same spot.
 
-Recorded clips live in `assets/audio/*.mp3` (~2 MB) with `clips.json`. The loader plays a clip when the file is listed and uses `speechSynthesis` otherwise.
+**My words** is the list of sentences she can tap and hear. **Stickers** are the ones she has earned. **Grown-up** is the page for a parent: voice, music, and sound sliders, calm colors, a phrase card, and **Hold to start fresh**.
 
-See `docs/GAME_PLAN.md` for the full design and the milestones after this one.
+Play beside her when you can. She can leave from any picture on the day map.
+
+## How progress is saved
+
+Progress stays on this device only. The game writes it in the browser's local storage under the name `collins-big-day-v2`. That includes sound settings, which places she has visited, her stickers, and how far she is on counting, adding, letters, sounds, and words. Nothing is sent to a server. There is no login.
+
+**Hold to start fresh** on the Grown-up page clears that save. A different browser, or a private window, starts empty.
+
+The game can also keep its pictures and recordings on the device after the first visit, so a later open can work without a new download. Those files are the game itself, not an account.
+
+## What's left
+
+The recording list is empty. Every line the game speaks has a file, including "A for apple.", "D for dog.", "E for egg.", "F for fish.", and "H for hat." The apple recording is spoken "A. For apple." and the egg recording is spoken "Ee for egg." The words on screen stay "A for apple." and "E for egg."
+
+Nothing else is waiting on a parent. If you add a new sentence later, put it in `docs/voice-lines-needed.md` before a recording exists, and keep the same words every time.
