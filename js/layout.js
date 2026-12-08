@@ -173,6 +173,24 @@ function topLeftOverlap(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+function tryFind(spec, size, stageW, stageH, bodies, placed) {
+  const high = spec.fy < 0.35;
+  const tries = high
+    ? [[spec.fx, spec.fy], [0.2, 0.06], [0.72, 0.08], [spec.fx, 0.12]]
+    : [[spec.fx, spec.fy], [0.02, 0.9], [0.98, 0.9], [0.08, 0.88], [0.9, 0.88], [0.5, 0.92], [0.28, 0.86], [spec.fx, 0.78]];
+  for (const [fx, fy] of tries) {
+    const x = Math.round(Math.max(4, Math.min(stageW - size - 4, fx * Math.max(0, stageW - size))));
+    const y = Math.round(Math.max(4, Math.min(stageH - size - 4, fy * Math.max(0, stageH - size))));
+    const rect = { id: spec.id, line: spec.line, label: spec.label, x, y, w: size, h: size };
+    if (x < 0 || y < 0 || x + size > stageW || y + size > stageH) continue;
+    if (bodies.some((b) => topLeftOverlap(rect, b))) continue;
+    if (placed.some((p) => topLeftOverlap(rect, p))) continue;
+    placed.push(rect);
+    return true;
+  }
+  return false;
+}
+
 /** Big tappable things in the open part of a scene. Skip any that would cover a friend. */
 export function placeFinds(area, stageW, stageH, slots) {
   const size = Math.round(Math.max(64, Math.min(104, Math.min(stageW, stageH) * 0.11)));
@@ -184,20 +202,10 @@ export function placeFinds(area, stageW, stageH, slots) {
     h: sl.h + 16,
   }));
   for (const spec of FINDS[area] || []) {
-    const high = spec.fy < 0.35;
-    const tries = high
-      ? [[spec.fx, spec.fy], [0.2, 0.06], [0.72, 0.08], [spec.fx, 0.12]]
-      : [[spec.fx, spec.fy], [spec.fx, 0.9], [0.08, 0.88], [0.9, 0.88], [0.5, 0.92], [0.28, 0.86]];
-    for (const [fx, fy] of tries) {
-      const x = Math.round(Math.max(4, Math.min(stageW - size - 4, fx * Math.max(0, stageW - size))));
-      const y = Math.round(Math.max(4, Math.min(stageH - size - 4, fy * Math.max(0, stageH - size))));
-      const rect = { id: spec.id, line: spec.line, label: spec.label, x, y, w: size, h: size };
-      if (x < 0 || y < 0 || x + size > stageW || y + size > stageH) continue;
-      if (bodies.some((b) => topLeftOverlap(rect, b))) continue;
-      if (placed.some((p) => topLeftOverlap(rect, p))) continue;
-      placed.push(rect);
-      break;
-    }
+    const roomy = spec.id === 'bear' || spec.id === 'cat' || spec.id === 'puppy';
+    const big = roomy ? Math.round(Math.max(size, Math.min(136, stageH * 0.18))) : size;
+    if (big !== size && tryFind(spec, big, stageW, stageH, bodies, placed)) continue;
+    tryFind(spec, size, stageW, stageH, bodies, placed);
   }
   return placed;
 }
