@@ -1,5 +1,5 @@
 {
-  "note": "Drop a recording in as assets/audio/{id}.mp3 or assets/audio/{id}__{speaker}.mp3 and add that filename to assets/audio/clips.json. The game prefers the file and uses speech synthesis until then. Same id always means the same words. Single words and verbs stay in the bank on purpose.",
+  "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json.",
   "lines": [
     {
       "id": "n4",
@@ -425,6 +425,11 @@
       "id": "w_cat",
       "speaker": "Collins",
       "text": "Cat!"
+    },
+    {
+      "id": "u_cat",
+      "speaker": "Unicorn",
+      "text": "Can you find the word cat?"
     },
     {
       "id": "w_map",

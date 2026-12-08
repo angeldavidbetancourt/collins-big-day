@@ -146,6 +146,7 @@ export const LINES = {
   w_bus: { speaker: 'Collins', text: 'Bus!' },
   w_sun: { speaker: 'Collins', text: 'Sun!' },
   w_cat: { speaker: 'Collins', text: 'Cat!' },
+  u_cat: { speaker: 'Unicorn', text: 'Can you find the word cat?' },
   w_map: { speaker: 'Collins', text: 'Map!' },
   w_pot: { speaker: 'Collins', text: 'Pot!' },
   w_tree: { speaker: 'Collins', text: 'Tree!' },

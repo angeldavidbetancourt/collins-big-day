@@ -1,0 +1,6 @@
+# Static site. Netlify publishes the repo root. No build, no plugins.
+# The game is index.html plus css/, js/, assets/, and icons/.
+
+[build]
+  publish = "."
+  command = ""

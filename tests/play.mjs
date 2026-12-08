@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const OUT = path.resolve('docs/screenshots/m1');
+const OUT = path.resolve(process.env.SHOT_DIR || 'docs/screenshots/m1');
 const AREAS = ['home', 'bus', 'school', 'cave', 'meadow', 'play', 'night'];
 const NEED = {
   home: ['collins', 'zebra', 'mia'],

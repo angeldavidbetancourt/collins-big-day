@@ -50,7 +50,7 @@ Chants: "Let's count together!" and "A, B, C, D, E, F, G!" Songs on the bus: whe
 
 ## Feelings and breaks
 
-The pillow button is on every screen. It says **"I need a break."** in Collins's voice, then **"You took care of yourself!"** The break is a dim room, a slow breath (still if she prefers reduced motion), bubbles to pop, and **I'm ready**, which returns to the same spot.
+The pillow button is on every screen. It says **"I need a break."** in Collins's voice, then **"You took care of yourself!"** The break is a dim room and a slow breath (still if she prefers reduced motion or calm colors), with soft music, and **I'm ready**, which returns to the same spot.
 
 Animals get overwhelmed too. In the cave the dolphin says "I don't feel good." and "I need a break.", they rest, and the dolphin comes back with "I feel happy."
 
@@ -85,12 +85,12 @@ Warm lines from the list above, a soft chime, and a sticker in her book (heart, 
 
 ## Milestones
 
-**M1 (this branch).** Playable day, phrase bank, recorded clips plus speech fallback, break, feelings, sharing, adaptive levels with unit tests, stickers, day strip, PWA, Pages workflow, phone and iPad checks.
+**M1.** Done. Playable day, phrase bank, recorded clips plus speech fallback, break, feelings, sharing, adaptive levels, stickers, day strip, phone and iPad checks.
 
-**M2.** Record every line in `docs/voice-lines-needed.json` (Jessica for Collins, matching voices for friends) and drop the files in. Richer bus window (cows and trees that scroll while she waves). Softer character drawing pass.
+**M2.** The bus window shows trees and cows drifting by, and the count on the bus is cows, not shells. Recordings for every unrecorded line are listed in `docs/voice-lines-needed.md` for Angel to record and drop in. A softer drawing pass can still go further.
 
-**M3.** A real bedroom where each sticker has a spot on the wall. More CVC words (cat, sun, map) at her letter level. A parent page inside Grown-up that explains gestalt scripts in plain language. No account.
+**M3.** Bedtime shows a wall where placed stickers sit. The meadow asks for the word cat. Grown-up settings include the phrase card (plain language, printable, no account).
 
-**M4.** Capacitor wrap for a later App Store build. Still no store listing, no tracking, no purchases. App icon and a short privacy label: no data collected.
+**M4.** Not wrapped in Capacitor yet, on purpose. The site is a static folder (see `netlify.toml`, publish `.`, no plugins). No store listing, no tracking, no purchases. Nothing personal leaves the device.
 
-**M5.** A recorded counting chant through 20 and a recorded ABC chant, so those songs are not left to the robot voice.
+**M5.** Counting through 20 and the ABC chant are in the game as speech until the recordings in `docs/voice-lines-needed.md` are added.
