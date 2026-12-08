@@ -3,6 +3,10 @@
 export const LINES = {
   c_hi: { speaker: 'Collins', text: "Hi! I'm Collins!" },
   c_school: { speaker: 'Collins', text: 'Time for school!' },
+  c_pack: { speaker: 'Collins', text: 'Backpack on!' },
+  c_door: { speaker: 'Collins', text: 'I open the door!' },
+  c_path: { speaker: 'Collins', text: 'I walk down the path!' },
+  c_line: { speaker: 'Collins', text: 'I wait behind the line!' },
   z_gm: { speaker: 'Zebra', text: 'Good morning!' },
   c_gm: { speaker: 'Collins', text: 'Good morning!' },
   c_close: { speaker: 'Collins', text: 'Uh oh! Too close to the road!' },

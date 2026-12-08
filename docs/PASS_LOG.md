@@ -1484,4 +1484,73 @@ Same yes marks as pass 18, on phone and tablet. The new recordings play.
 
 Clean streak: 6.
 
+### Pass 24 — 2026-12-08 — the morning is a walk again
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (151 steps, no page error). Shots: `docs/screenshots/pass-24/`. The original opening is in `docs/screenshots/original-opening/`. The new steps are in `docs/screenshots/opening-compare/`. Home is no longer a greeting quiz. She says good morning, puts a backpack on, opens a door, walks the path, helps the zebra off the road, waits behind the line, meets the bus, and climbs three steps. Each step is modeled, then she taps the glowing spot and Collins moves. The road lines are the recorded ones: "Uh oh! Too close to the road!", "Let's wait back here!", and "Okay! Thank you!"
+
+#### Creator
+The steps read in order, and the garden is still the painted one. Sparkles follow her walk. The bus windows twinkle.
+- Findings: The door she taps is a simple door drawn on the garden, not the cottage door in the painting. The road is a gray band, not the street from the original. The original house and the zebra at the curb are clearer as a real place.
+- Verdict: notes
+
+#### Writer
+New lines, same words every time: "Backpack on!" "I open the door!" "I walk down the path!" "I wait behind the line!" They use the device voice until recorded. The safety lines and the bus lines are the old recordings.
+- Findings: None in the wording of the steps.
+- Verdict: pass
+
+#### Teacher
+She does the morning in order. The zebra lesson is a help, not a which-one question. Show me again repeats the model.
+- Findings: The door and the road could look more like the real places.
+- Verdict: notes
+
+#### Speech-Language Pathologist
+The same sentence plays for each step. She is not asked to pick the right picture in the opening.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The glowing spots are at least 64px. Reduced motion shortens the walks and skips the sparkle trail.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+Helping the zebra is the action. There is no wrong answer on that step.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The bus uses the soft lullaby while it waits. No horn, no flash.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+She can follow the strip: Morning, Backpack, Door, Path, Road, Wait, Bus, Steps. Collins moves when she taps.
+- Findings: The door circle can sit in the flowers if the drawn door is missed. The zebra on the road is clear.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 184200ms`. No page errors or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Compared with the original screenshots, she is doing the morning again: out the door, down to the street, zebra back from the road, onto the bus. It is clearer than the quiz. It is not yet as solid a place as the original house and street.
+- Findings: Same door and road gap.
+- Verdict: notes
+
+#### Vibe Coder
+151 steps, no page error, at all five sizes. The rest of the day still runs after she sits.
+- Findings: None that stop the day.
+- Verdict: pass
+
+#### Compliance
+No new network, ads, or links. New lines are listed for recording.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Collins stays on screen. The opening targets are large. The later lessons are unchanged. Reduced motion still calms the walk.
+
+#### Fixes made
+- Rebuilt the home opening as eight steps she does: morning, backpack, door, path, zebra off the road, wait behind the line, bus, three steps.
+- Took the greeting quiz and the feelings quiz off the start of the day. Feelings still happen on the bus.
+
+Clean streak: 0. The steps are real, and the door and the road still do not look like the original place.
+
 
