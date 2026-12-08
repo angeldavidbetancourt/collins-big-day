@@ -1553,4 +1553,75 @@ Collins stays on screen. The opening targets are large. The later lessons are un
 
 Clean streak: 0. The steps are real, and the door and the road still do not look like the original place.
 
+### Pass 25 — 2026-12-08 — one walkable morning
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (86 steps with fast snaps, no page error). Shots: `docs/screenshots/pass-26/` and `docs/screenshots/world-opening/`. Home is no longer a picture she taps. It is one top-down map: house, yard, path, sidewalk, road, and bus stop. The camera follows Collins. She walks with the joystick or by tapping the ground, and she walks around the house. The next morning step glows. She can wander and tap the mailbox, the cat, the flowers, and the bear. The zebra stands in the road, she helps him back, then the bus pulls up to the sign.
+
+#### Creator
+The phone morning reads as a place: a cutaway house, a path to the curb, a cat, a mailbox, flowers, and a bus. Characters bob and face the way they walk. Grass sways. The bus, school, and cave are the same kind of map, with seats, tables, water, and shells, and they are still much plainer than the yard.
+- Findings: The later rooms are open floors with a few props. They are walkable, and they are not yet as rich as the morning.
+- Verdict: notes
+
+#### Writer
+No new sentences. The four morning lines Angel is recording stay on the needed list. Discoveries reuse lines that already exist ("A letter for you!", "Cat!", "A flower!", "I need a hug.").
+- Findings: None in the wording.
+- Verdict: pass
+
+#### Teacher
+She still does the morning in order, by walking up to it. The zebra lesson is still a help. The later lessons are the same watch-then-play activities, now while she can walk around the room.
+- Findings: None that change the lesson.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The same sentence plays for each morning step. She is not asked to pick the right picture to leave the house.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Targets stay at least 64px. The joystick is the big round pad. Reduced motion skips the sway, the smoke drift, and the long walks.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+She can go back, look at the cat, and do the glowing step when she wants. Nothing fails if she wanders.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The bus still uses the soft lullaby. No new loud sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+On the phone she can see the house, the path, the road, and the bus stop together. Tapping the glow moves her there.
+- Findings: On a short sideways phone the view is a strip of the yard, so the whole street is not in frame at once. She can still walk to it.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok`. No page errors or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Compared with the original house and with the picture-book garden, this is the first morning she can walk through. The house, path, curb, and bus are one place. It is simpler than a Link's Awakening town, and the school and bus interior are still mostly floor.
+- Findings: Later rooms need the same care as the yard.
+- Verdict: notes
+
+#### Vibe Coder
+86 steps, no page error, at all five sizes, including 1024×1366. Unit tests cover the maps, the closed door, and that the cast stands on open ground.
+- Findings: None that stop the day.
+- Verdict: pass
+
+#### Compliance
+No new network, ads, or links. The offline cache includes `js/world.js`.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Collins stays on screen. Morning targets are large. The later lessons still run. Reduced motion still calms the walk.
+
+#### Fixes made
+- Replaced the flat morning picture with one top-down map and a camera that follows Collins.
+- Tap-to-walk with pathfinding, plus the joystick. She walks around the house.
+- The glowing step is a guide, not a timer. Mailbox, cat, flowers, butterflies, and the bear are things she can find.
+- Bus, school, cave, meadow, playground, and night use the same walking and camera.
+
+Clean streak: 0. The morning is a real place she can walk. The later rooms are walkable and still too plain to call the art pass finished.
+
 

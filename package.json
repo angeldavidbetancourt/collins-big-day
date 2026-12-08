@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test js/difficulty.test.js js/layout.test.js",
+    "test": "node --test js/difficulty.test.js js/layout.test.js js/world.test.js",
     "monkey": "node tests/monkey.mjs",
     "start": "python3 -m http.server 8765"
   }
