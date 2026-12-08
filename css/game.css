@@ -113,6 +113,15 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   min-height: 64px;
 }
 .hot.wait { box-shadow: inset 0 0 0 4px rgba(255, 207, 63, .95); background: rgba(255, 207, 63, .18); }
+.hot.find {
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  line-height: 1;
+  background: rgba(255, 255, 255, .35);
+}
+.word-pic { display: flex; align-items: center; gap: 8px; }
+.word-pic svg { width: 40px; height: 40px; flex: none; }
 #count-layer {
   position: absolute;
   inset: 0;

@@ -1,6 +1,6 @@
 import { DAYS, FEELINGS, LINES, NUM_IDS, SCRIPTS, WORD_LINES, lineText } from './phrases.js';
 import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
-import { layoutCast, occlusionList, placeProps, torsoPoint } from './layout.js';
+import { layoutCast, occlusionList, placeFinds, placeProps, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
 import { butterfly, drawBackground, drawCharacter, drawProp } from './art.js';
@@ -75,6 +75,7 @@ let area = 'home';
 let mode = 'title';
 let actors = [];
 let props = [];
+let finds = [];
 let activeEpoch = 0;
 let currentDemo = null;
 let demoing = false;
@@ -201,8 +202,9 @@ function layout() {
   });
   actors = next;
   clampPlayer();
-  const slots = actors.map(footSlot);
+  const slots = actors.map((a) => ({ x: a.baseX, y: a.baseY, w: a.w, h: a.h }));
   props = placeProps(area, w, h, slots);
+  finds = placeFinds(area, w, h, slots);
   placeHotspots();
 }
 
@@ -257,6 +259,47 @@ function placeHotspots() {
     }
     hotspots.appendChild(b);
   }
+  for (const f of finds) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hot find';
+    b.dataset.hit = '';
+    b.dataset.hitId = 'find-' + f.id;
+    b.style.left = f.x + 'px';
+    b.style.top = f.y + 'px';
+    b.style.width = f.w + 'px';
+    b.style.height = f.h + 'px';
+    b.setAttribute('aria-label', f.label);
+    b.textContent = FIND_FACE[f.id] || '✦';
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      say(f.line);
+    });
+    hotspots.appendChild(b);
+  }
+}
+
+const FIND_FACE = {
+  flower: '🌸', mail: '✉️', cow: '🐄', shell: '🐚', cat: '🐱', ball: '⚽', moon: '🌙',
+};
+
+const WORD_ICON = {
+  school: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 L24 8 L42 22 V40 H6Z" fill="#f6d7a8" stroke="#241433" stroke-width="2"/><path d="M4 22 L24 6 L44 22" fill="#e07a4a" stroke="#241433" stroke-width="2"/><rect x="20" y="28" width="8" height="12" fill="#8a5a3c"/></svg>',
+  bus: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="20" rx="4" fill="#ffd45a" stroke="#241433" stroke-width="2"/><rect x="10" y="16" width="10" height="8" fill="#9fd4ff"/><rect x="24" y="16" width="10" height="8" fill="#9fd4ff"/><circle cx="16" cy="34" r="3" fill="#241433"/><circle cx="32" cy="34" r="3" fill="#241433"/></svg>',
+  tree: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="26" width="6" height="14" fill="#8a5a3c"/><circle cx="24" cy="20" r="12" fill="#3fae5a" stroke="#241433" stroke-width="2"/></svg>',
+  sun: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="#ffe56a" stroke="#241433" stroke-width="2"/></svg>',
+  cat: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20 L14 8 L20 18" fill="#f4a259" stroke="#241433" stroke-width="2"/><path d="M38 20 L34 8 L28 18" fill="#f4a259" stroke="#241433" stroke-width="2"/><ellipse cx="24" cy="28" rx="14" ry="12" fill="#f4a259" stroke="#241433" stroke-width="2"/><circle cx="18" cy="27" r="2" fill="#241433"/><circle cx="30" cy="27" r="2" fill="#241433"/></svg>',
+  dolphin: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="26" rx="14" ry="8" fill="#3aa6dc" stroke="#241433" stroke-width="2"/><path d="M30 24 L42 22 L32 30Z" fill="#f7fbff" stroke="#241433" stroke-width="2"/></svg>',
+  unicorn: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="28" rx="12" ry="8" fill="#fff" stroke="#241433" stroke-width="2"/><path d="M28 18 L32 6 L36 18Z" fill="#ffd45a" stroke="#241433" stroke-width="2"/></svg>',
+  elephant: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="10" fill="#9aadc4" stroke="#241433" stroke-width="2"/><ellipse cx="12" cy="22" rx="7" ry="9" fill="#f2b6c6" stroke="#241433" stroke-width="2"/><ellipse cx="36" cy="22" rx="7" ry="9" fill="#f2b6c6" stroke="#241433" stroke-width="2"/></svg>',
+  lion: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="#e39b32" stroke="#241433" stroke-width="2"/><circle cx="24" cy="24" r="8" fill="#f6d7a2" stroke="#241433" stroke-width="2"/></svg>',
+  zebra: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="26" rx="14" ry="10" fill="#fff" stroke="#241433" stroke-width="2"/><path d="M16 20 v12 M24 18 v16 M32 20 v12" stroke="#241433" stroke-width="2"/></svg>',
+  map: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12 L18 16 L30 12 L40 16 V36 L30 32 L18 36 L8 32Z" fill="#d7f0c8" stroke="#241433" stroke-width="2"/></svg>',
+  pot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18 H34 L30 38 H18Z" fill="#c47a4a" stroke="#241433" stroke-width="2"/><rect x="12" y="14" width="24" height="6" rx="2" fill="#e7b08a" stroke="#241433" stroke-width="2"/></svg>',
+};
+
+function wordHtml(word) {
+  return `<span class="word-pic">${WORD_ICON[word] || ''}<strong>${word}</strong></span>`;
 }
 
 let actorWait = null;
@@ -538,7 +581,7 @@ async function wordActivity(focus, promptLine) {
   const items = row.options.map((word) => ({
     id: 'word-' + word,
     label: word,
-    html: `<strong>${word}</strong>`,
+    html: wordHtml(word),
     correct: word === row.focus,
     wrong: word !== row.focus,
   }));

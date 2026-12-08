@@ -1,4 +1,30 @@
 {
   "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json. u_cat is recorded as assets/audio/u_cat.mp3.",
-  "lines": []
+  "lines": [
+    {
+      "id": "find_flower",
+      "speaker": "Collins",
+      "text": "A flower!"
+    },
+    {
+      "id": "find_mail",
+      "speaker": "Zebra",
+      "text": "A letter for you!"
+    },
+    {
+      "id": "find_shell",
+      "speaker": "Dolphin",
+      "text": "A shiny shell!"
+    },
+    {
+      "id": "find_ball",
+      "speaker": "Mia",
+      "text": "A red ball!"
+    },
+    {
+      "id": "find_moon",
+      "speaker": "Collins",
+      "text": "The moon is up."
+    }
+  ]
 }

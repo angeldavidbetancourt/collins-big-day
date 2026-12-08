@@ -364,3 +364,76 @@ Phone and tablet, after this pass.
 
 Clean streak: 0. This pass is not clean. The world is still simple, words are still text, and a walk does not find anything.
 
+### Pass 08 — 2026-12-08 — pictures for words, and things to tap
+
+Played the whole day at the four sizes (84 steps, no page error). Shots: `docs/screenshots/pass-08/`. Word choices: `docs/screenshots/pass-08/iphone-words-play.png`.
+
+#### Creator
+Home has a flower and a letter she can tap. The meadow has a cat and a flower. The bus window has a cow. The playground has one ball. Night has a moon on the window.
+- Findings: The tappable things are big emoji in soft squares, sitting on the painted world. They read clearly, and they are not painted into the ground. The cast is still the same outlined clip-art from pass 07.
+- Verdict: notes
+
+#### Writer
+New lines, same words every time: "A flower!" "A letter for you!" "A shiny shell!" "A red ball!" "The moon is up." The cow uses the driver's existing "I see a cow!" The cat uses Collins's existing "Cat!"
+- Findings: Tapping is one line, not a conversation. Those five lines are on the recording list.
+- Verdict: notes
+
+#### Teacher
+The school word turn shows a house for school, a bus for bus, and a tree for tree, with the word still written beside the picture. The meadow cat is a thing she can tap, and it says "Cat!"
+- Findings: Letters are still the letter alone, which is the point of that turn. Adding still shows dots. She can wander to the flower, the letter, the shell, the ball, and the moon between prompts.
+- Verdict: notes
+
+#### Speech-Language Pathologist
+The new lines are short and fixed. Tapping plays them. Repeating is not marked wrong. "Cat!" stays a single word.
+- Findings: None in the scripts themselves. The five new lines still use the device voice until they are recorded.
+- Verdict: notes
+
+#### Occupational Therapist
+Find buttons are 64px, off the friends, and on screen at phone and tablet sizes, including landscape. The word pictures are inside the same large choice buttons.
+- Findings: None new.
+- Verdict: pass
+
+#### Child Psychologist
+The finds do not quiz her. Any tap is fine. The cow, the moon, and the letter do not have a wrong answer.
+- Findings: None new.
+- Verdict: pass
+
+#### Sound and Music Director
+The cow and the cat play recordings that were already checked (`d_moo`, `w_cat`). The five new lines have no file yet, so they use device speech, which is the same fallback as before and not a louder effect. Tapping one stops the line already playing, so they do not stack.
+- Findings: Device speech for the five new lines will sound different from Jessica, Zebra, Dolphin, and Mia until the recordings arrive.
+- Verdict: notes
+
+#### Kid Playtester
+The flower, letter, cat, ball, and moon are big enough to notice and tap. The word turn can be answered by the picture.
+- Findings: The cow button floats in the bus window instead of being one of the cows outside. She may tap it because it is a cow, which is fine, and it does not match the cows in the field.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, four viewports, every scene. `monkey ok in 183906ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+She can poke the world and hear a short true sentence. The word game no longer asks her to read three words with no picture.
+- Findings: Still a short day of prompts. Worth the time beside her, and not finished as an adventure.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough and the layout test passed, including finds staying off the cast at all four stage sizes. New lines are listed for recording and are not in `clips.json`.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new network calls, links, ads, or purchases. The finds stay on the device.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same as pass 07, and the word turn now has a picture with the word. Find targets are at least 64px and fully on screen.
+- [x] Recorded clips play when the file exists; five new lines are listed for recording
+
+#### Fixes made
+- Word choices show a picture and the word.
+- Tappable flower, letter, cow, shell, cat, ball, and moon, placed only where they do not cover a friend.
+- Removed the extra painted ball so the playground has one ball.
+- Listed the five unrecorded lines in `docs/voice-lines-needed.md` and `.json`.
+
+Clean streak: 0.
+
+

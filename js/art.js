@@ -1019,10 +1019,6 @@ export function drawBackground(ctx, area, w, h, t, reduced) {
     tree(ctx, w * 0.72, 16, Math.min(64, ground * 0.65));
   } else if (area === 'meadow') {
     tree(ctx, 36, 10, Math.min(64, ground * 0.7));
-    ctx.save();
-    ctx.translate(Math.min(w - 40, Math.max(48, w * 0.8)), Math.min(h - 6, Math.max(ground + 36, h * 0.86)));
-    drawCat(ctx, { s: Math.min(64, Math.max(36, h * 0.2)), mood: 'happy', blink: !reduced && ((t % 5.4) > 5.15), lw: 1.8 });
-    ctx.restore();
   } else if (area === 'play') {
     ctx.strokeStyle = '#8a5a3c';
     ctx.lineWidth = 4;
@@ -1070,12 +1066,6 @@ export function drawBackground(ctx, area, w, h, t, reduced) {
     ctx.beginPath();
     ctx.ellipse(w * 0.55, ground + 30, Math.min(80, w * 0.16), 18, 0, 0, 7);
     ctx.fill();
-    ellipse(ctx, w * 0.3, h * 0.78, 12, 12, '#e25b4a', 1.5);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(w * 0.3, h * 0.78, 6, 0.2, 1.4);
-    ctx.stroke();
   }
   if (area === 'home' || area === 'school' || area === 'meadow') {
     scatterFlowers(ctx, w, h, ground + 8, area === 'meadow' ? 14 : 8, area.length * 3);

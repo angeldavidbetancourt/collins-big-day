@@ -1,12 +1,15 @@
 # Voice lines still needed
 
-Every phrase in `js/phrases.js` has a recording in `assets/audio/{id}.mp3`, listed in `assets/audio/clips.json`. The game plays that file. Device speech is only the fallback when a file is missing.
+These lines use the device voice until a recording is dropped in as `assets/audio/{filename}` and that filename is added to `assets/audio/clips.json`. Same id, same words, every time.
 
-The 107 lines that were on this list are recorded, including `u_cat` (Unicorn, "Can you find the word cat?", `u_cat.mp3`). That id was already in `docs/voice-lines-needed.json` with the same speaker and text.
+The 107 lines from the previous list are recorded, including `u_cat`.
 
 | id | speaker | exact text | filename |
 | --- | --- | --- | --- |
+| find_flower | Collins | A flower! | find_flower.mp3 |
+| find_mail | Zebra | A letter for you! | find_mail.mp3 |
+| find_shell | Dolphin | A shiny shell! | find_shell.mp3 |
+| find_ball | Mia | A red ball! | find_ball.mp3 |
+| find_moon | Collins | The moon is up. | find_moon.mp3 |
 
-0 lines.
-
-When a new line is added, put it here and in `docs/voice-lines-needed.json` before a recording exists. Same id, same words, every time. Do not rename an id that already has a file.
+5 lines.
