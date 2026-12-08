@@ -298,6 +298,10 @@ export function metricsFor(area, vw, vh) {
   const rows = map.rows.length;
   let tile = Math.round(Math.min(vw, vh) / 7.2);
   tile = Math.max(54, Math.min(tile, 72));
+  if (area === 'school') {
+    const fit = Math.floor(Math.min(vw / cols, vh / rows));
+    if (fit > tile) tile = Math.min(fit, 108);
+  }
   const actor = Math.ceil(tile * ACTOR_TILES);
   return { tile, actor, vw, vh, cols, rows, mapW: cols * tile, mapH: rows * tile };
 }
@@ -359,11 +363,11 @@ const SPREAD = {
     { x: 2.05, y: 2.45 },
   ],
   cave: [
-    { x: 7.2, y: 8.7 },
-    { x: 5.95, y: 4.85 },
-    { x: 8.7, y: 7.15 },
-    { x: 8.15, y: 5.55 },
-    { x: 11.6, y: 8.55 },
+    { x: 6.2, y: 9.2 },
+    { x: 9.0, y: 7.0 },
+    { x: 11.15, y: 8.7 },
+    { x: 11.7, y: 5.7 },
+    { x: 8.15, y: 9.35 },
   ],
   meadow: [
     { x: 7.6, y: 8.75 },
@@ -450,15 +454,35 @@ function clearFeet(area, wx, wy, tile, m, cam, sprite, taken) {
   return { wx, wy };
 }
 
+/** Water around the dolphin. Snug fits a short screen; the large pool is the one she swims in. */
+export function swimShape(tile, snug) {
+  const scale = snug ? 0.42 : 1;
+  return { rx: tile * 1.62 * scale, ry: tile * 1.19 * scale, lift: tile * 0.24 * scale, scale };
+}
+
+export function swimSnug(vw, vh) {
+  return vh < 250 || vw < 360;
+}
+
 function spreadFrame(area, n, m, sprite) {
   const spots = (SPREAD[area] || []).slice(0, n);
   if (spots.length < n) return null;
   const pts = spots.map((s) => ({ wx: s.x * m.tile, wy: s.y * m.tile }));
-  const minX = Math.min(...pts.map((p) => p.wx));
-  const maxX = Math.max(...pts.map((p) => p.wx));
-  const minY = Math.min(...pts.map((p) => p.wy - sprite));
-  const maxY = Math.max(...pts.map((p) => p.wy));
-  if (maxX - minX + sprite > m.vw - 8 || maxY - minY > m.vh - 8) return null;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  const pool = area === 'cave' ? swimShape(m.tile, false) : null;
+  pts.forEach((p, i) => {
+    const side = pool && i === 1 ? Math.max(0, pool.rx - sprite / 2) : 0;
+    const above = pool && i === 1 ? Math.max(0, pool.lift + pool.ry - sprite) : 0;
+    const below = pool && i === 1 ? Math.max(0, pool.ry - pool.lift) : 0;
+    minX = Math.min(minX, p.wx - sprite / 2 - side);
+    maxX = Math.max(maxX, p.wx + sprite / 2 + side);
+    minY = Math.min(minY, p.wy - sprite - above);
+    maxY = Math.max(maxY, p.wy + below);
+  });
+  if (maxX - minX > m.vw - 8 || maxY - minY > m.vh - 8) return null;
   const rx = axisClamp(m.mapW, m.vw);
   const ry = axisClamp(m.mapH, m.vh);
   const cam = {
@@ -466,6 +490,14 @@ function spreadFrame(area, n, m, sprite) {
     y: clamp((minY + maxY) / 2 - m.vh / 2, ry.min, ry.max),
   };
   if (pts.some((p) => !onStage(p.wx, p.wy, cam, m, sprite))) return null;
+  if (pool && pts[1]) {
+    const cy = pts[1].wy - pool.lift;
+    const left = pts[1].wx - pool.rx - cam.x;
+    const right = pts[1].wx + pool.rx - cam.x;
+    const top = cy - pool.ry - cam.y;
+    const bot = cy + pool.ry - cam.y;
+    if (left < 2 || top < 2 || right > m.vw - 2 || bot > m.vh - 2) return null;
+  }
   return { cam, pts };
 }
 
@@ -1401,6 +1433,200 @@ function drawCaveLife(ctx, area, m, t, calm) {
   ctx.restore();
 }
 
+/** The pool the dolphin swims in. front redraws the near rocks after she is painted. */
+export function drawSwimPool(ctx, x, y, tile, t, calm, opt) {
+  const snug = !!(opt && opt.snug);
+  const front = !!(opt && opt.front);
+  const shape = swimShape(tile, snug);
+  const scale = shape.scale;
+  if (!front) {
+    if (!drawKit(ctx, 'pool', x, y, tile * scale, 'cave')) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x, y - shape.lift, shape.rx, shape.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#7ec8c2';
+      ctx.fill();
+      ctx.restore();
+    }
+    if (!calm) {
+      const cy = y - shape.lift;
+      const ripple = (t * 0.7) % 1;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,255,255,${0.28 - ripple * 0.16})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, cy, shape.rx * (0.28 + ripple * 0.22), shape.ry * (0.22 + ripple * 0.16), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
+  const cy = y - shape.lift;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - shape.rx, cy + shape.ry * 0.18, shape.rx * 2, shape.ry * 0.9);
+  ctx.clip();
+  drawKit(ctx, 'pool', x, y, tile * scale, 'cave');
+  ctx.restore();
+}
+
+function roundBox(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function hallWindow(ctx, x, y, w, h) {
+  roundBox(ctx, x, y, w, h, 8);
+  ctx.fillStyle = '#9fd4f2';
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.strokeStyle = '#f4efe4';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2, y + 4);
+  ctx.lineTo(x + w / 2, y + h - 4);
+  ctx.moveTo(x + 4, y + h * 0.42);
+  ctx.lineTo(x + w - 4, y + h * 0.42);
+  ctx.stroke();
+  ctx.fillStyle = '#7dce6b';
+  ctx.fillRect(x + 3, y + h * 0.62, w - 6, h * 0.38 - 3);
+}
+
+function hallDrawing(ctx, kind, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#fffdf8';
+  roundBox(ctx, -s * 0.55, -s * 0.42, s * 1.1, s * 0.84, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if (kind === 'sun') {
+    ctx.fillStyle = '#ffd45a';
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.16, 0, 7);
+    ctx.fill();
+  } else if (kind === 'house') {
+    ctx.fillStyle = '#f0b429';
+    ctx.fillRect(-s * 0.16, -s * 0.02, s * 0.32, s * 0.22);
+    ctx.fillStyle = '#d4654a';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.22, -s * 0.02);
+    ctx.lineTo(0, -s * 0.2);
+    ctx.lineTo(s * 0.22, -s * 0.02);
+    ctx.fill();
+  } else if (kind === 'heart') {
+    ctx.fillStyle = '#e25b4a';
+    ctx.beginPath();
+    ctx.arc(-s * 0.08, -s * 0.02, s * 0.1, 0, 7);
+    ctx.arc(s * 0.08, -s * 0.02, s * 0.1, 0, 7);
+    ctx.fill();
+  } else if (kind === 'cat') {
+    ctx.fillStyle = '#e7a15a';
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.14, 0, 7);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#e25b4a';
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.02, s * 0.1, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = '#3aa06a';
+    ctx.fillRect(-s * 0.03, s * 0.06, s * 0.06, s * 0.16);
+  }
+  ctx.restore();
+}
+
+function hallPlant(ctx, x, y, s) {
+  ctx.fillStyle = '#c9842a';
+  roundBox(ctx, x - s * 0.22, y - s * 0.28, s * 0.44, s * 0.28, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#2f8f4e';
+  ctx.beginPath();
+  ctx.arc(x, y - s * 0.42, s * 0.22, 0, 7);
+  ctx.arc(x - s * 0.16, y - s * 0.3, s * 0.16, 0, 7);
+  ctx.arc(x + s * 0.16, y - s * 0.3, s * 0.16, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+}
+
+/** Windows, a wordless bulletin board, plants, and another cubby row around the hall. */
+function corkBoard(ctx, x, y, w, h, tile) {
+  roundBox(ctx, x, y, w, h, 8);
+  ctx.fillStyle = '#c9842a';
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  const kinds = ['sun', 'house', 'heart', 'flower'];
+  kinds.forEach((kind, i) => {
+    hallDrawing(ctx, kind, x + w * (0.28 + (i % 2) * 0.44), y + h * (0.32 + Math.floor(i / 2) * 0.4), Math.min(tile * 0.38, w * 0.28));
+  });
+}
+
+function cubbyBand(ctx, x, y, w, h) {
+  ctx.fillStyle = '#c9d7b4';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#8d6a45';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, y, w, h);
+  const n = 5;
+  const gap = w / n;
+  const bags = ['#e25b4a', '#f0b429', '#3aa06a', '#5b8def', '#c46bd6'];
+  for (let i = 0; i < n; i++) {
+    const bx = x + i * gap + gap * 0.12;
+    ctx.fillStyle = '#efe6d2';
+    ctx.fillRect(bx, y + h * 0.18, gap * 0.76, h * 0.64);
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, y + h * 0.18, gap * 0.76, h * 0.64);
+    ctx.fillStyle = bags[i];
+    roundBox(ctx, bx + gap * 0.16, y + h * 0.32, gap * 0.44, h * 0.34, 4);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+function drawHallWings(ctx, m, cam) {
+  const tile = m.tile;
+  const view = cam || { x: 0, y: 0 };
+  ctx.save();
+  if (view.y < -40) {
+    const y = view.y + 18;
+    const h = Math.min(tile * 0.9, -12 - y);
+    const width = Math.max(tile * 3, m.mapW - tile * 0.7 - 150);
+    if (h > 36) cubbyBand(ctx, tile * 0.35, y, width, h);
+  }
+  const winH = Math.min(tile * 1.35, 110);
+  const winW = Math.min(tile * 1.05, 84);
+  if (view.x < -winW - 16) {
+    hallWindow(ctx, view.x + 16, tile * 2.3, winW, winH);
+    hallWindow(ctx, view.x + 16, tile * 4.4, winW, winH);
+  }
+  if (view.x + m.vw > m.mapW + winW + 24) {
+    const x = m.mapW + 16;
+    hallWindow(ctx, x, tile * 1.8, winW, winH);
+    corkBoard(ctx, x, tile * 3.7, Math.min(tile * 1.8, m.vw - (x - view.x) - 16), tile * 2.2, tile);
+  }
+  const wall = tile * 6.45;
+  hallWindow(ctx, tile * 0.35, wall, tile * 1.35, tile * 1.15);
+  corkBoard(ctx, tile * 5.15, wall, tile * 2.45, tile * 1.7, tile);
+  hallPlant(ctx, tile * 2.15, tile * 8.15, tile * 0.85);
+  hallPlant(ctx, tile * 5.7, tile * 8.15, tile * 0.85);
+  ctx.restore();
+}
+
 export function drawWorld(ctx, spec) {
   const { area, cam, metrics: m, t, calm, flags, actors, guide } = spec;
   const skin = skinOf(area);
@@ -1449,6 +1675,7 @@ export function drawWorld(ctx, spec) {
     ctx.fillRect(0, end, m.mapW, m.mapH - end + m.tile);
     ctx.fillStyle = '#b7c99a';
     ctx.fillRect(0, end, m.mapW, m.tile * 0.32);
+    drawHallWings(ctx, m, cam);
   }
   drawWalk(ctx, area, m);
   const props = drawTreeProps(area, m, t, calm);

@@ -5,7 +5,7 @@ import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
 import { butterfly, busCowSpot, drawBackground, drawCharacter, drawProp, drawWorldFind, nightMoonSpot, setSprite } from './art.js';
 import {
-  critterSpots, drawWorld, feetBlocked, findPath, followCam, hasWorld, marker, metricsFor,
+  critterSpots, drawSwimPool, drawWorld, feetBlocked, findPath, followCam, hasWorld, marker, metricsFor,
   planParty, propSpots, screenToWorld, slide,
 } from './world.js';
 import { loadKitArea, loadKitCharacters } from './kit.js';
@@ -1870,14 +1870,23 @@ function paint(now) {
   if (worldOn) {
     const drawActors = mode === 'shells' ? [] : actors.filter((a) => !a.away).map((a) => ({
       y: a.seated ? a.wy + 70 : a.wy,
-      draw: () => drawCharacter(ctx, a.kind, a.wx, a.wy, a.h, {
-        mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
-        facing: a.facing, step: a.step, worldTile: worldMetrics().tile,
-        moving: (a.id === 'collins' && (joy.dx || joy.dy || route.length || (morning && morning.walkingId === 'collins')))
-          || (morning && morning.walkingId === a.id),
-        pack: a.id === 'collins' && !!(morning && morning.pack),
-        seated: !!a.seated,
-      }),
+      draw: () => {
+        const tile = worldMetrics().tile;
+        const stageBox = worldMetrics();
+        const swimming = a.kind === 'dolphin' && area === 'cave';
+        const snug = stageBox.vh < 250 || stageBox.vw < 360;
+        if (swimming) drawSwimPool(ctx, a.wx, a.wy, tile, params.t, calm, { snug });
+        drawCharacter(ctx, a.kind, a.wx, a.wy, a.h, {
+          mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
+          facing: a.facing, step: a.step, worldTile: tile,
+          moving: (a.id === 'collins' && (joy.dx || joy.dy || route.length || (morning && morning.walkingId === 'collins')))
+            || (morning && morning.walkingId === a.id),
+          pack: a.id === 'collins' && !!(morning && morning.pack),
+          seated: !!a.seated,
+          swim: swimming,
+        });
+        if (swimming) drawSwimPool(ctx, a.wx, a.wy, tile, params.t, calm, { front: true, snug });
+      },
     }));
     const g = (morning && morning.guide) || guideSpot;
     drawWorld(ctx, {

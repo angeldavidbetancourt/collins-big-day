@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAPS, findPath, isBlocked, marker, metricsFor, planParty, spriteBlocked, tileChar } from './world.js';
+import { MAPS, findPath, isBlocked, marker, metricsFor, planParty, spriteBlocked, swimShape, swimSnug, tileChar } from './world.js';
 import { rememberVisuals } from './kit.js';
 import { boxesOverlap } from './layout.js';
 
@@ -46,6 +46,28 @@ test('the closed door blocks the path out, and the open door lets her through', 
   const open = findPath('home', from.x, from.y, to.x, to.y, m.tile, { doorOpen: true });
   assert.equal(shut.length, 0);
   assert.ok(open.length > 2);
+});
+
+test('the dolphin swims in a pool that stays on screen', () => {
+  const sizes = [[390, 620], [390, 844], [844, 390], [820, 1180], [1180, 820], [1024, 1366]];
+  const problems = [];
+  for (const [vw, vh] of sizes) {
+    const plan = planParty('cave', 5, vw, vh);
+    const d = plan.actors[1];
+    const tile = plan.metrics.tile;
+    const shape = swimShape(tile, swimSnug(vw, vh));
+    const cy = d.wy - shape.lift;
+    const left = d.wx - shape.rx - plan.cam.x;
+    const right = d.wx + shape.rx - plan.cam.x;
+    const top = cy - shape.ry - plan.cam.y;
+    const bot = cy + shape.ry - plan.cam.y;
+    if (left < -1 || top < -1 || right > vw + 1 || bot > vh + 1) {
+      problems.push(`${vw}x${vh} pool ${Math.round(left)},${Math.round(top)} ${Math.round(right)},${Math.round(bot)}`);
+    }
+    if (isBlocked('cave', d.col, d.row, { doorOpen: true })) problems.push(`${vw}x${vh} dolphin blocked`);
+    if (swimSnug(vw, vh)) problems.push(`${vw}x${vh} used the small pool`);
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('standing spots stay clear of tall prop sprites', () => {
