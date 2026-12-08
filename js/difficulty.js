@@ -16,9 +16,13 @@ export const LADDERS = {
     { a: 4, b: 3, label: '4 + 3' },
   ],
   letters: [
-    { focus: 'A', options: ['A', 'M', 'S'], label: 'A M S' },
+    { focus: 'A', options: ['A', 'M', 'S'], label: 'A for apple' },
     { focus: 'M', options: ['A', 'M', 'S', 'T'], label: 'four letters' },
+    { focus: 'D', options: ['D', 'A', 'H', 'M'], label: 'D for dog' },
     { focus: 'T', options: ['M', 'S', 'T', 'P', 'B'], label: 'five letters' },
+    { focus: 'E', options: ['E', 'F', 'H', 'A'], label: 'E for egg' },
+    { focus: 'F', options: ['F', 'D', 'E', 'H'], label: 'F for fish' },
+    { focus: 'H', options: ['H', 'A', 'F', 'E'], label: 'H for hat' },
   ],
   sounds: [
     { focus: 'M', phrase: 'ph_m', options: ['M', 'S', 'A'], label: 'mmm' },

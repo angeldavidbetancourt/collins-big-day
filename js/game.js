@@ -74,6 +74,7 @@ let state = loadState();
 let area = 'home';
 let mode = 'title';
 let actors = [];
+const away = new Set();
 let props = [];
 let finds = [];
 let activeEpoch = 0;
@@ -230,14 +231,41 @@ function layout() {
       dir: prev && prev.dir ? prev.dir : 1,
       mood: prev ? prev.mood : 'happy',
       glow: false,
+      away: away.has(id),
     });
   });
   actors = next;
   clampPlayer();
-  const slots = actors.map((a) => ({ x: a.baseX, y: a.baseY, w: a.w, h: a.h }));
+  const slots = actors.filter((a) => !a.away).map((a) => ({ x: a.baseX, y: a.baseY, w: a.w, h: a.h }));
   props = placeProps(area, w, h, slots);
   finds = placeFinds(area, w, h, slots);
+  if (away.has('rio') && area === 'meadow' && !finds.some((f) => f.id === 'puppy')) {
+    const rio = actors.find((a) => a.id === 'rio');
+    if (rio) finds.push(puppyFrom(rio));
+  }
   placeHotspots();
+}
+
+function puppyFrom(rio) {
+  const size = Math.round(Math.min(rio.w, rio.h));
+  return {
+    id: 'puppy',
+    line: 's_share',
+    label: 'Puppy',
+    x: Math.round(rio.baseX - size / 2),
+    y: Math.round(rio.baseY - size),
+    w: size,
+    h: size,
+  };
+}
+
+/** On a short meadow the puppy waits. When Rio's turn is over, Rio steps away and the puppy stands where he stood. */
+function revealPuppy() {
+  if (area !== 'meadow' || away.has('rio')) return;
+  if (finds.some((f) => f.id === 'puppy')) return;
+  if (!actors.some((a) => a.id === 'rio')) return;
+  away.add('rio');
+  layout();
 }
 
 function footSlot(a) {
@@ -269,6 +297,7 @@ function placeHotspots() {
   hotspots.hidden = false;
   hotspots.innerHTML = '';
   for (const a of actors) {
+    if (a.away) continue;
     const s = footSlot(a);
     const b = document.createElement('button');
     b.type = 'button';
@@ -311,11 +340,15 @@ function placeHotspots() {
   }
 }
 
+function propIcon(name) {
+  return `<img src="assets/art/props/${name}.webp" alt="" width="40" height="40">`;
+}
+
 const WORD_ICON = {
-  school: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 L24 8 L42 22 V40 H6Z" fill="#f6d7a8" stroke="#241433" stroke-width="2"/><path d="M4 22 L24 6 L44 22" fill="#e07a4a" stroke="#241433" stroke-width="2"/><rect x="20" y="28" width="8" height="12" fill="#8a5a3c"/></svg>',
-  bus: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="20" rx="4" fill="#ffd45a" stroke="#241433" stroke-width="2"/><rect x="10" y="16" width="10" height="8" fill="#9fd4ff"/><rect x="24" y="16" width="10" height="8" fill="#9fd4ff"/><circle cx="16" cy="34" r="3" fill="#241433"/><circle cx="32" cy="34" r="3" fill="#241433"/></svg>',
-  tree: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="26" width="6" height="14" fill="#8a5a3c"/><circle cx="24" cy="20" r="12" fill="#3fae5a" stroke="#241433" stroke-width="2"/></svg>',
-  sun: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="#ffe56a" stroke="#241433" stroke-width="2"/></svg>',
+  school: propIcon('school'),
+  bus: propIcon('bus'),
+  tree: propIcon('tree'),
+  sun: propIcon('sun'),
   cat: '<img src="assets/art/characters/cat.webp" alt="" width="40" height="40">',
   dolphin: '<img src="assets/art/characters/dolphin.webp" alt="" width="40" height="40">',
   unicorn: '<img src="assets/art/characters/unicorn.webp" alt="" width="40" height="40">',
@@ -357,6 +390,7 @@ function onActor(id) {
     if (pair) {
       (async () => {
         for (const line of pair) await say(line);
+        if (id === 'rio' && area === 'meadow') revealPuppy();
       })();
       return;
     }
@@ -603,24 +637,56 @@ async function addingActivity() {
   await practiceChoice('adding', opts, [spec.q, spec.say], 'praise3', 'star');
 }
 
+const LETTER_PIC = {
+  A: { word: 'apple', file: 'apple', line: 'let_apple' },
+  D: { word: 'dog', file: 'dog', line: 'let_dog' },
+  E: { word: 'egg', file: 'egg', line: 'let_egg' },
+  F: { word: 'fish', file: 'fish', line: 'let_fish' },
+  H: { word: 'hat', file: 'hat', line: 'let_hat' },
+};
+const LETTER_SOUND = { A: 'ph_a', M: 'ph_m', S: 'ph_s', T: 'ph_t', P: 'ph_p', B: 'ph_b' };
+
+function letterHtml(letter) {
+  const pic = LETTER_PIC[letter];
+  if (!pic) return `<strong style="font-size:32px">${letter}</strong>`;
+  return `<span class="word-pic">${propIcon(pic.file)}<strong>${letter}</strong> <strong>${pic.word}</strong></span>`;
+}
+
+function letterDemo(focus) {
+  const lines = ['chant_abc'];
+  if (LETTER_SOUND[focus]) lines.push(LETTER_SOUND[focus]);
+  if (LETTER_PIC[focus]) lines.push(LETTER_PIC[focus].line);
+  return lines;
+}
+
+async function letterRound(focus, options) {
+  const items = options.map((letter) => {
+    const pic = LETTER_PIC[letter];
+    return {
+      id: 'letter-' + letter,
+      label: pic ? `${letter} ${pic.word}` : letter,
+      html: letterHtml(letter),
+      correct: letter === focus,
+      wrong: letter !== focus,
+    };
+  });
+  await practiceChoice('letters', items, letterDemo(focus), 'p_letters', 'letter');
+}
+
 async function letterActivity() {
+  const token = activeEpoch;
   const level = state.skills.letters.level;
   const row = rung('letters', level);
-  const sound = { A: 'ph_a', M: 'ph_m', S: 'ph_s', T: 'ph_t', P: 'ph_p', B: 'ph_b' }[row.focus] || 'ph_a';
-  setDemo(async () => {
-    await say('g_watch');
-    await say('chant_abc');
-    await say(sound);
-  });
-  await runDemo();
-  const items = row.options.map((letter) => ({
-    id: 'letter-' + letter,
-    label: lineText(sound),
-    html: `<strong style="font-size:32px">${letter}</strong>`,
-    correct: letter === row.focus,
-    wrong: letter !== row.focus,
-  }));
-  await practiceChoice('letters', items, ['chant_abc', sound], 'p_letters', 'letter');
+  await letterRound(row.focus, row.options);
+  if (token !== activeEpoch) return;
+  const extra = [
+    { focus: 'D', options: ['D', 'E', 'F', 'H'] },
+    { focus: 'E', options: ['E', 'H', 'A', 'D'] },
+    { focus: 'F', options: ['F', 'D', 'H', 'E'] },
+    { focus: 'H', options: ['H', 'A', 'F', 'E'] },
+  ][Math.min(level, 3)];
+  if (extra.focus === row.focus) return;
+  await letterRound(extra.focus, extra.options);
 }
 
 async function wordActivity(focus, promptLine) {
@@ -854,6 +920,7 @@ async function playMeadow(ok) {
   await say('m_hi');
   await say('z_word');
   await wordActivity('zebra', 'z_word'); if (!ok()) return;
+  revealPuppy();
   await wordActivity('cat', 'u_cat'); if (!ok()) return;
   const share = await shareChoice('jo'); if (!ok()) return;
   if (share.id === 'share-yes') {
@@ -948,6 +1015,7 @@ function enter(next, quiet) {
   releasePause();
   const token = activeEpoch;
   const ok = () => token === activeEpoch;
+  away.clear();
   area = CAST[next] ? next : 'home';
   state.lastArea = area;
   save();
@@ -1157,7 +1225,7 @@ function paint(now) {
     butterfly(ctx, w * 0.72, h * 0.16, params.t + 1, false);
   }
   if (mode !== 'shells') {
-    const drawList = actors.map((a) => ({ a, s: footSlot(a) })).sort((p, q) => p.s.y - q.s.y);
+    const drawList = actors.filter((a) => !a.away).map((a) => ({ a, s: footSlot(a) })).sort((p, q) => p.s.y - q.s.y);
     for (const item of drawList) {
       const a = item.a;
       drawCharacter(ctx, a.kind, item.s.x, item.s.y, a.h, {
@@ -1334,7 +1402,7 @@ function preloadArea(areaName) {
 }
 async function preloadCore() {
   const chars = ['collins', 'mia', 'jo', 'sam', 'rio', 'driver', 'zebra', 'dolphin', 'unicorn', 'lion', 'elephant', 'cow', 'bear', 'cat', 'puppy'];
-  const props = ['flower', 'letter', 'shell', 'ball', 'moon', 'star_sticker'];
+  const props = ['flower', 'letter', 'shell', 'ball', 'moon', 'star_sticker', 'bus', 'school', 'sun', 'tree', 'apple', 'dog', 'egg', 'fish', 'hat'];
   await Promise.all([
     ...chars.map(async (name) => setSprite('char:' + name, await loadArt(`${ART_ROOT}characters/${name}.webp`))),
     ...props.map(async (name) => setSprite('prop:' + name, await loadArt(`${ART_ROOT}props/${name}.webp`))),

@@ -308,6 +308,78 @@
    "width": 311,
    "height": 320,
    "bytes": 15406
+  },
+  {
+   "file": "props/bus.webp",
+   "what": "Yellow school bus, side view",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 536,
+   "height": 320,
+   "bytes": 28314
+  },
+  {
+   "file": "props/school.webp",
+   "what": "Little schoolhouse",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 271,
+   "height": 320,
+   "bytes": 17384
+  },
+  {
+   "file": "props/sun.webp",
+   "what": "Warm sun",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 311,
+   "height": 320,
+   "bytes": 20278
+  },
+  {
+   "file": "props/tree.webp",
+   "what": "Green tree",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 267,
+   "height": 320,
+   "bytes": 17642
+  },
+  {
+   "file": "props/apple.webp",
+   "what": "Red apple",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 278,
+   "height": 320,
+   "bytes": 16352
+  },
+  {
+   "file": "props/dog.webp",
+   "what": "Friendly dog",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 270,
+   "height": 320,
+   "bytes": 21514
+  },
+  {
+   "file": "props/egg.webp",
+   "what": "Simple egg",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 245,
+   "height": 320,
+   "bytes": 11468
+  },
+  {
+   "file": "props/fish.webp",
+   "what": "Little fish",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 374,
+   "height": 320,
+   "bytes": 30932
+  },
+  {
+   "file": "props/hat.webp",
+   "what": "Soft hat",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 456,
+   "height": 320,
+   "bytes": 35412
   }
  ]
 }
