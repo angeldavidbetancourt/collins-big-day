@@ -26,12 +26,42 @@ function outlined(ctx, fill, lw, draw) {
 }
 
 function ellipse(ctx, x, y, rx, ry, fill, lw) {
-  outlined(ctx, fill, lw, () => ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2));
+  rx = Math.max(0.5, rx);
+  ry = Math.max(0.5, ry);
+  let style = fill;
+  if (typeof fill === 'string' && fill[0] === '#') {
+    const g = ctx.createRadialGradient(x - rx * 0.35, y - ry * 0.4, Math.min(rx, ry) * 0.08, x + rx * 0.1, y + ry * 0.15, Math.max(rx, ry));
+    g.addColorStop(0, shadeHex(fill, 48));
+    g.addColorStop(0.55, fill);
+    g.addColorStop(1, shadeHex(fill, -30));
+    style = g;
+  }
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = style;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, lw * 0.4);
+  ctx.strokeStyle = shadeHex(fill, -50);
+  ctx.stroke();
 }
 
 function box(ctx, x, y, w, h, r, fill, lw) {
-  const rr = Math.min(r, w / 2, h / 2);
-  outlined(ctx, fill, lw, () => ctx.roundRect(x, y, w, h, rr));
+  const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  let style = fill;
+  if (typeof fill === 'string' && fill[0] === '#') {
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, shadeHex(fill, 28));
+    g.addColorStop(0.45, fill);
+    g.addColorStop(1, shadeHex(fill, -26));
+    style = g;
+  }
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, rr);
+  ctx.fillStyle = style;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, lw * 0.4);
+  ctx.strokeStyle = shadeHex(fill, -50);
+  ctx.stroke();
 }
 
 function shadow(ctx, x, y, w) {
@@ -839,15 +869,6 @@ function drawNight(ctx, w, h, t, reduced) {
   ctx.clip();
   ctx.fillStyle = '#1d3a66';
   ctx.fillRect(winX, winY, winW, winH);
-  const pulse = reduced ? 1 : 0.85 + Math.sin(t * 0.6) * 0.15;
-  ctx.fillStyle = `rgba(244, 240, 200, ${0.35 * pulse})`;
-  ctx.beginPath();
-  ctx.arc(winX + winW * 0.62, winY + winH * 0.42, 22, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = '#f4f0c8';
-  ctx.beginPath();
-  ctx.arc(winX + winW * 0.62, winY + winH * 0.42, 12, 0, 7);
-  ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#f6e7cf';
   ctx.fillRect(winX - 8, winY + 8, 10, winH - 10);
@@ -1144,10 +1165,88 @@ export function drawBackground(ctx, area, w, h, t, reduced) {
   if (area === 'home' || area === 'school' || area === 'meadow' || area === 'play') {
     const n = area === 'meadow' ? 28 : area === 'play' ? 16 : 18;
     scatterFlowers(ctx, w, h, ground + 6, n, area.length * 3);
+    const bits = reduced ? 0 : 8;
+    for (let i = 0; i < bits; i++) {
+      const x = ((hash(i + 3) * w + t * (12 + i) ) % (w + 20)) - 10;
+      const y = ground * 0.35 + hash(i + 11) * (h * 0.25) + Math.sin(t * 0.6 + i) * 6;
+      ctx.fillStyle = i % 2 ? 'rgba(255, 180, 190, .55)' : 'rgba(255, 220, 120, .5)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 3, 2, t * 0.4 + i, 0, 7);
+      ctx.fill();
+    }
   }
 }
 
 export function drawProp() { /* Scenery lives in drawBackground so it can fill the sky. Characters paint on top. */ }
+
+/** Painted thing that lives in the world. The invisible tap target sits on this same rectangle. */
+export function drawWorldFind(ctx, find) {
+  const x = find.x;
+  const y = find.y;
+  const w = find.w;
+  const h = find.h;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(40, 24, 20, .12)';
+  ctx.beginPath();
+  ctx.ellipse(cx, y + h - 6, w * 0.28, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (find.id === 'flower') {
+    flower(ctx, cx, cy + 4, '#ff7aa2', 16);
+    flower(ctx, cx - 14, cy + 10, '#ffd166', 9);
+    flower(ctx, cx + 14, cy + 8, '#fff', 8);
+  } else if (find.id === 'mail') {
+    box(ctx, cx - 22, cy - 12, 44, 28, 4, '#fff8ee', 1.4);
+    ctx.strokeStyle = '#c4473a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, cy - 8);
+    ctx.lineTo(cx, cy + 4);
+    ctx.lineTo(cx + 18, cy - 8);
+    ctx.stroke();
+    ellipse(ctx, cx, cy - 2, 4, 4, '#e25b4a', 1);
+  } else if (find.id === 'cow') {
+    cow(ctx, cx - 6, cy + 4, 1.7);
+  } else if (find.id === 'shell') {
+    ellipse(ctx, cx, cy + 2, 22, 16, '#f6e2c4', 1.4);
+    ctx.strokeStyle = '#e0b48a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 8, 12, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy + 6, 7, Math.PI, 0);
+    ctx.stroke();
+  } else if (find.id === 'cat') {
+    ctx.translate(cx, cy + h * 0.42);
+    drawCat(ctx, { s: Math.min(56, h * 0.9), mood: 'happy', blink: false, lw: 1.5 });
+  } else if (find.id === 'ball') {
+    ellipse(ctx, cx, cy, 20, 20, '#e25b4a', 1.4);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12, 0.4, 2.2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12, 3.6, 5.4);
+    ctx.stroke();
+  } else if (find.id === 'moon') {
+    const g = ctx.createRadialGradient(cx - 4, cy - 4, 4, cx, cy, 20);
+    g.addColorStop(0, '#fff8d8');
+    g.addColorStop(1, '#f0e2a0');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(80, 70, 40, .18)';
+    ctx.beginPath();
+    ctx.arc(cx + 6, cy - 2, 4, 0, 7);
+    ctx.arc(cx - 4, cy + 6, 3, 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 
 export function butterfly(ctx, x, y, t, reduced) {
   const wing = reduced ? 0.55 : 0.3 + Math.abs(Math.sin(t * 5)) * 0.7;

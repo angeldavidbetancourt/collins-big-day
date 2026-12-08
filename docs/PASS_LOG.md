@@ -522,6 +522,288 @@ Peaks sit inside the older set (existing peaks −9.2 to −0.2 dB, median −2.
 
 Clean streak: 0.
 
+### Pass 10 — 2026-12-08 — light on the shapes, motion in the air
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (84 steps, no page error). Shots: `docs/screenshots/pass-10/`. Collins stays fully on screen at 390×844 and at 1024×1366.
+
+#### Creator
+Shapes now have a light side and a shadow side. Grass has many blades. Flowers and low bushes fill more of the ground. Pink and gold specks drift slowly. The cave has kelp and more bubbles.
+- Findings: It is still simple shapes, not a painted world prettier than Zelda. Friends still stand in one row. The flower, letter, shell, cat, ball, and moon are frosted emoji buttons on top of the picture. The cow button still floats in the bus window.
+- Verdict: notes
+
+#### Writer
+No new lines.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+The word pictures from pass 08 are still there. Nothing in the learning path changed.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Recorded lines still play. The needed list is empty.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Motion is slow sway and drift. Nothing flashes. Targets did not shrink.
+- Findings: None new.
+- Verdict: pass
+
+#### Child Psychologist
+No new feelings or pressure.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sounds. Drift is visual only.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The ground is busier in a calm way. She can still see everyone.
+- Findings: The emoji squares still look like buttons, not things in the grass or the sand. She does not walk between friends; they are shoulder to shoulder.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 183926ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+A bit warmer to look at. Still the same day.
+- Findings: Not yet the rich picture from the plan.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough passed at the five sizes, including 1024×1366. Unit tests passed.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new network, ads, or links.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same as pass 09. Characters stay fully visible at phone and at 1024×1366. Ambient motion is slower than three beats a second and turns off with calm colors or reduced motion.
+
+#### Fixes made
+- Fills use a light-to-shadow gradient instead of one flat color.
+- More grass, flowers, and bushes. A few petals drift. The cave grows kelp and more slow bubbles.
+- The play check now includes 1024×1366.
+
+Clean streak: 0.
+
+### Pass 11 — 2026-12-08 — walk between them, tap the thing itself
+
+Played the whole day at the five sizes (84 steps, no page error). Shots: `docs/screenshots/pass-11/`. On a tall screen the friends stand at different depths, so the ground between them is open. Tapping the ground still walks her there. On a short landscape screen they stay in one row so nobody is pushed off.
+
+The flower, letter, shell, cat, ball, and moon are drawn in the world. The tap target is invisible and sits on that drawing, still at least 64px. The cow to tap is a cow in the bus window. The shell is in the sand. The letter lies on the path. The ball sits in the grass. The moon sits in the bedroom window. Ground things are not pushed up into the sky.
+
+#### Creator
+She can walk up the path to Zebra, then over to Mia. The things she taps look like things.
+- Findings: The cow in the window is a bit stiff, and the bedroom shows two moons (the window's moon and the one she taps). The art is still simple shapes with shading, not a rich painted world.
+- Verdict: notes
+
+#### Writer
+The lines did not change. The letter still says "A letter for you!" The cow still says "I see a cow!"
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She can walk to a friend and tap a real object. The word pictures are unchanged.
+- Findings: None new.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Tapping still speaks the same line. No new ids.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Targets stay at least 64px and off the friends. Walking is the same pad plus a tap on the ground.
+- Findings: On a phone turned sideways there is not enough height to stagger the friends, so that screen stays a row.
+- Verdict: notes
+
+#### Child Psychologist
+Nothing new to fail. Walking away is allowed.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new audio.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The letter on the path and the shell in the sand read as things to touch. The ball is red and on the grass.
+- Findings: Two moons at bedtime is a little odd. The bus cow does not walk with the other cows.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 183934ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Worth letting her wander the path. The picture is clearer about what is a thing and what is a person.
+- Findings: Still not a lush storybook.
+- Verdict: notes
+
+#### Vibe Coder
+If a staggered layout would overlap or leave the screen, the game keeps the safe row. Playthrough and unit tests passed.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new outbound behavior.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same checks. Staggered friends stay fully visible. Tap targets stay at least 64px. Ground finds stay on the ground. The cow and the moon stay up where the window is.
+
+#### Fixes made
+- Friends stand at different depths when the stage is tall enough.
+- Taps are painted into the scene. The frosted emoji chips are gone.
+- A ground find that does not fit stays off the sky.
+
+Clean streak: 0.
+
+### Pass 12 — 2026-12-08 — the friend who needed the break
+
+Played the whole day at the five sizes (84 steps, no page error). Shots: `docs/screenshots/pass-12/`. The home break shows Zebra. A break opened in the cave shows the dolphin (`iphone-break-dolphin.png`). The bus break shows the unicorn, school and the playground show Mia, and the meadow and bedtime show Zebra. When the story models a break, that friend is the one on the screen (dolphin, unicorn, or Mia). The words stay "I need a break." and "A friend sits with you."
+
+#### Creator
+The sitter is the same drawing as the friend in the world, not a separate sticker.
+- Findings: The dolphin reads a little like a fish at this size. The two moons at bedtime are still there. The world is still simple shaded shapes.
+- Verdict: notes
+
+#### Writer
+No new sentences. The break lines are the ones already recorded.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+The model and the picture match: the dolphin who said they needed a break is the one sitting there.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Same phrase, and the friend who said it is visible. No new ids.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The break is still calm. The sitter does not bounce if calm colors or reduced motion is on.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+Whoever needed the rest is the one who sits down. Her own button in a place brings that place's friend.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The break lines are still the recordings. No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Home break is Zebra. Cave break is the blue dolphin.
+- Findings: Two moons. The bus cow is still separate from the scrolling cows.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 184033ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+The break picture now agrees with the story.
+- Findings: The day is still not a lush painted adventure.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough and unit tests passed. The sitter is drawn with the same character function as the world.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new outbound behavior.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same checks. The break still says "I need a break.", pauses, and returns. The picture matches the friend.
+
+#### Fixes made
+- The break draws the friend who needed it. Her own button uses the friend for that place. A modeled break uses that character.
+
+Clean streak: 0.
+
+### Pass 13 — 2026-12-08 — one moon in the window
+
+Played the whole day at the five sizes (84 steps, no page error). Shots: `docs/screenshots/pass-13/`. Bedtime has one moon, and it sits in the window. That moon is the tap.
+
+#### Creator
+The window reads as one night sky now.
+- Findings: The moon is still a simple disc. The rest of the day is unchanged from pass 12: shaded shapes, not a painted world prettier than Zelda. The bus cow is still a separate cow in the window.
+- Verdict: notes
+
+#### Writer
+No new lines. The moon still says "The moon is up."
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+One countable moon, and it is the one she taps.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Same line, same id.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The moon target stays at least 64px and on screen.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+Nothing new.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+She no longer sees two moons.
+- Findings: The picture is still simple. Friends are small on a big tablet sky.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 183729ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Bedtime is less confusing.
+- Findings: Not yet the rich adventure.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough passed.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new outbound behavior.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same checks. One moon, fully tappable, not covering Collins or Zebra.
+
+#### Fixes made
+- Removed the extra moon painted in the window. The moon she taps is the moon in the glass, placed so it sits inside the pane on a phone.
+
+Clean streak: 0. Passes 10 through 13 each still have something worth doing. The streak does not move. A further pass that only recolors shapes would not be a real step, and calling it clean would be false.
+
+
+
+
+
 
 
 
