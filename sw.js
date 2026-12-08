@@ -1,4 +1,4 @@
-const CACHE = 'collins-big-day-m1-v5';
+const CACHE = 'collins-big-day-m1-v6';
 const CORE = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ self.addEventListener('install', (event) => {
       'characters/collins.webp', 'characters/mia.webp', 'characters/jo.webp', 'characters/sam.webp',
       'characters/rio.webp', 'characters/driver.webp', 'characters/zebra.webp', 'characters/dolphin.webp',
       'characters/unicorn.webp', 'characters/lion.webp', 'characters/elephant.webp', 'characters/cow.webp',
+      'characters/bear.webp', 'characters/cat.webp', 'characters/puppy.webp',
       'props/flower.webp', 'props/letter.webp', 'props/shell.webp', 'props/ball.webp', 'props/moon.webp',
       'props/star_sticker.webp',
       'backgrounds/home_portrait.webp', 'backgrounds/home_landscape.webp',

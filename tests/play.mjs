@@ -154,7 +154,7 @@ for (const vp of VIEWPORTS) {
   for (const area of AREAS) {
     const { problems } = await sceneCheck(page, area);
     if (problems.length) failures.push(`${vp.name} ${area}: ${problems.join(' | ')}`);
-    if (vp.name === 'iphone' || area === 'cave' || area === 'home') {
+    if (vp.name === 'iphone' || area === 'cave' || area === 'home' || area === 'bus' || area === 'meadow' || area === 'night') {
       await page.screenshot({ path: path.join(OUT, `${vp.name}-${area}.png`) });
     }
   }

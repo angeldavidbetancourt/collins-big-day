@@ -119,10 +119,11 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 }
 .hot.find[data-find="moon"] {
   border-radius: 50%;
-  box-shadow: 0 0 22px 10px rgba(255, 236, 170, .95);
+  background: transparent;
+  box-shadow: 0 0 14px 5px rgba(255, 244, 196, .95);
 }
 .word-pic { display: flex; align-items: center; gap: 8px; }
-.word-pic svg { width: 40px; height: 40px; flex: none; }
+.word-pic svg, .word-pic img { width: 40px; height: 40px; flex: none; object-fit: contain; }
 #count-layer {
   position: absolute;
   inset: 0;

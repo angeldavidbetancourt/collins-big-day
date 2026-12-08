@@ -34,7 +34,44 @@ function drawCover(ctx, img, w, h, anchorY) {
 }
 
 let cowSpot = null;
+let moonSpot = null;
 export function busCowSpot() { return cowSpot; }
+export function nightMoonSpot() { return moonSpot; }
+
+/** Inner glass only, in image fractions. Cows are clipped to this so they pass behind the frame. */
+const BUS_GLASS = {
+  port: { nx: 0.148, ny: 0.050, nw: 0.690, nh: 0.158 },
+  land: { nx: 0.336, ny: 0.028, nw: 0.352, nh: 0.232 },
+};
+/** Center of the painted crescent, in image fractions. */
+const PAINTED_MOON = {
+  port: { nx: 0.769, ny: 0.059 },
+  land: { nx: 0.627, ny: 0.069 },
+};
+
+function anchorKeeping(img, w, h, base, ny) {
+  const ir = img.width / img.height;
+  const vr = w / Math.max(1, h);
+  if (ir > vr) return base;
+  const dh = w / ir;
+  const y = (h - dh) * base + dh * ny;
+  if (y >= 40 && y <= h - 28) return base;
+  const target = Math.min(42, Math.max(28, h * 0.08));
+  const anchor = (target - dh * ny) / (h - dh);
+  return Math.max(0, Math.min(1, anchor));
+}
+
+function clipRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+  ctx.clip();
+}
 
 function drawAmbient(ctx, area, w, h, t, reduced) {
   if (reduced) return;
@@ -64,53 +101,85 @@ function drawPhotoBackground(ctx, area, w, h, t, reduced) {
   const land = w >= h * 1.15;
   const img = sprite('bg:' + name + (land ? ':land' : ':port'));
   if (!img) return false;
-  const anchor = area === 'bus' ? 0.42 : area === 'night' ? 0.62 : 0.8;
+  let anchor = area === 'bus' ? 0.42 : area === 'night' ? 0.62 : 0.8;
+  if (area === 'bus') {
+    const g = land ? BUS_GLASS.land : BUS_GLASS.port;
+    anchor = anchorKeeping(img, w, h, anchor, g.ny + g.nh * 0.45);
+  } else if (area === 'night') {
+    const m = land ? PAINTED_MOON.land : PAINTED_MOON.port;
+    anchor = anchorKeeping(img, w, h, anchor, m.ny);
+  }
   const cover = drawCover(ctx, img, w, h, anchor);
-  if (area === 'bus') drawBusCows(ctx, w, h, t, reduced, cover);
+  if (area === 'bus') drawBusCows(ctx, w, h, t, reduced, cover, land);
+  else cowSpot = null;
+  if (area === 'night') placePaintedMoon(cover, w, h, land);
+  else moonSpot = null;
   if (area === 'night') drawPlacedStars(ctx, w, h);
   drawAmbient(ctx, area, w, h, t, reduced);
   return true;
 }
 
-function drawBusCows(ctx, w, h, t, reduced, cover) {
+function drawBusCows(ctx, w, h, t, reduced, cover, land) {
   const cow = sprite('char:cow');
   if (!cow) { cowSpot = null; return; }
-  const win = {
-    x: cover.dx + cover.dw * 0.12,
-    y: cover.dy + cover.dh * 0.08,
-    w: cover.dw * 0.76,
-    h: cover.dh * 0.24,
+  const g = land ? BUS_GLASS.land : BUS_GLASS.port;
+  const glass = {
+    x: cover.dx + cover.dw * g.nx,
+    y: cover.dy + cover.dh * g.ny,
+    w: cover.dw * g.nw,
+    h: cover.dh * g.nh,
   };
-  const vis = {
-    x: Math.max(0, win.x),
-    y: Math.max(0, win.y),
-    w: Math.min(w, win.x + win.w) - Math.max(0, win.x),
-    h: Math.min(h, win.y + win.h) - Math.max(0, win.y),
-  };
-  if (vis.w < 70 || vis.h < 36) { cowSpot = null; return; }
+  const x0 = Math.max(0, glass.x);
+  const y0 = Math.max(0, glass.y);
+  const x1 = Math.min(w, glass.x + glass.w);
+  const y1 = Math.min(h, glass.y + glass.h);
+  const vw = x1 - x0;
+  const vh = y1 - y0;
+  if (vw < 48 || vh < 24) { cowSpot = null; return; }
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(vis.x, vis.y, vis.w, vis.h);
-  ctx.clip();
-  const ch = Math.min(48, Math.max(28, vis.h * 0.72));
+  clipRoundRect(ctx, x0, y0, vw, vh, Math.min(vw, vh) * 0.12);
+  const ch = Math.max(22, Math.min(vh * 0.5, 70));
   const cw = ch * (cow.width / cow.height);
-  const speed = reduced ? 0 : t * 28;
-  const ground = vis.y + Math.min(vis.h * 0.55, vis.h - ch - 2);
+  const ground = y1 - ch - Math.max(6, vh * 0.18);
+  const herd = [];
   for (let i = 0; i < 3; i++) {
-    const span = vis.w + cw * 2;
-    const x = vis.x + ((i * span / 3 + speed * (0.6 + i * 0.15)) % span) - cw;
-    if (i !== 1) ctx.drawImage(cow, x, ground, cw, ch);
+    let x;
+    if (reduced) {
+      x = x0 + (vw - cw) * ((i + 0.5) / 3);
+    } else {
+      const span = glass.w + cw * 2.2;
+      x = glass.x + ((i * span / 3 + t * (18 + i * 4)) % span) - cw;
+    }
+    ctx.drawImage(cow, x, ground, cw, ch);
+    const visL = Math.max(x0, x);
+    const visR = Math.min(x1, x + cw);
+    herd.push({ x, y: ground, w: cw, h: ch, seen: Math.max(0, visR - visL) });
   }
-  const tapW = Math.max(64, cw);
-  const tapH = Math.max(64, ch);
-  const drift = reduced ? 0 : Math.sin(t * 0.6) * Math.min(36, vis.w * 0.08);
-  let tx = vis.x + vis.w * 0.62 - tapW / 2 + drift;
-  let ty = ground;
-  tx = Math.max(4, Math.min(w - tapW - 4, tx));
-  ty = Math.max(4, Math.min(h - tapH - 4, ty));
-  ctx.drawImage(cow, tx + (tapW - cw) / 2, ty, cw, ch);
   ctx.restore();
-  cowSpot = { x: tx, y: ty, w: tapW, h: tapH };
+  let best = herd[0];
+  for (const item of herd) if (item.seen > best.seen) best = item;
+  if (best.seen < 16) { cowSpot = null; return; }
+  const size = 64;
+  const cx = Math.max(x0, Math.min(x1, best.x + best.w / 2));
+  const cy = Math.max(y0, Math.min(y1, best.y + best.h / 2));
+  let tx = cx - size / 2;
+  let ty = cy - size / 2;
+  if (vw >= size) tx = Math.max(x0, Math.min(x1 - size, tx));
+  else tx = Math.max(4, Math.min(w - size - 4, tx));
+  if (vh >= size) ty = Math.max(y0, Math.min(y1 - size, ty));
+  else ty = Math.max(4, Math.min(h - size - 4, ty));
+  cowSpot = { x: tx, y: ty, w: size, h: size };
+}
+
+function placePaintedMoon(cover, w, h, land) {
+  const m = land ? PAINTED_MOON.land : PAINTED_MOON.port;
+  const cx = cover.dx + cover.dw * m.nx;
+  const cy = cover.dy + cover.dh * m.ny;
+  const size = 64;
+  if (cx < 16 || cy < 16 || cx > w - 16 || cy > h - 16) { moonSpot = null; return; }
+  const x = Math.max(4, Math.min(w - size - 4, cx - size / 2));
+  const y = Math.max(4, Math.min(h - size - 4, cy - size / 2));
+  moonSpot = { x, y, w: size, h: size };
 }
 
 function drawPlacedStars(ctx, w, h) {
@@ -1200,6 +1269,8 @@ function daySky(ctx, area, w, h) {
 
 export function drawBackground(ctx, area, w, h, t, reduced) {
   if (drawPhotoBackground(ctx, area, w, h, t, reduced)) return;
+  cowSpot = null;
+  moonSpot = null;
   if (area === 'bus') { drawBus(ctx, w, h, t, reduced); return; }
   if (area === 'night') { drawNight(ctx, w, h, t, reduced); return; }
   if (area === 'cave') { drawCave(ctx, w, h, t, reduced); return; }
@@ -1323,12 +1394,34 @@ export function drawBackground(ctx, area, w, h, t, reduced) {
 export function drawProp() { /* Scenery lives in drawBackground so it can fill the sky. Characters paint on top. */ }
 
 /** Painted thing that lives in the world. The invisible tap target sits on this same rectangle. */
-const PROP_FOR = { flower: 'flower', mail: 'letter', shell: 'shell', ball: 'ball', moon: 'moon' };
+const PROP_FOR = { flower: 'flower', mail: 'letter', shell: 'shell', ball: 'ball' };
+const SPRITE_FIND = { cat: 'cat', puppy: 'puppy', bear: 'bear' };
+
+function drawSpriteFind(ctx, find, name) {
+  const img = sprite('char:' + name);
+  if (!img) return;
+  const h = find.h;
+  const w = h * (img.width / img.height);
+  const cx = find.x + find.w / 2;
+  const foot = find.y + find.h - 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(40, 28, 20, .2)';
+  ctx.beginPath();
+  ctx.ellipse(cx, foot, Math.max(10, w * 0.32), 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.drawImage(img, cx - w / 2, foot - h, w, h);
+  ctx.restore();
+}
 
 export function drawWorldFind(ctx, find) {
+  if (find.id === 'cow' || find.id === 'moon') return;
+  const who = SPRITE_FIND[find.id];
+  if (who) {
+    drawSpriteFind(ctx, find, who);
+    return;
+  }
   const propName = PROP_FOR[find.id];
   const img = propName && sprite('prop:' + propName);
-  if (find.id === 'cow') return;
   if (img) {
     ctx.save();
     ctx.fillStyle = 'rgba(40, 28, 20, .16)';

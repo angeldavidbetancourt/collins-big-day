@@ -3,7 +3,7 @@ import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
 import { boxesOverlap, layoutCast, occlusionList, placeFinds, placeProps, rectInside, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
-import { butterfly, busCowSpot, drawBackground, drawCharacter, drawProp, drawWorldFind, setSprite } from './art.js';
+import { butterfly, busCowSpot, drawBackground, drawCharacter, drawProp, drawWorldFind, nightMoonSpot, setSprite } from './art.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -188,7 +188,7 @@ const SCENIC = {
   cave: [[0.16, 0.84], [0.34, 0.66], [0.5, 0.82], [0.66, 0.64], [0.84, 0.78]],
   meadow: [[0.22, 0.82], [0.4, 0.66], [0.58, 0.82], [0.76, 0.7]],
   play: [[0.2, 0.84], [0.4, 0.66], [0.58, 0.82], [0.78, 0.7]],
-  night: [[0.32, 0.78], [0.58, 0.66]],
+  night: [[0.24, 0.94], [0.68, 0.84]],
 };
 
 function scenicSlots(count, lay, w, h) {
@@ -316,7 +316,7 @@ const WORD_ICON = {
   bus: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="20" rx="4" fill="#ffd45a" stroke="#241433" stroke-width="2"/><rect x="10" y="16" width="10" height="8" fill="#9fd4ff"/><rect x="24" y="16" width="10" height="8" fill="#9fd4ff"/><circle cx="16" cy="34" r="3" fill="#241433"/><circle cx="32" cy="34" r="3" fill="#241433"/></svg>',
   tree: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="26" width="6" height="14" fill="#8a5a3c"/><circle cx="24" cy="20" r="12" fill="#3fae5a" stroke="#241433" stroke-width="2"/></svg>',
   sun: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="#ffe56a" stroke="#241433" stroke-width="2"/></svg>',
-  cat: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20 L14 8 L20 18" fill="#f4a259" stroke="#241433" stroke-width="2"/><path d="M38 20 L34 8 L28 18" fill="#f4a259" stroke="#241433" stroke-width="2"/><ellipse cx="24" cy="28" rx="14" ry="12" fill="#f4a259" stroke="#241433" stroke-width="2"/><circle cx="18" cy="27" r="2" fill="#241433"/><circle cx="30" cy="27" r="2" fill="#241433"/></svg>',
+  cat: '<img src="assets/art/characters/cat.webp" alt="" width="40" height="40">',
   dolphin: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="26" rx="14" ry="8" fill="#3aa6dc" stroke="#241433" stroke-width="2"/><path d="M30 24 L42 22 L32 30Z" fill="#f7fbff" stroke="#241433" stroke-width="2"/></svg>',
   unicorn: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="28" rx="12" ry="8" fill="#fff" stroke="#241433" stroke-width="2"/><path d="M28 18 L32 6 L36 18Z" fill="#ffd45a" stroke="#241433" stroke-width="2"/></svg>',
   elephant: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="10" fill="#9aadc4" stroke="#241433" stroke-width="2"/><ellipse cx="12" cy="22" rx="7" ry="9" fill="#f2b6c6" stroke="#241433" stroke-width="2"/><ellipse cx="36" cy="22" rx="7" ry="9" fill="#f2b6c6" stroke="#241433" stroke-width="2"/></svg>',
@@ -1248,11 +1248,25 @@ function frame(now) {
   paint(now);
   const cow = busCowSpot();
   const cowBtn = hotspots.querySelector('[data-hit-id="find-cow"]');
-  if (cow && cowBtn && area === 'bus' && mode !== 'shells') {
-    cowBtn.style.left = cow.x + 'px';
-    cowBtn.style.top = cow.y + 'px';
-    cowBtn.style.width = Math.max(64, cow.w) + 'px';
-    cowBtn.style.height = Math.max(64, cow.h) + 'px';
+  if (cowBtn && area === 'bus' && mode !== 'shells') {
+    cowBtn.hidden = !cow;
+    if (cow) {
+      cowBtn.style.left = cow.x + 'px';
+      cowBtn.style.top = cow.y + 'px';
+      cowBtn.style.width = Math.max(64, cow.w) + 'px';
+      cowBtn.style.height = Math.max(64, cow.h) + 'px';
+    }
+  }
+  const moon = nightMoonSpot();
+  const moonBtn = hotspots.querySelector('[data-hit-id="find-moon"]');
+  if (moonBtn && area === 'night' && mode !== 'shells') {
+    moonBtn.hidden = !moon;
+    if (moon) {
+      moonBtn.style.left = moon.x + 'px';
+      moonBtn.style.top = moon.y + 'px';
+      moonBtn.style.width = Math.max(64, moon.w) + 'px';
+      moonBtn.style.height = Math.max(64, moon.h) + 'px';
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -1319,7 +1333,7 @@ function preloadArea(areaName) {
   return job;
 }
 async function preloadCore() {
-  const chars = ['collins', 'mia', 'jo', 'sam', 'rio', 'driver', 'zebra', 'dolphin', 'unicorn', 'lion', 'elephant', 'cow'];
+  const chars = ['collins', 'mia', 'jo', 'sam', 'rio', 'driver', 'zebra', 'dolphin', 'unicorn', 'lion', 'elephant', 'cow', 'bear', 'cat', 'puppy'];
   const props = ['flower', 'letter', 'shell', 'ball', 'moon', 'star_sticker'];
   await Promise.all([
     ...chars.map(async (name) => setSprite('char:' + name, await loadArt(`${ART_ROOT}characters/${name}.webp`))),
