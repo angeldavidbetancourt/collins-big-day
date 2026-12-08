@@ -1624,4 +1624,75 @@ Collins stays on screen. Morning targets are large. The later lessons still run.
 
 Clean streak: 0. The morning is a real place she can walk. The later rooms are walkable and still too plain to call the art pass finished.
 
+### Pass 26 — 2026-12-08 — the world gets the screen
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (87 steps, no page error). The morning fills 93% of a phone and 95% of a tablet. Shots: `docs/screenshots/world-scale/phone-yard.png` and `docs/screenshots/world-scale/ipad-yard.png`.
+
+#### Creator
+The day strip is one slim row. The five round buttons sit in a corner. The joystick is a translucent pad on the grass. Collins is about one tile tall next to a house, a stone path, a fence, and a two-lane road.
+- Findings: The bus, school, and cave are still open floors. The painted kit is not in yet, so trees and the house are still simple shapes.
+- Verdict: notes
+
+#### Writer
+`c_pack`, `c_door`, `c_path`, and `c_line` now play from files. A listen check of `c_door` heard "I open the door," not "opened."
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+The morning steps are unchanged. She still walks them in the world.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The four new files use the same words as the on-screen lines.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The corner buttons and the joystick stay at least 64px. The day strip stays at least 44px. Reduced motion snaps the camera and skips the sway.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+She can still wander. The glowing step is still a guide.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The new lines are short and at the same kind of level as the other clips.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+On the phone she can see the house, the path, the sidewalk, and the road at once, with room around the buttons.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`. `monkey ok in 184316ms`.
+- Verdict: notes
+
+#### Parent
+The screen is mostly the yard now, and Collins is no longer as tall as the house.
+- Findings: The places after the morning still need the same density when the painted kit arrives.
+- Verdict: notes
+
+#### Vibe Coder
+87 steps, no page error, all five sizes. Map tests still pass.
+- Findings: None that stop the day.
+- Verdict: pass
+
+#### Compliance
+No new network. The new recordings are local files in the offline cache list.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Collins stays on screen and at least 64px. The break pillow stays in the corner cluster. The morning still plays through.
+
+#### Fixes made
+- Gave the world the screen: slim day strip, corner buttons, translucent joystick.
+- Set the camera so Collins is about 1.2 tiles tall, with a smooth follow and a little lookahead.
+- Added a prop layer (foot anchor, collision footprint) and facing/step sprite hooks that fall back to the current pictures.
+- Filled the yard with a fence, trees, bushes, flower beds, and a stone path from the door to the bus stop.
+- Installed `c_pack`, `c_door`, `c_path`, and `c_line`.
+
+Clean streak: 0. The screen and the morning scale are in place. The later rooms are still too plain, and the painted kit is not here yet.
+
 

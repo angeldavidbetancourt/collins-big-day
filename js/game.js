@@ -258,9 +258,23 @@ function updateCamera() {
     const a = actor('collins');
     if (!a) return;
     const g = morning && morning.guide;
-    const next = followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null);
-    cam.x = next.x;
-    cam.y = next.y;
+    const next = followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look);
+    const snap = reducedMotion() || state.calm || fast;
+    if (snap) {
+      cam.x = next.x;
+      cam.y = next.y;
+    } else {
+      cam.x += (next.x - cam.x) * 0.18;
+      cam.y += (next.y - cam.y) * 0.18;
+      const left = a.wx - a.w / 2 - cam.x;
+      const top = a.wy - a.h - cam.y;
+      const right = a.wx + a.w / 2 - cam.x;
+      const bot = a.wy - cam.y;
+      if (left < 6 || top < 6 || right > m.vw - 6 || bot > m.vh - 6) {
+        cam.x = next.x;
+        cam.y = next.y;
+      }
+    }
   }
   rememberParks();
 }
@@ -283,6 +297,9 @@ function layoutWorld() {
       w: p.w, h: p.h,
       baseX: p.sx, baseY: p.sy, ox: 0, oy: 0,
       dir: old && old.dir ? old.dir : 1,
+      facing: old && old.facing ? old.facing : 'front',
+      step: 0,
+      look: old && old.look ? old.look : { x: 0, y: 0 },
       mood: old ? old.mood : 'happy',
       glow: false,
       away: away.has(id),
@@ -586,6 +603,23 @@ function waitGuide(id, label, point, opt) {
   });
 }
 
+function applyFacing(actor, vx, vy, moving) {
+  if (!actor.look) actor.look = { x: 0, y: 0 };
+  if (moving) {
+    if (Math.abs(vy) > Math.abs(vx) + 0.08) actor.facing = vy < 0 ? 'back' : 'front';
+    else if (vx < -0.12) actor.facing = 'left';
+    else if (vx > 0.12) actor.facing = 'right';
+    actor.dir = actor.facing === 'left' ? -1 : 1;
+    actor.step = Math.floor((params.t || 0) * 5) % 2;
+    actor.look.x = vx * 36;
+    actor.look.y = vy * 28;
+  } else {
+    actor.step = 0;
+    actor.look.x *= 0.82;
+    actor.look.y *= 0.82;
+  }
+}
+
 async function walkTo(id, point) {
   const a = actor(id);
   if (!a || point == null) return;
@@ -605,7 +639,7 @@ async function walkTo(id, point) {
   for (const stepPoint of steps) {
     const x0 = a.wx;
     const y0 = a.wy;
-    a.dir = stepPoint.x < x0 ? -1 : 1;
+    applyFacing(a, stepPoint.x - x0, stepPoint.y - y0, true);
     const frames = 7;
     for (let i = 1; i <= frames; i++) {
       a.wx = x0 + (stepPoint.x - x0) * (i / frames);
@@ -643,9 +677,8 @@ function stepWorld(dt) {
     if (dist < 8) route.shift();
     else { vx = dx / dist; vy = dy / dist; moved = true; }
   }
+  applyFacing(a, vx, vy, moved && !!(vx || vy));
   if (moved && (vx || vy)) {
-    if (vx < -0.15) a.dir = -1;
-    else if (vx > 0.15) a.dir = 1;
     const pad = { left: a.w / 2 + 4, right: m.mapW - a.w / 2 - 4, top: a.h + 4, bottom: m.mapH - 8 };
     const next = slide(area, a.wx, a.wy, vx * speed * dt, vy * speed * dt, m.tile, worldFlags(), pad);
     a.wx = next.x;
@@ -1689,6 +1722,7 @@ function paint(now) {
       y: a.wy,
       draw: () => drawCharacter(ctx, a.kind, a.wx, a.wy, a.h, {
         mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
+        facing: a.facing, step: a.step,
         moving: (a.id === 'collins' && (joy.dx || joy.dy || route.length || (morning && morning.walkingId === 'collins')))
           || (morning && morning.walkingId === a.id),
         pack: a.id === 'collins' && !!(morning && morning.pack),
@@ -1716,6 +1750,7 @@ function paint(now) {
       const a = item.a;
       drawCharacter(ctx, a.kind, item.s.x, item.s.y, a.h, {
         mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
+        facing: a.facing, step: a.step,
         moving: (a.id === 'collins' && (joy.dx || joy.dy || walk || (morning && morning.walking))) || (morning && morning.walkingId === a.id),
         pack: a.id === 'collins' && morning && morning.pack,
       });
@@ -2048,7 +2083,7 @@ function joySet(px, py) {
 }
 function joyEnd() {
   joy.dx = 0; joy.dy = 0; joy.pid = null;
-  knob.style.left = '26px'; knob.style.top = '26px';
+  knob.style.left = '19px'; knob.style.top = '19px';
 }
 joyEl.addEventListener('pointerdown', (e) => {
   audio.unlock();

@@ -1,25 +1,49 @@
 /** Top-down toy world. One connected map per place, camera, collision, and y-sorted props. */
 
-import { layoutCast } from './layout.js';
 import { drawCharacter } from './art.js';
 
 const HOME = [
-  'hhhhhhhhhhhhhhhhhhhh',
-  'tttttttttttttttttttt',
-  't..m..........c....t',
-  't..WWWWWWWW........t',
-  't..WiiiiiiW........t',
-  't..WiiiiiiW........t',
-  't..WWWDWWWW........t',
-  't....pp............t',
-  't....pp............t',
-  't..................t',
-  't..................t',
-  't,,,,,,,,,,,,,,,,,,t',
-  'tssssssssLssssbsssst',
-  '====================',
-  '====================',
-  'tttttttttttttttttttt',
+  'hhhhhhhhhhhhhhhhhhhhhh',
+  'tttttttttttttttttttttt',
+  '..WWWWW...............',
+  '..WiiiW...............',
+  '..WiiiW...............',
+  '..WWWDW...............',
+  '.....p................',
+  '.....p................',
+  '......................',
+  ',,,,,,,,,,,,,,,,,,,,,,',
+  'ssssssssLsbsssssssssss',
+  '======================',
+  '======================',
+  '......................',
+  '......................',
+  ',,,,,,,,,,,,,,,,,,,,,,',
+  '......................',
+  'tttttttttttttttttttttt',
+];
+
+/** Props sit on the map in tile units. x,y is the foot point. footprint is the collision box. */
+const HOME_PROPS = [
+  { name: 'tree', x: 1.1, y: 3.4, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'tree', x: 9.4, y: 2.8, footprint: { w: 0.85, h: 0.5 }, blocks: true },
+  { name: 'tree', x: 13.6, y: 3.2, footprint: { w: 0.75, h: 0.45 }, blocks: true },
+  { name: 'tree', x: 18.4, y: 4.2, footprint: { w: 0.9, h: 0.5 }, blocks: true },
+  { name: 'tree', x: 20.2, y: 7.4, footprint: { w: 0.8, h: 0.45 }, blocks: true },
+  { name: 'bush', x: 1.3, y: 6.7, footprint: { w: 0.7, h: 0.4 }, blocks: true },
+  { name: 'bush', x: 8.6, y: 6.5, footprint: { w: 0.65, h: 0.35 }, blocks: true },
+  { name: 'bush', x: 11.4, y: 7.3, footprint: { w: 0.6, h: 0.35 }, blocks: true },
+  { name: 'bush', x: 17.2, y: 7.5, footprint: { w: 0.7, h: 0.4 }, blocks: true },
+  { name: 'fence', x: 1.3, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence', x: 3.2, y: 7.2, footprint: { w: 1.4, h: 0.28 }, blocks: true },
+  { name: 'fence', x: 7.6, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence', x: 9.8, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence', x: 12.4, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'fence', x: 15.2, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
+  { name: 'mailbox', id: 'mail', x: 7.4, y: 6.4, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter', label: 'Mailbox' },
+  { name: 'cat', id: 'cat', x: 8.6, y: 6.7, footprint: { w: 0.55, h: 0.35 }, blocks: true, line: 'w_cat', label: 'Cat' },
+  { name: 'flowers', id: 'flower', x: 3.4, y: 9.45, footprint: { w: 0.7, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower' },
+  { name: 'bear', id: 'bear', x: 4.2, y: 3.55, footprint: { w: 0.5, h: 0.35 }, blocks: false, line: 'f_hug', label: 'Bear' },
 ];
 
 const BUS = [
@@ -97,9 +121,11 @@ const PLAY = [
   'tttttttttttttttttt',
 ];
 
+export const ACTOR_TILES = 1.2;
+
 export const MAPS = {
-  home: { rows: HOME, plaza: { c: 10, r: 10 }, skin: 'day' },
-  night: { rows: HOME, plaza: { c: 10, r: 10 }, skin: 'night' },
+  home: { rows: HOME, props: HOME_PROPS, plaza: { c: 6, r: 8 }, skin: 'day' },
+  night: { rows: HOME, props: HOME_PROPS, plaza: { c: 6, r: 8 }, skin: 'night' },
   bus: { rows: BUS, plaza: { c: 8, r: 7 }, skin: 'bus' },
   school: { rows: SCHOOL, plaza: { c: 9, r: 6 }, skin: 'school' },
   cave: { rows: CAVE, plaza: { c: 9, r: 7 }, skin: 'cave' },
@@ -109,17 +135,22 @@ export const MAPS = {
 
 const MARKERS = {
   home: {
-    wake: { c: 5, r: 5 },
-    pack: { c: 7, r: 5 },
-    door: { c: 6, r: 6 },
-    out: { c: 6, r: 8 },
-    path: { c: 6, r: 10 },
-    line: { c: 9, r: 12 },
-    road: { c: 10, r: 13 },
-    bus: { c: 14, r: 12 },
-    yard: { c: 12, r: 10 },
+    wake: { c: 4, r: 4 },
+    pack: { c: 3, r: 4 },
+    door: { c: 5, r: 5 },
+    out: { c: 5, r: 6 },
+    path: { c: 5, r: 8 },
+    line: { c: 8, r: 10 },
+    road: { c: 10, r: 11 },
+    bus: { c: 10, r: 10 },
+    yard: { c: 12, r: 8 },
   },
 };
+
+export function propsFor(area) {
+  const map = MAPS[area];
+  return (map && map.props) || [];
+}
 
 export function hasWorld(area) {
   return !!MAPS[area];
@@ -142,11 +173,10 @@ export function metricsFor(area, vw, vh) {
   const map = MAPS[area];
   const cols = map.rows[0].length;
   const rows = map.rows.length;
-  const byW = vw / cols;
-  const byH = vh / Math.min(rows, 6.4);
-  let tile = Math.round(Math.min(byW, byH));
-  tile = Math.max(30, Math.min(tile, 54));
-  return { tile, vw, vh, cols, rows, mapW: cols * tile, mapH: rows * tile };
+  let tile = Math.round(Math.min(vw, vh) / 7.2);
+  tile = Math.max(54, Math.min(tile, 72));
+  const actor = Math.ceil(tile * ACTOR_TILES);
+  return { tile, actor, vw, vh, cols, rows, mapW: cols * tile, mapH: rows * tile };
 }
 
 export function tileChar(area, col, row) {
@@ -155,10 +185,21 @@ export function tileChar(area, col, row) {
   return rows[row][col];
 }
 
+function propCoversTile(area, col, row) {
+  for (const prop of propsFor(area)) {
+    if (!prop.blocks) continue;
+    const hw = (prop.footprint && prop.footprint.w ? prop.footprint.w : 0.5) / 2;
+    const hh = (prop.footprint && prop.footprint.h ? prop.footprint.h : 0.4) / 2;
+    if (Math.abs(col + 0.5 - prop.x) < hw && Math.abs(row + 0.5 - prop.y) < hh) return true;
+  }
+  return false;
+}
+
 export function isBlocked(area, col, row, flags) {
   const ch = tileChar(area, col, row);
   if (ch === '#' || ch === 'h' || ch === 't' || ch === 'W' || ch === 'S' || ch === 'N' || ch === 'U' || ch === '~' || ch === 'm' || ch === 'c') return true;
   if (ch === 'D' && (area === 'home' || area === 'night') && !(flags && flags.doorOpen)) return true;
+  if (propCoversTile(area, col, row)) return true;
   return false;
 }
 
@@ -175,11 +216,18 @@ function clamp(n, a, b) {
   return Math.max(a, Math.min(b, n));
 }
 
-/** Screen positions match layoutCast, so the cast stays on stage and uncrossed. */
+/** Place the cast in a row that fits the stage, each about 1.2 tiles tall. */
 export function planParty(area, n, vw, vh) {
   const m = metricsFor(area, vw, vh);
-  const lay = layoutCast(n, vw, vh);
-  const slots = lay.slots;
+  const sprite = Math.max(64, m.actor);
+  const gap = 8;
+  const total = n * sprite + (n - 1) * gap;
+  const x0 = Math.max(4, (vw - total) / 2) + sprite / 2;
+  const y = Math.max(sprite + 4, Math.min(vh - 8, vh * 0.62));
+  const slots = [];
+  for (let i = 0; i < n; i++) {
+    slots.push({ x: x0 + i * (sprite + gap), y, w: sprite, h: sprite });
+  }
   let cx = 0;
   let cy = 0;
   for (const s of slots) { cx += s.x; cy += s.y; }
@@ -207,9 +255,11 @@ export function planParty(area, n, vw, vh) {
   return { metrics: m, cam, actors };
 }
 
-export function followCam(wx, wy, spriteW, spriteH, m, guide) {
-  let aimX = wx;
-  let aimY = wy - spriteH * 0.42;
+export function followCam(wx, wy, spriteW, spriteH, m, guide, look) {
+  const aheadX = look && look.x ? look.x : 0;
+  const aheadY = look && look.y ? look.y : 0;
+  let aimX = wx + aheadX;
+  let aimY = wy - spriteH * 0.42 + aheadY;
   if (guide) {
     aimX = wx * 0.55 + guide.x * 0.45;
     aimY = (wy - spriteH * 0.3) * 0.55 + guide.y * 0.45;
@@ -438,17 +488,80 @@ function drawWalk(ctx, area, m) {
   if (side < 0) return;
   const x = (door.c + 0.5) * m.tile;
   const y0 = (door.r + 0.85) * m.tile;
-  const y1 = (side + 0.2) * m.tile;
+  const y1 = (side + 0.55) * m.tile;
   ctx.fillStyle = '#e4c48a';
   ctx.beginPath();
   ctx.moveTo(x - m.tile * 0.42, y0);
   ctx.lineTo(x + m.tile * 0.42, y0);
-  ctx.lineTo(x + m.tile * 0.62, y1);
-  ctx.lineTo(x - m.tile * 0.62, y1);
+  ctx.lineTo(x + m.tile * 0.55, y1);
+  ctx.lineTo(x - m.tile * 0.55, y1);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(120, 80, 40, .25)';
+  const bus = marker('home', 'bus');
+  if (bus) {
+    const x2 = (bus.c + 0.5) * m.tile;
+    ctx.beginPath();
+    ctx.moveTo(x - m.tile * 0.4, y1 - 4);
+    ctx.lineTo(x + m.tile * 0.4, y1 - 4);
+    ctx.lineTo(x2 + m.tile * 0.2, y1 + m.tile * 0.15);
+    ctx.lineTo(x2 - m.tile * 0.35, y1 + m.tile * 0.15);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(120, 80, 40, .28)';
   ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)';
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.ellipse(x, y0 + (y1 - y0) * ((i + 0.5) / 6), m.tile * 0.22, 5, 0, 0, 7);
+    ctx.fill();
+  }
+}
+
+function footShadow(ctx, x, y, rx, ry) {
+  ctx.fillStyle = 'rgba(50, 35, 20, .18)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, 7);
+  ctx.fill();
+}
+
+function drawFenceProp(ctx, x, y, s) {
+  footShadow(ctx, x, y, s * 0.42, 5);
+  ctx.fillStyle = '#c4a574';
+  ctx.fillRect(x - s * 0.46, y - s * 0.42, 6, s * 0.42);
+  ctx.fillRect(x + s * 0.34, y - s * 0.42, 6, s * 0.42);
+  ctx.fillStyle = '#f0e2c4';
+  ctx.fillRect(x - s * 0.48, y - s * 0.34, s * 0.96, 5);
+  ctx.fillRect(x - s * 0.48, y - s * 0.16, s * 0.96, 5);
+  ctx.strokeStyle = '#3a2a22';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x - s * 0.48, y - s * 0.34, s * 0.96, 5);
+}
+
+function drawBush(ctx, x, y, s) {
+  footShadow(ctx, x, y, s * 0.36, 5);
+  ctx.fillStyle = '#2f8f4e';
+  ctx.beginPath();
+  ctx.arc(x, y - s * 0.22, s * 0.28, 0, 7);
+  ctx.arc(x - s * 0.18, y - s * 0.1, s * 0.2, 0, 7);
+  ctx.arc(x + s * 0.18, y - s * 0.12, s * 0.18, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#67c36a';
+  ctx.beginPath();
+  ctx.arc(x - s * 0.06, y - s * 0.28, s * 0.12, 0, 7);
+  ctx.fill();
+}
+
+function drawMapProp(ctx, prop, m, t, calm) {
+  const x = prop.x * m.tile;
+  const y = prop.y * m.tile;
+  const s = m.tile * 0.95;
+  const painted = null;
+  if (painted) return;
+  if (prop.name === 'tree') drawTree(ctx, x, y, s * (0.85 + (prop.x % 1) * 0.2), t, calm);
+  else if (prop.name === 'bush') drawBush(ctx, x, y, s * 0.7);
+  else if (prop.name === 'fence') drawFenceProp(ctx, x, y, s);
+  else if (prop.name === 'flowers') drawFlower(ctx, x, y - 4, s * 0.28, t, calm);
 }
 
 function drawTree(ctx, x, y, s, t, calm) {
@@ -700,15 +813,15 @@ export function propSpots(area, m, flags) {
       if (ch === 'N') spots.push({ id: 'cow', x, y: y - m.tile * 0.2, line: 'd_moo', label: 'Cow', kind: 'cow' });
     }
   }
-  if (area === 'home' || area === 'night') {
-    const wake = marker('home', 'wake');
+  for (const prop of propsFor(area)) {
+    if (!prop.line) continue;
     spots.push({
-      id: 'bear',
-      x: (wake.c + 1.2) * m.tile,
-      y: (wake.r + 0.3) * m.tile,
-      line: 'f_hug',
-      label: 'Bear',
-      kind: 'bear',
+      id: prop.id || prop.name,
+      x: prop.x * m.tile,
+      y: prop.y * m.tile,
+      line: prop.line,
+      label: prop.label || prop.name,
+      kind: prop.name === 'mailbox' ? 'mail' : prop.name,
     });
   }
   if (area === 'night') {
@@ -807,6 +920,11 @@ export function drawWorld(ctx, spec) {
       ctx.ellipse(x, y, 34, 14, 0, 0, 7);
       ctx.ellipse(x + 22, y + 2, 22, 11, 0, 0, 7);
       ctx.fill();
+      ctx.fillStyle = 'rgba(70, 90, 50, .08)';
+      ctx.beginPath();
+      ctx.ellipse(x + 10, y + m.tile * 2.2, 40, 8, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
     }
   }
   drawGround(ctx, area, m, t, calm);
@@ -818,6 +936,13 @@ export function drawWorld(ctx, spec) {
   }
   for (const spot of propSpots(area, m, flags)) {
     props.push({ sort: spot.y, draw: (c) => drawPropArt(c, spot, t, calm) });
+  }
+  for (const prop of propsFor(area)) {
+    if (prop.line) continue;
+    props.push({
+      sort: prop.y * m.tile,
+      draw: (c) => drawMapProp(c, prop, m, t, calm),
+    });
   }
   if (skin === 'bus') {
     const rows = MAPS[area].rows;

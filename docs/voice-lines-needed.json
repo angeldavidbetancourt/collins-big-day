@@ -1,9 +1,4 @@
 {
-  "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json. The letter lines let_apple, let_dog, let_egg, let_fish, and let_hat are recorded.",
-  "lines": [
-    { "id": "c_pack", "speaker": "Collins", "text": "Backpack on!", "filename": "c_pack.mp3" },
-    { "id": "c_door", "speaker": "Collins", "text": "I open the door!", "filename": "c_door.mp3" },
-    { "id": "c_path", "speaker": "Collins", "text": "I walk down the path!", "filename": "c_path.mp3" },
-    { "id": "c_line", "speaker": "Collins", "text": "I wait behind the line!", "filename": "c_line.mp3" }
-  ]
+  "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json. The letter lines and c_pack, c_door, c_path, and c_line are recorded.",
+  "lines": []
 }
