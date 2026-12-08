@@ -380,6 +380,22 @@
    "width": 456,
    "height": 320,
    "bytes": 35412
+  },
+  {
+   "file": "props/map.webp",
+   "what": "Folded paper map with a dotted path, no words",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 401,
+   "height": 320,
+   "bytes": 28020
+  },
+  {
+   "file": "props/pot.webp",
+   "what": "Pale blue cooking pot with a lid, no writing",
+   "type": "prop (transparent, cropped to bounds)",
+   "width": 409,
+   "height": 320,
+   "bytes": 22646
   }
  ]
 }

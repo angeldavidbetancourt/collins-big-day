@@ -1416,4 +1416,72 @@ Yes on phone and tablet, same as pass 18.
 
 Clean streak: 5.
 
+### Pass 23 — 2026-12-08 — confirmation, recordings and the last pictures
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (85 steps, no page error). Shots: `docs/screenshots/pass-23/`. The five letter recordings are in `assets/audio` and in `clips.json`. Each one played its mp3. None fell back to the device voice. On screen the words stay "A for apple.", "D for dog.", "E for egg.", "F for fish.", and "H for hat." The apple file says "A. For apple." and the egg file says "Ee for egg." Loudness sits with the clips she already hears: new median mean −23.1 dB and median peak −1.7 dB, against a sample of older clips at −21.5 dB mean and −2.8 dB peak. The hottest new peak is −0.8 dB. Nothing was turned up or down. Map and pot are the painted props on those word buttons. `docs/voice-lines-needed.md` and `.json` list no lines.
+
+#### Creator
+The last two word pictures match the rest of the painted set. The letter lines are her voice now.
+- Findings: None worth changing for her.
+- Verdict: pass
+
+#### Writer
+On-screen words match the manifest `text`. The recordings carry `spoken_text` where the spoken line differs.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+A, D, E, F, and H still show the picture and the word, and she hears the recording.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The same phrase id still means the same on-screen words. The file plays instead of the device voice.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+No new motion or smaller targets.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+No new demand. The letter turn is still watch, then tap.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The new files are not louder than the day she already has. No sudden sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Map and pot read as those things on the button. The day still finishes.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, phone, phone landscape, tablet, and tablet landscape, every scene. `monkey ok in 184044ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: pass
+
+#### Parent
+Nothing left on the recording list. The game is the one in this summary.
+- Findings: None worth changing.
+- Verdict: pass
+
+#### Vibe Coder
+85 steps at all five sizes. Unit tests passed. Cache name is `collins-big-day-m1-v8`, and it precaches map and pot with the other props. 177 clips are listed.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+Files are same-origin. No ads, links, or data sent away.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same yes marks as pass 18, on phone and tablet. The new recordings play.
+
+#### Fixes made
+- Installed `let_apple`, `let_dog`, `let_egg`, `let_fish`, and `let_hat`, and cleared them from the needed-lines list.
+- Painted map and pot replace the simple word drawings.
+
+Clean streak: 6.
+
 

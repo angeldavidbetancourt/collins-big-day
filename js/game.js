@@ -355,8 +355,8 @@ const WORD_ICON = {
   elephant: '<img src="assets/art/characters/elephant.webp" alt="" width="40" height="40">',
   lion: '<img src="assets/art/characters/lion.webp" alt="" width="40" height="40">',
   zebra: '<img src="assets/art/characters/zebra.webp" alt="" width="40" height="40">',
-  map: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12 L18 16 L30 12 L40 16 V36 L30 32 L18 36 L8 32Z" fill="#d7f0c8" stroke="#241433" stroke-width="2"/></svg>',
-  pot: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18 H34 L30 38 H18Z" fill="#c47a4a" stroke="#241433" stroke-width="2"/><rect x="12" y="14" width="24" height="6" rx="2" fill="#e7b08a" stroke="#241433" stroke-width="2"/></svg>',
+  map: propIcon('map'),
+  pot: propIcon('pot'),
 };
 
 function wordHtml(word) {
@@ -1402,7 +1402,7 @@ function preloadArea(areaName) {
 }
 async function preloadCore() {
   const chars = ['collins', 'mia', 'jo', 'sam', 'rio', 'driver', 'zebra', 'dolphin', 'unicorn', 'lion', 'elephant', 'cow', 'bear', 'cat', 'puppy'];
-  const props = ['flower', 'letter', 'shell', 'ball', 'moon', 'star_sticker', 'bus', 'school', 'sun', 'tree', 'apple', 'dog', 'egg', 'fish', 'hat'];
+  const props = ['flower', 'letter', 'shell', 'ball', 'moon', 'star_sticker', 'bus', 'school', 'sun', 'tree', 'apple', 'dog', 'egg', 'fish', 'hat', 'map', 'pot'];
   await Promise.all([
     ...chars.map(async (name) => setSprite('char:' + name, await loadArt(`${ART_ROOT}characters/${name}.webp`))),
     ...props.map(async (name) => setSprite('prop:' + name, await loadArt(`${ART_ROOT}props/${name}.webp`))),
