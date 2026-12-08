@@ -35,26 +35,36 @@ async function hitCheck(page) {
       if (el.closest('[hidden]')) continue;
       const cx = r.x + r.width / 2;
       const cy = r.y + r.height / 2;
-      const scroller = el.closest('#daypath');
-      if (scroller) {
-        const sr = scroller.getBoundingClientRect();
-        const fully = r.left >= sr.left - 1 && r.right <= sr.right + 1 && r.top >= sr.top - 1 && r.bottom <= sr.bottom + 1;
-        if (!fully) continue;
-      }
       if (r.x < -1 || r.y < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
         problems.push(`offscreen ${el.dataset.hitId} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`);
         continue;
       }
-      if (r.width < 63 || r.height < 63) {
-        const id = el.dataset.hitId;
-        if (!id.startsWith('day-') && id !== 'count-portrait') {
-          problems.push(`small ${id} ${Math.round(r.width)}x${Math.round(r.height)}`);
-        }
+      if (r.width < 44 || r.height < 44) {
+        problems.push(`small ${el.dataset.hitId} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      } else if ((r.width < 63 || r.height < 63) && !String(el.dataset.hitId).startsWith('day-') && el.dataset.hitId !== 'count-portrait') {
+        problems.push(`small ${el.dataset.hitId} ${Math.round(r.width)}x${Math.round(r.height)}`);
       }
       const top = document.elementFromPoint(cx, cy);
       const owner = top && top.closest('[data-hit-id]');
       if (!owner || owner.dataset.hitId !== el.dataset.hitId) {
         problems.push(`covered ${el.dataset.hitId} by ${(owner && owner.dataset.hitId) || (top && top.id) || (top && top.tagName)}`);
+      }
+    }
+    return problems;
+  });
+}
+
+async function dayStripCheck(page) {
+  return page.evaluate(() => {
+    const problems = [];
+    const tiles = [...document.querySelectorAll('#daypath .day')];
+    if (tiles.length !== 7) problems.push('day strip has ' + tiles.length + ' tiles');
+    for (const el of tiles) {
+      const r = el.getBoundingClientRect();
+      const label = (el.querySelector('span') || {}).textContent || el.dataset.hitId;
+      if (r.width < 44 || r.height < 44) problems.push(`day small ${label} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
+        problems.push(`day clipped ${label} ${Math.round(r.left)},${Math.round(r.right)} view ${innerWidth}`);
       }
     }
     return problems;
@@ -86,7 +96,8 @@ async function sceneCheck(page, area) {
     }
   }
   const hits = await hitCheck(page);
-  return { problems: problems.concat(hits), info };
+  const days = await dayStripCheck(page);
+  return { problems: problems.concat(hits, days), info };
 }
 
 async function shellCheck(page) {
@@ -104,7 +115,8 @@ async function shellCheck(page) {
     }
   }
   const hits = await hitCheck(page);
-  return { problems: problems.concat(hits), info };
+  const days = await dayStripCheck(page);
+  return { problems: problems.concat(hits, days), info };
 }
 
 async function playThrough(page) {
@@ -135,6 +147,8 @@ for (const vp of VIEWPORTS) {
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__collins);
   await page.screenshot({ path: path.join(OUT, `${vp.name}-title.png`) });
+  const titleDays = await dayStripCheck(page);
+  if (titleDays.length) failures.push(`${vp.name} title: ${titleDays.join(' | ')}`);
   for (const area of AREAS) {
     const { problems } = await sceneCheck(page, area);
     if (problems.length) failures.push(`${vp.name} ${area}: ${problems.join(' | ')}`);
