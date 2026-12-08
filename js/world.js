@@ -1733,14 +1733,56 @@ export function drawWorld(ctx, spec) {
   for (const p of props) p.draw(ctx);
   if (skin === 'cave') drawGodrays(ctx, m, calm);
   if (guide) {
-    const pulse = calm ? 0.45 : 0.35 + 0.25 * Math.sin(t * 3);
-    ctx.fillStyle = `rgba(255, 214, 90, ${pulse})`;
+    const bob = calm ? 0 : Math.sin(t * 2.1) * 7;
+    ctx.save();
+    ctx.translate(guide.x, guide.y - 34 + bob);
+    ctx.fillStyle = 'rgba(255, 212, 84, .95)';
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(guide.x, guide.y, 28, 0, 7);
+    ctx.moveTo(0, 16);
+    ctx.lineTo(-11, -4);
+    ctx.lineTo(-4, -4);
+    ctx.lineTo(-4, -16);
+    ctx.lineTo(4, -16);
+    ctx.lineTo(4, -4);
+    ctx.lineTo(11, -4);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 207, 63, .95)';
-    ctx.lineWidth = 4;
     ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255, 207, 63, .9)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(guide.x, guide.y, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    if (guide.hand) {
+      ctx.save();
+      ctx.translate(guide.x + 16, guide.y - 52 + bob);
+      ctx.fillStyle = '#ffe08a';
+      ctx.strokeStyle = '#241433';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 8, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(-3, -14, 6, 16);
+      ctx.strokeRect(-3, -14, 6, 16);
+      ctx.restore();
+    }
+    if (guide.trail && guide.fromX != null) {
+      const steps = 6;
+      for (let i = 1; i <= steps; i++) {
+        const u = i / (steps + 1);
+        const x = guide.fromX + (guide.x - guide.fromX) * u;
+        const y = guide.fromY + (guide.y - guide.fromY) * u;
+        const alpha = calm ? 0.45 : 0.32 + 0.18 * Math.sin(t * 1.2 + i);
+        ctx.fillStyle = `rgba(255, 214, 120, ${alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 7, 4, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
   if (flags && flags.sparkles) {
     for (const s of flags.sparkles) {
