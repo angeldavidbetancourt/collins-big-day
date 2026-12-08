@@ -24,8 +24,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble site
         run: |
-          mkdir _site
-          cp index.html voice.json README.md _site/
+          mkdir -p _site
+          rsync -a \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            --exclude 'tests' \
+            --exclude 'legacy' \
+            --exclude 'docs' \
+            --exclude 'voice.json' \
+            --exclude '.gitignore' \
+            --exclude 'package.json' \
+            ./ _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,9 @@
+{
+  "name": "collins-big-day",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test js/difficulty.test.js js/layout.test.js",
+    "start": "python3 -m http.server 8765"
+  }
+}

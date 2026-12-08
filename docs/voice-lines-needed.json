@@ -1,0 +1,465 @@
+{
+  "note": "Drop a recording in as assets/audio/{id}.mp3 or assets/audio/{id}__{speaker}.mp3 and add that filename to assets/audio/clips.json. The game prefers the file and uses speech synthesis until then. Same id always means the same words.",
+  "lines": [
+    {
+      "id": "n4",
+      "speaker": "Collins",
+      "text": "Four."
+    },
+    {
+      "id": "n5",
+      "speaker": "Collins",
+      "text": "Five."
+    },
+    {
+      "id": "n6",
+      "speaker": "Collins",
+      "text": "Six."
+    },
+    {
+      "id": "n7",
+      "speaker": "Collins",
+      "text": "Seven."
+    },
+    {
+      "id": "n8",
+      "speaker": "Collins",
+      "text": "Eight."
+    },
+    {
+      "id": "n9",
+      "speaker": "Collins",
+      "text": "Nine."
+    },
+    {
+      "id": "n10",
+      "speaker": "Collins",
+      "text": "Ten."
+    },
+    {
+      "id": "n11",
+      "speaker": "Collins",
+      "text": "Eleven."
+    },
+    {
+      "id": "n12",
+      "speaker": "Collins",
+      "text": "Twelve."
+    },
+    {
+      "id": "n13",
+      "speaker": "Collins",
+      "text": "Thirteen."
+    },
+    {
+      "id": "n14",
+      "speaker": "Collins",
+      "text": "Fourteen."
+    },
+    {
+      "id": "n15",
+      "speaker": "Collins",
+      "text": "Fifteen."
+    },
+    {
+      "id": "n16",
+      "speaker": "Collins",
+      "text": "Sixteen."
+    },
+    {
+      "id": "n17",
+      "speaker": "Collins",
+      "text": "Seventeen."
+    },
+    {
+      "id": "n18",
+      "speaker": "Collins",
+      "text": "Eighteen."
+    },
+    {
+      "id": "n19",
+      "speaker": "Collins",
+      "text": "Nineteen."
+    },
+    {
+      "id": "n20",
+      "speaker": "Collins",
+      "text": "Twenty."
+    },
+    {
+      "id": "add_32",
+      "speaker": "Elephant",
+      "text": "Three plus two?"
+    },
+    {
+      "id": "add_43",
+      "speaker": "Elephant",
+      "text": "Four plus three?"
+    },
+    {
+      "id": "c_five",
+      "speaker": "Collins",
+      "text": "Five!"
+    },
+    {
+      "id": "c_seven",
+      "speaker": "Collins",
+      "text": "Seven!"
+    },
+    {
+      "id": "m_hi",
+      "speaker": "Collins",
+      "text": "Hello from the meadow!"
+    },
+    {
+      "id": "g_count",
+      "speaker": "Dolphin",
+      "text": "Let's count together!"
+    },
+    {
+      "id": "g_turns",
+      "speaker": "Mia",
+      "text": "My turn, your turn!"
+    },
+    {
+      "id": "g_watch",
+      "speaker": "Unicorn",
+      "text": "Watch with me!"
+    },
+    {
+      "id": "g_yourturn",
+      "speaker": "Collins",
+      "text": "Your turn!"
+    },
+    {
+      "id": "g_ready",
+      "speaker": "Collins",
+      "text": "I'm ready."
+    },
+    {
+      "id": "g_how",
+      "speaker": "Zebra",
+      "text": "How do you feel?"
+    },
+    {
+      "id": "s_help",
+      "speaker": "Collins",
+      "text": "Can you help me, please?"
+    },
+    {
+      "id": "s_sit",
+      "speaker": "Collins",
+      "text": "Hi, can I sit here?"
+    },
+    {
+      "id": "s_thanks",
+      "speaker": "Collins",
+      "text": "Thank you!"
+    },
+    {
+      "id": "s_name",
+      "speaker": "Collins",
+      "text": "My name is Collins."
+    },
+    {
+      "id": "s_play",
+      "speaker": "Collins",
+      "text": "Can I play too?"
+    },
+    {
+      "id": "s_okay",
+      "speaker": "Collins",
+      "text": "Are you okay?"
+    },
+    {
+      "id": "s_turns",
+      "speaker": "Collins",
+      "text": "Let's take turns."
+    },
+    {
+      "id": "s_break",
+      "speaker": "Collins",
+      "text": "I need a break."
+    },
+    {
+      "id": "s_myturn",
+      "speaker": "Collins",
+      "text": "My turn, please."
+    },
+    {
+      "id": "s_stop",
+      "speaker": "Collins",
+      "text": "Stop, I don't like that."
+    },
+    {
+      "id": "s_fair",
+      "speaker": "Collins",
+      "text": "That's not fair!"
+    },
+    {
+      "id": "s_bigday",
+      "speaker": "Collins",
+      "text": "I had a big day!"
+    },
+    {
+      "id": "s_love",
+      "speaker": "Collins",
+      "text": "I love you."
+    },
+    {
+      "id": "s_shareask",
+      "speaker": "Collins",
+      "text": "Do you want to share?"
+    },
+    {
+      "id": "s_turnyou",
+      "speaker": "Collins",
+      "text": "You can have a turn."
+    },
+    {
+      "id": "s_share",
+      "speaker": "Collins",
+      "text": "Let's share!"
+    },
+    {
+      "id": "s_using",
+      "speaker": "Collins",
+      "text": "I'm still using it. You can have it next."
+    },
+    {
+      "id": "s_oneeach",
+      "speaker": "Collins",
+      "text": "One for you, one for me."
+    },
+    {
+      "id": "s_body",
+      "speaker": "Unicorn",
+      "text": "Your body is yours."
+    },
+    {
+      "id": "s_nothanks",
+      "speaker": "Collins",
+      "text": "No thank you."
+    },
+    {
+      "id": "f_sad",
+      "speaker": "Dolphin",
+      "text": "I feel sad."
+    },
+    {
+      "id": "f_mad",
+      "speaker": "Lion",
+      "text": "I feel mad."
+    },
+    {
+      "id": "f_scared",
+      "speaker": "Unicorn",
+      "text": "I feel scared."
+    },
+    {
+      "id": "f_happy",
+      "speaker": "Zebra",
+      "text": "I feel happy."
+    },
+    {
+      "id": "f_tummy",
+      "speaker": "Elephant",
+      "text": "My tummy hurts."
+    },
+    {
+      "id": "f_notgood",
+      "speaker": "Dolphin",
+      "text": "I don't feel good."
+    },
+    {
+      "id": "f_hug",
+      "speaker": "Collins",
+      "text": "I need a hug."
+    },
+    {
+      "id": "f_help",
+      "speaker": "Collins",
+      "text": "I need help."
+    },
+    {
+      "id": "p_shells",
+      "speaker": "Dolphin",
+      "text": "You counted all the shells!"
+    },
+    {
+      "id": "p_help",
+      "speaker": "Zebra",
+      "text": "Great job helping!"
+    },
+    {
+      "id": "p_try",
+      "speaker": "Collins",
+      "text": "You tried so hard!"
+    },
+    {
+      "id": "p_kind",
+      "speaker": "Lion",
+      "text": "That was so kind!"
+    },
+    {
+      "id": "p_turns",
+      "speaker": "Mia",
+      "text": "Great job taking turns!"
+    },
+    {
+      "id": "p_care",
+      "speaker": "Collins",
+      "text": "You took care of yourself!"
+    },
+    {
+      "id": "p_feel",
+      "speaker": "Unicorn",
+      "text": "You named that feeling!"
+    },
+    {
+      "id": "p_count",
+      "speaker": "Collins",
+      "text": "You counted so well!"
+    },
+    {
+      "id": "p_letters",
+      "speaker": "Unicorn",
+      "text": "You know your letters!"
+    },
+    {
+      "id": "p_share",
+      "speaker": "Jo",
+      "text": "Great job sharing!"
+    },
+    {
+      "id": "p_words",
+      "speaker": "Collins",
+      "text": "You used your words!"
+    },
+    {
+      "id": "p_brave",
+      "speaker": "Collins",
+      "text": "You were so brave!"
+    },
+    {
+      "id": "song_wheels",
+      "speaker": "Driver",
+      "text": "The wheels on the bus go round and round."
+    },
+    {
+      "id": "song_star",
+      "speaker": "Unicorn",
+      "text": "Twinkle, twinkle, little star."
+    },
+    {
+      "id": "song_look",
+      "speaker": "Collins",
+      "text": "We can look out the window."
+    },
+    {
+      "id": "d_song",
+      "speaker": "Driver",
+      "text": "Let's pick a song."
+    },
+    {
+      "id": "c_wave",
+      "speaker": "Collins",
+      "text": "I wave hello!"
+    },
+    {
+      "id": "c_bump",
+      "speaker": "Collins",
+      "text": "A little bump!"
+    },
+    {
+      "id": "d_moo",
+      "speaker": "Driver",
+      "text": "I see a cow!"
+    },
+    {
+      "id": "chant_abc",
+      "speaker": "Unicorn",
+      "text": "A, B, C, D, E, F, G!"
+    },
+    {
+      "id": "ph_a",
+      "speaker": "Unicorn",
+      "text": "A says a."
+    },
+    {
+      "id": "ph_m",
+      "speaker": "Unicorn",
+      "text": "M says mmm."
+    },
+    {
+      "id": "ph_s",
+      "speaker": "Unicorn",
+      "text": "S says sss."
+    },
+    {
+      "id": "ph_t",
+      "speaker": "Unicorn",
+      "text": "T says t."
+    },
+    {
+      "id": "ph_p",
+      "speaker": "Unicorn",
+      "text": "P says p."
+    },
+    {
+      "id": "ph_b",
+      "speaker": "Unicorn",
+      "text": "B says b."
+    },
+    {
+      "id": "w_bus",
+      "speaker": "Collins",
+      "text": "Bus!"
+    },
+    {
+      "id": "w_sun",
+      "speaker": "Collins",
+      "text": "Sun!"
+    },
+    {
+      "id": "w_cat",
+      "speaker": "Collins",
+      "text": "Cat!"
+    },
+    {
+      "id": "w_map",
+      "speaker": "Collins",
+      "text": "Map!"
+    },
+    {
+      "id": "w_pot",
+      "speaker": "Collins",
+      "text": "Pot!"
+    },
+    {
+      "id": "w_tree",
+      "speaker": "Collins",
+      "text": "Tree!"
+    },
+    {
+      "id": "c_night",
+      "speaker": "Collins",
+      "text": "Good night."
+    },
+    {
+      "id": "day_play",
+      "speaker": "Collins",
+      "text": "The playground."
+    },
+    {
+      "id": "g_hug",
+      "speaker": "Zebra",
+      "text": "I need a hug."
+    },
+    {
+      "id": "g_willstop",
+      "speaker": "Sam",
+      "text": "I will stop."
+    }
+  ]
+}

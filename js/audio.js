@@ -1,0 +1,151 @@
+import { lineSpeaker, lineText } from './phrases.js';
+
+const PITCH = {
+  Collins: 1.15, Zebra: 0.95, Dolphin: 1.28, Elephant: 0.78, Unicorn: 1.32,
+  Lion: 0.74, Driver: 0.86, Mia: 1.18, Sam: 1.02, Jo: 1.22, Rio: 0.98,
+};
+
+let have = new Set();
+let unlocked = false;
+let muted = false;
+let current = null;
+let lastId = null;
+let lastSpeaker = null;
+let fast = false;
+
+export function setFast(v) { fast = !!v; }
+export function setMuted(v) { muted = !!v; if (muted) stop(); }
+export function isMuted() { return muted; }
+export function lastSpoken() { return { id: lastId, speaker: lastSpeaker }; }
+
+export async function loadClips() {
+  try {
+    const url = new URL('../assets/audio/clips.json', import.meta.url);
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const list = await res.json();
+    have = new Set(list);
+  } catch (e) { /* offline first boot before sw */ }
+}
+
+function fileFor(id, speaker) {
+  const slug = (speaker || '').toLowerCase();
+  const specific = `${id}__${slug}.mp3`;
+  if (have.has(specific)) return specific;
+  if (id === 'e_math2' && speaker === 'Unicorn' && have.has('e_math2_u.mp3')) return 'e_math2_u.mp3';
+  const plain = `${id}.mp3`;
+  if (have.has(plain)) return plain;
+  return null;
+}
+
+export function unlock() {
+  unlocked = true;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx && !unlock.ctx) {
+      unlock.ctx = new Ctx();
+      if (unlock.ctx.resume) unlock.ctx.resume();
+    }
+  } catch (e) { /* ignore */ }
+  try { speechSynthesis.getVoices(); } catch (e) { /* ignore */ }
+}
+
+export function stop() {
+  if (current) {
+    current.pause();
+    current = null;
+  }
+  try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+}
+
+function tts(text, speaker) {
+  return new Promise((resolve) => {
+    if (fast || muted || !text) { resolve(); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.92;
+      u.pitch = PITCH[speaker] || 1.05;
+      u.volume = 0.85;
+      u.lang = 'en-US';
+      const voices = speechSynthesis.getVoices();
+      const en = voices.find((v) => /en(-|_)US/i.test(v.lang) && /samantha|karen|serena|female/i.test(v.name))
+        || voices.find((v) => /en/i.test(v.lang));
+      if (en) u.voice = en;
+      u.onend = () => resolve();
+      u.onerror = () => resolve();
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      setTimeout(resolve, Math.min(8000, 600 + text.length * 55));
+    } catch (e) { resolve(); }
+  });
+}
+
+export function speak(id, speaker) {
+  const text = lineText(id);
+  const who = speaker || lineSpeaker(id);
+  lastId = id;
+  lastSpeaker = who;
+  if (!text) return Promise.resolve();
+  if (fast) return Promise.resolve();
+  if (muted || !unlocked) return Promise.resolve();
+  stop();
+  const file = fileFor(id, who);
+  if (!file) return tts(text, who);
+  return new Promise((resolve) => {
+    const audio = new Audio(new URL('../assets/audio/' + file, import.meta.url).href);
+    current = audio;
+    audio.volume = 0.9;
+    let done = false;
+    const finish = () => { if (done) return; done = true; if (current === audio) current = null; resolve(); };
+    audio.onended = finish;
+    audio.onerror = () => { tts(text, who).then(finish); };
+    audio.play().catch(() => { tts(text, who).then(finish); });
+    setTimeout(finish, 12000);
+  });
+}
+
+let musicTimer = 0;
+export function lullaby(on) {
+  const ctx = unlock.ctx;
+  if (!ctx || muted || fast) return;
+  if (!on) {
+    if (lullaby.stop) lullaby.stop();
+    return;
+  }
+  if (musicTimer) return;
+  const master = ctx.createGain();
+  master.gain.value = 0.03;
+  master.connect(ctx.destination);
+  const notes = [261.6, 293.7, 329.6, 392, 329.6, 293.7];
+  let i = 0;
+  const tick = () => {
+    if (muted) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = notes[i % notes.length];
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
+    o.connect(g); g.connect(master);
+    o.start(); o.stop(ctx.currentTime + 1.5);
+    i++;
+  };
+  tick();
+  musicTimer = setInterval(tick, 1600);
+  lullaby.stop = () => { clearInterval(musicTimer); musicTimer = 0; try { master.disconnect(); } catch (e) { /* ignore */ } };
+}
+
+export function chime() {
+  const ctx = unlock.ctx;
+  if (!ctx || muted || fast) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = 'sine';
+  o.frequency.value = 523.25;
+  g.gain.setValueAtTime(0.0001, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + 0.4);
+}

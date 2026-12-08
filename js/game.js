@@ -1,0 +1,1136 @@
+import { DAYS, FEELINGS, LINES, NUM_IDS, SCRIPTS, WORD_LINES, lineText } from './phrases.js';
+import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
+import { layoutCast, occlusionList, placeProps, torsoPoint } from './layout.js';
+import { loadState, resetState, saveState } from './state.js';
+import * as audio from './audio.js';
+import { butterfly, drawBackground, drawCharacter, drawProp } from './art.js';
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+const view = $('view');
+const ctx = view.getContext('2d');
+const hotspots = $('hotspots');
+const choices = $('choices');
+const caption = $('caption');
+const countLayer = $('count-layer');
+const shellTray = $('shell-tray');
+const countPortrait = $('count-portrait');
+const fast = new URLSearchParams(location.search).has('fast');
+audio.setFast(fast);
+
+const CAST = {
+  home: [['collins', 'collins'], ['zebra', 'zebra'], ['mia', 'mia']],
+  bus: [['collins', 'collins'], ['driver', 'driver'], ['unicorn', 'unicorn']],
+  school: [['collins', 'collins'], ['unicorn', 'unicorn'], ['mia', 'mia'], ['sam', 'sam']],
+  cave: [['collins', 'collins'], ['dolphin', 'dolphin'], ['elephant', 'elephant'], ['unicorn', 'unicorn'], ['lion', 'lion']],
+  meadow: [['collins', 'collins'], ['zebra', 'zebra'], ['jo', 'jo'], ['rio', 'rio']],
+  play: [['collins', 'collins'], ['mia', 'mia'], ['sam', 'sam'], ['jo', 'jo']],
+  night: [['collins', 'collins'], ['zebra', 'zebra']],
+};
+const NAMES = {
+  collins: 'Collins', zebra: 'Zebra', unicorn: 'Unicorn', dolphin: 'Dolphin', elephant: 'Elephant',
+  lion: 'Lion', driver: 'Bus driver', mia: 'Mia', sam: 'Sam', jo: 'Jo', rio: 'Rio',
+};
+const ADD = [
+  { q: 'e_math', say: 'c_two', sum: 2 },
+  { q: 'e_math2', say: 'c_three', sum: 3 },
+  { q: 'add_32', say: 'c_five', sum: 5 },
+  { q: 'add_43', say: 'c_seven', sum: 7 },
+];
+
+let state = loadState();
+let area = 'home';
+let mode = 'title';
+let actors = [];
+let props = [];
+let activeEpoch = 0;
+let currentDemo = null;
+let demoing = false;
+let joy = { dx: 0, dy: 0, pid: null };
+let walk = null;
+let safetyAt = 0;
+let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let breathTimer = 0;
+let missNote = '';
+
+const params = { t: 0 };
+function reducedMotion() { return reduce; }
+
+function save() { saveState(state); }
+function setMode(m) {
+  mode = m;
+  document.body.dataset.mode = m;
+  document.body.dataset.area = area;
+  document.body.dataset.miss = missNote;
+}
+
+function sleep(ms) {
+  return new Promise((res) => setTimeout(res, fast ? Math.min(30, ms) : ms));
+}
+
+function clearWaits() {
+  document.querySelectorAll('[data-wait]').forEach((el) => el.removeAttribute('data-wait'));
+}
+
+async function say(id, speaker) {
+  caption.textContent = lineText(id);
+  if (SCRIPTS.some((s) => s.id === id) && !state.heard.includes(id)) {
+    state.heard.push(id);
+    save();
+  }
+  await audio.speak(id, speaker || (LINES[id] && LINES[id].speaker));
+}
+
+function setDemo(fn) { currentDemo = fn; }
+
+async function runDemo() {
+  if (!currentDemo || demoing) return;
+  demoing = true;
+  try { await currentDemo(); } finally { demoing = false; }
+}
+
+function celebrate(id, sticker) {
+  const el = $('praise');
+  el.hidden = false;
+  el.textContent = lineText(id);
+  if (sticker && !state.stickers.includes(sticker)) {
+    state.stickers.push(sticker);
+    save();
+  }
+  audio.chime();
+  clearTimeout(celebrate.t);
+  celebrate.t = setTimeout(() => { el.hidden = true; }, fast ? 80 : 1600);
+}
+
+function actor(id) { return actors.find((a) => a.id === id); }
+
+function glow(id, on) {
+  const a = actor(id);
+  if (a) a.glow = on;
+}
+
+function buildDaypath() {
+  const nav = $('daypath');
+  nav.innerHTML = '';
+  for (const d of DAYS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'day' + (d.id === area && mode !== 'title' ? ' on' : '');
+    b.dataset.hit = '';
+    b.dataset.hitId = 'day-' + d.id;
+    b.setAttribute('aria-label', d.label);
+    b.innerHTML = `<span aria-hidden="true">${d.label.slice(0, 1)}</span><span>${d.label}</span>`;
+    b.addEventListener('click', () => enter(d.id));
+    nav.appendChild(b);
+  }
+}
+
+function layout() {
+  const w = stage.clientWidth || 300;
+  const h = stage.clientHeight || 200;
+  const cast = CAST[area] || CAST.home;
+  const lay = layoutCast(cast.length, w, h);
+  const next = [];
+  cast.forEach(([id, kind], i) => {
+    const sl = lay.slots[i];
+    const prev = actors.find((a) => a.id === id);
+    next.push({
+      id, kind,
+      baseX: sl.x, baseY: sl.y, w: sl.w, h: sl.h,
+      ox: prev ? prev.ox : 0,
+      oy: prev ? prev.oy : 0,
+      mood: prev ? prev.mood : 'happy',
+      glow: false,
+    });
+  });
+  actors = next;
+  clampPlayer();
+  const slots = actors.map(footSlot);
+  props = placeProps(area, w, h, slots);
+  placeHotspots();
+}
+
+function footSlot(a) {
+  return { id: a.id, x: a.baseX + a.ox, y: a.baseY + a.oy, w: a.w, h: a.h };
+}
+
+function clampPlayer() {
+  const a = actor('collins');
+  if (!a) return;
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  const x = a.baseX + a.ox;
+  const y = a.baseY + a.oy;
+  const minX = a.w / 2 + 4;
+  const maxX = w - a.w / 2 - 4;
+  const minY = a.h + 4;
+  const maxY = h - 4;
+  const cx = Math.max(minX, Math.min(maxX, x));
+  const cy = Math.max(minY, Math.min(maxY, y));
+  a.ox = cx - a.baseX;
+  a.oy = cy - a.baseY;
+}
+
+function placeHotspots() {
+  if (mode === 'shells') {
+    hotspots.hidden = true;
+    return;
+  }
+  hotspots.hidden = false;
+  hotspots.innerHTML = '';
+  for (const a of actors) {
+    const s = footSlot(a);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hot';
+    b.dataset.hit = '';
+    b.dataset.hitId = 'actor-' + a.id;
+    b.dataset.actor = a.id;
+    b.style.left = (s.x - s.w / 2) + 'px';
+    b.style.top = (s.y - s.h) + 'px';
+    b.style.width = s.w + 'px';
+    b.style.height = s.h + 'px';
+    b.setAttribute('aria-label', NAMES[a.id] || a.id);
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      onActor(a.id);
+    });
+    if (actorWait && actorWait.id === a.id) {
+      b.dataset.wait = '1';
+      b.classList.add('wait');
+    }
+    hotspots.appendChild(b);
+  }
+}
+
+let actorWait = null;
+function onActor(id) {
+  if (actorWait && actorWait.id === id) {
+    const done = actorWait.resolve;
+    actorWait = null;
+    clearWaits();
+    done(id);
+    return;
+  }
+  const last = onActor.last && onActor.last[id];
+  if (last) say(last);
+}
+
+function waitActor(id) {
+  return new Promise((resolve) => {
+    actorWait = { id, resolve };
+    clearWaits();
+    const btn = hotspots.querySelector(`[data-actor="${id}"]`);
+    if (btn) {
+      btn.dataset.wait = '1';
+      btn.classList.add('wait');
+    }
+  });
+}
+
+function askButtons(items) {
+  return new Promise((resolve) => {
+    choices.innerHTML = '';
+    clearWaits();
+    const waitOn = items.find((i) => i.wait) || items.find((i) => i.correct) || items[0];
+    for (const item of items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice' + (item.glow ? ' glow' : '');
+      b.dataset.hit = '';
+      b.dataset.hitId = item.id;
+      if (item.wrong) b.dataset.wrong = '1';
+      if (item === waitOn) b.dataset.wait = '1';
+      b.setAttribute('aria-label', item.label);
+      b.innerHTML = item.html || item.label;
+      b.addEventListener('click', () => {
+        choices.innerHTML = '';
+        clearWaits();
+        resolve(item);
+      });
+      choices.appendChild(b);
+    }
+  });
+}
+
+function faceButton(f) {
+  const mouths = {
+    happy: 'M6 14 Q16 24 26 14', sad: 'M6 20 Q16 12 26 20', mad: 'M6 16 H26',
+    scared: 'M11 14 H21 M16 14 V20', tummy: 'M6 16 Q16 22 26 16', notgood: 'M6 18 Q16 12 26 18',
+  };
+  return `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffe08a" stroke="#241433" stroke-width="2"/><circle cx="11" cy="13" r="2" fill="#241433"/><circle cx="21" cy="13" r="2" fill="#241433"/><path d="${mouths[f.id]}" fill="none" stroke="#241433" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+
+async function feelingsCheck(friend) {
+  setDemo(async () => {
+    await say('g_watch');
+    glow(friend, true);
+    const a = actor(friend); if (a) a.mood = 'happy';
+    await say('f_happy', NAMES[friend] ? friendSpeaker(friend) : 'Zebra');
+    glow(friend, false);
+  });
+  await runDemo();
+  await say('g_how');
+  await say('g_yourturn');
+  const items = FEELINGS.map((f, i) => ({
+    id: 'feel-' + f.id,
+    label: lineText(f.line),
+    html: faceButton(f),
+    correct: true,
+    wait: i === 0,
+    feel: f,
+  }));
+  const pick = await askButtons(items);
+  const f = pick.feel;
+  const who = actor(friend);
+  if (who) who.mood = f.id === 'notgood' ? 'sad' : f.id === 'tummy' ? 'sad' : f.id;
+  await say(f.line);
+  if (f.next) await say(f.next);
+  if (f.next === 's_break') {
+    await openBreak(true);
+    if (who) who.mood = 'happy';
+    await say('f_happy');
+  } else if (f.next === 'f_hug') {
+    await say('p_kind');
+    celebrate('p_kind', 'heart');
+  } else {
+    await say(f.praise || 'p_feel');
+    celebrate('p_feel', 'heart');
+  }
+  if (who) who.mood = 'happy';
+}
+
+function friendSpeaker(id) {
+  const map = { dolphin: 'Dolphin', zebra: 'Zebra', unicorn: 'Unicorn', elephant: 'Elephant', lion: 'Lion', mia: 'Mia', sam: 'Sam', jo: 'Jo', rio: 'Rio', driver: 'Driver' };
+  return map[id] || 'Collins';
+}
+
+async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
+  setDemo(async () => {
+    await say('g_watch');
+    for (const id of modelLines) await say(id);
+  });
+  await runDemo();
+  await say('g_yourturn');
+  for (let n = 0; n < 3; n++) {
+    const pick = await askButtons(items);
+    if (pick.correct) {
+      const r = recordAnswer(state.skills, skill, true);
+      state.skills = r.skills; save();
+      await say(praiseLine);
+      celebrate(praiseLine, sticker);
+      return true;
+    }
+    const r = recordAnswer(state.skills, skill, false);
+    state.skills = r.skills; save();
+    missNote = r.response;
+    setMode(mode);
+    const hinted = items.map((it) => ({ ...it, glow: !!it.correct && r.response !== 'ok' }));
+    choices.innerHTML = '';
+    for (const item of hinted.filter((it) => it.glow)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice glow';
+      b.dataset.hit = '';
+      b.dataset.hitId = item.id;
+      b.setAttribute('aria-label', item.label);
+      b.innerHTML = item.html || item.label;
+      choices.appendChild(b);
+    }
+    await say(modelLines[modelLines.length - 1]);
+    await sleep(350);
+    choices.innerHTML = '';
+    if (r.response === 'reveal') {
+      await say('p_try');
+      celebrate('p_try');
+      return false;
+    }
+  }
+  return false;
+}
+
+function renderShellButtons(groups, nextIndex) {
+  shellTray.innerHTML = '';
+  let total = 0;
+  groups.forEach((g, i) => {
+    total += g;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'shell' + (i < nextIndex ? ' got' : '');
+    b.dataset.hit = '';
+    b.dataset.hitId = 'shell-' + i;
+    b.setAttribute('aria-label', g === 1 ? 'Shell' : g + ' shells');
+    b.textContent = g === 1 ? '🐚' : String(g);
+    if (i === nextIndex) b.dataset.wait = '1';
+    shellTray.appendChild(b);
+  });
+  return total;
+}
+
+async function countActivity(n, praise, sticker) {
+  countLayer.hidden = false;
+  hotspots.hidden = true;
+  setMode('shells');
+  await sleep(40);
+  const slots = countSlots(shellTray.clientWidth || 200, shellTray.clientHeight || 160, 80);
+  const groups = packCount(Math.min(20, n), Math.max(1, slots));
+  renderShellButtons(groups, -1);
+  const buttons = () => [...shellTray.querySelectorAll('button')];
+  setDemo(async () => {
+    await say('g_count');
+    await say('d_count');
+    let run = 0;
+    for (let i = 0; i < groups.length; i++) {
+      buttons().forEach((b, idx) => b.classList.toggle('glow', idx === i));
+      run += groups[i];
+      const id = NUM_IDS[run];
+      if (id) await say(id);
+      else await sleep(200);
+    }
+    buttons().forEach((b) => b.classList.remove('glow'));
+    const id = NUM_IDS[run];
+    if (id) await say(id);
+  });
+  await runDemo();
+  await say('g_yourturn');
+  let run = 0;
+  for (let i = 0; i < groups.length; i++) {
+    renderShellButtons(groups, i);
+    await new Promise((resolve) => {
+      shellTray.querySelector(`[data-hit-id="shell-${i}"]`).addEventListener('click', () => resolve(), { once: true });
+    });
+    run += groups[i];
+    const id = NUM_IDS[run];
+    if (id) await say(id);
+  }
+  renderShellButtons(groups, groups.length);
+  await say(praise);
+  celebrate(praise, sticker);
+  const sum = groups.reduce((a, b) => a + b, 0);
+  const opts = numberChoices(sum);
+  await practiceChoice('counting', opts, [NUM_IDS[sum] || 'n10'], 'p_count', null);
+  countLayer.hidden = true;
+  hotspots.hidden = false;
+  setMode('play');
+  placeHotspots();
+}
+
+function numberChoices(sum) {
+  const nums = [sum, Math.max(1, sum - 1), Math.min(20, sum + 1)];
+  const uniq = [...new Set(nums)];
+  return uniq.map((n) => ({
+    id: 'num-' + n,
+    label: String(n),
+    html: `<strong>${n}</strong>`,
+    correct: n === sum,
+    wrong: n !== sum,
+  }));
+}
+
+async function addingActivity() {
+  const level = state.skills.adding.level;
+  const spec = ADD[Math.min(level, ADD.length - 1)];
+  const r = rung('adding', level);
+  setDemo(async () => {
+    await say('g_watch');
+    await say(spec.q);
+    await say(spec.say);
+  });
+  await runDemo();
+  const dots = '●'.repeat(r.a) + ' + ' + '●'.repeat(r.b);
+  caption.textContent = dots + '  ' + lineText(spec.q);
+  const opts = numberChoices(spec.sum).map((o) => ({ ...o, html: `<span>${dots}</span> <strong>${o.label}</strong>` }));
+  await practiceChoice('adding', opts, [spec.q, spec.say], 'praise3', 'star');
+}
+
+async function letterActivity() {
+  const level = state.skills.letters.level;
+  const row = rung('letters', level);
+  const sound = { A: 'ph_a', M: 'ph_m', S: 'ph_s', T: 'ph_t', P: 'ph_p', B: 'ph_b' }[row.focus] || 'ph_a';
+  setDemo(async () => {
+    await say('g_watch');
+    await say('chant_abc');
+    await say(sound);
+  });
+  await runDemo();
+  const items = row.options.map((letter) => ({
+    id: 'letter-' + letter,
+    label: lineText(sound),
+    html: `<strong style="font-size:32px">${letter}</strong>`,
+    correct: letter === row.focus,
+    wrong: letter !== row.focus,
+  }));
+  await practiceChoice('letters', items, ['chant_abc', sound], 'p_letters', 'letter');
+}
+
+async function wordActivity(focus, promptLine) {
+  const row = focus
+    ? { focus, options: [focus, 'bus', 'tree'].filter((v, i, a) => a.indexOf(v) === i) }
+    : rung('words', state.skills.words.level);
+  const answer = WORD_LINES[row.focus] || 'c_schoolw';
+  const items = row.options.map((word) => ({
+    id: 'word-' + word,
+    label: word,
+    html: `<strong>${word}</strong>`,
+    correct: word === row.focus,
+    wrong: word !== row.focus,
+  }));
+  await practiceChoice('words', items, [promptLine || 'u_word', answer], 'praise1', 'star');
+}
+
+async function shareChoice(friendName) {
+  setDemo(async () => {
+    await say('g_watch');
+    glow(friendName, true);
+    await say('s_shareask');
+    await say('s_oneeach');
+    await say('s_share');
+    await say('s_using');
+    glow(friendName, false);
+  });
+  await runDemo();
+  await say('g_yourturn');
+  return askButtons([
+    { id: 'share-yes', label: "Let's share!", html: '🍎 Let\'s share!', correct: true, wait: true },
+    { id: 'share-later', label: "I'm still using it. You can have it next.", html: '🧸 Next turn', correct: true },
+  ]);
+}
+
+async function giveItems(label, count, sticker) {
+  for (let i = 0; i < count; i++) {
+    const item = await askButtons([{
+      id: 'give-' + i,
+      label: label,
+      html: label,
+      correct: true,
+      wait: true,
+    }]);
+    if (!item) return;
+    if (i % 2 === 0) await say('s_oneeach');
+  }
+  await say('p_share');
+  celebrate('p_share', sticker);
+}
+
+async function playHome(ok) {
+  await say('c_hi'); if (!ok()) return;
+  await say('c_school'); if (!ok()) return;
+  await feelingsCheck('zebra'); if (!ok()) return;
+  const share = await shareChoice('mia'); if (!ok()) return;
+  if (share.id === 'share-yes') {
+    await say('s_share');
+    await giveItems('🍎', 2, 'apple');
+  } else {
+    await say('s_using');
+    await say('p_words');
+    celebrate('p_words', 'heart');
+  }
+  if (!ok()) return;
+  caption.textContent = 'Tap Zebra';
+  await waitActor('zebra'); if (!ok()) return;
+  onActor.last = { ...(onActor.last || {}), zebra: 'z_gm' };
+  await say('z_gm');
+  const hi = await askButtons([
+    { id: 'hi-gm', label: 'Good morning!', html: '☀️ Good morning!', correct: true, wait: true, line: 'c_gm' },
+    { id: 'hi-hi', label: "Hi! I'm Collins!", html: '👋 Hi!', correct: true, line: 'c_hi' },
+  ]);
+  await say(hi.line);
+  await say('s_help');
+  await say('p_help');
+  celebrate('p_help', 'heart');
+  if (!ok()) return;
+  await say('c_close');
+  await say('c_wait');
+  await say('z_ok');
+  await say('c_bus');
+  await askButtons([{ id: 'go-bus', label: 'Bus stop', html: '🚌 Bus', correct: true, wait: true }]);
+  if (ok()) enter('bus');
+}
+
+async function playBus(ok) {
+  await say('d_gm'); if (!ok()) return;
+  await say('c_rail');
+  await say('c_myturn');
+  for (let i = 1; i <= 3; i++) {
+    await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟 ' + i, correct: true, wait: true }]);
+    await say(NUM_IDS[i]);
+  }
+  await say('c_hidrv');
+  await say('d_song');
+  const song = await askButtons([
+    { id: 'song-wheels', label: 'Wheels on the bus', html: '🚌 Wheels', correct: true, wait: true, line: 'song_wheels' },
+    { id: 'song-star', label: 'Twinkle star', html: '⭐ Star', correct: true, line: 'song_star' },
+    { id: 'song-look', label: 'Look out the window', html: '🪟 Look', correct: true, line: 'song_look' },
+  ]);
+  await say(song.line);
+  setDemo(async () => {
+    await say('g_watch');
+    await say('d_moo');
+    await say('g_count');
+    await say('n1'); await say('n2'); await say('n3');
+  });
+  await runDemo();
+  await say('c_wave');
+  const n = rung('counting', state.skills.counting.level).n;
+  await countActivity(Math.min(n, 12), 'p_count', 'bus');
+  if (!ok()) return;
+  await say('u_sit');
+  await say('s_sit');
+  await say('s_thanks');
+  await say('c_bump');
+  await say('c_rail');
+  await say('c_bye2');
+  await feelingsCheck('unicorn'); if (!ok()) return;
+  await say('c_arrive');
+  await askButtons([{ id: 'go-school', label: 'School', html: '🏫 School', correct: true, wait: true }]);
+  if (ok()) enter('school');
+}
+
+async function playSchool(ok) {
+  await say('c_arrive'); if (!ok()) return;
+  await say('s_name');
+  await say('s_play');
+  await wordActivity('school', 'u_word'); if (!ok()) return;
+  const share = await shareChoice('mia'); if (!ok()) return;
+  if (share.id === 'share-yes') {
+    await say('s_fair');
+    await say('s_share');
+    await giveItems('🖍️', 2, 'star');
+  } else {
+    await say('s_using');
+    await say('s_turnyou');
+    await say('p_words');
+  }
+  if (!ok()) return;
+  await say('c_door2');
+  await say('u_magic');
+  await say('c_sparkle');
+  await askButtons([{ id: 'go-cave', label: 'Go inside', html: '🐚 Cave', correct: true, wait: true }]);
+  if (ok()) enter('cave');
+}
+
+async function playCave(ok) {
+  await say('c_cave'); if (!ok()) return;
+  await say('d_hi');
+  setDemo(async () => {
+    await say('g_watch');
+    const d = actor('dolphin'); if (d) d.mood = 'sad';
+    await say('f_notgood', 'Dolphin');
+    await say('s_break', 'Dolphin');
+  });
+  await runDemo();
+  await openBreak(true); if (!ok()) return;
+  const d = actor('dolphin'); if (d) d.mood = 'happy';
+  await say('f_happy', 'Dolphin');
+  await wordActivity('dolphin', 'd_word'); if (!ok()) return;
+  const n = rung('counting', state.skills.counting.level).n;
+  await say('c_count');
+  await countActivity(n, 'p_shells', 'shell'); if (!ok()) return;
+  await addingActivity(); if (!ok()) return;
+  await letterActivity(); if (!ok()) return;
+  await say('u_word2');
+  await wordActivity('unicorn', 'u_word2'); if (!ok()) return;
+  await say('e_word');
+  await wordActivity('elephant', 'e_word'); if (!ok()) return;
+  await say('l_hi');
+  await wordActivity('lion', 'l_hi'); if (!ok()) return;
+  await say('s_body', 'Unicorn');
+  const body = await askButtons([
+    { id: 'hug-yes', label: 'I need a hug.', html: '🤗 Hug', correct: true, wait: true },
+    { id: 'hug-no', label: 'No thank you.', html: '✋ No thank you', correct: true },
+  ]);
+  await say(body.id === 'hug-no' ? 's_nothanks' : 'f_hug');
+  await say('p_words');
+  celebrate('p_words');
+  if (!ok()) return;
+  await say('s_fair');
+  await say('s_share');
+  await giveItems('🪨', 2, 'star');
+  await say('c_portal');
+  await say('u_portal');
+  await askButtons([{ id: 'go-meadow', label: 'Magic door', html: '🌈 Meadow', correct: true, wait: true }]);
+  if (ok()) enter('meadow');
+}
+
+async function playMeadow(ok) {
+  await say('c_meadow'); if (!ok()) return;
+  await say('u_welcome');
+  await say('c_fairies');
+  await say('m_hi');
+  await say('z_word');
+  await wordActivity('zebra', 'z_word'); if (!ok()) return;
+  const share = await shareChoice('jo'); if (!ok()) return;
+  if (share.id === 'share-yes') {
+    await say('s_share');
+    await giveItems('🍎', 6, 'apple');
+  } else {
+    await say('s_using');
+    await say('s_turnyou');
+    await say('p_words');
+    celebrate('p_words');
+  }
+  if (!ok()) return;
+  await say('day_play');
+  await askButtons([{ id: 'go-play', label: 'Playground', html: '🛝 Play', correct: true, wait: true }]);
+  if (ok()) enter('play');
+}
+
+async function playGround(ok) {
+  setDemo(async () => {
+    await say('g_watch');
+    await say('g_turns');
+    await say('s_myturn');
+    await say('s_turnyou');
+  });
+  await runDemo();
+  await say('g_yourturn'); if (!ok()) return;
+  await askButtons([{ id: 'my-turn', label: 'My turn, please.', html: 'Swing', correct: true, wait: true }]);
+  await say('s_myturn');
+  await askButtons([{ id: 'your-turn', label: 'You can have a turn.', html: 'Friend', correct: true, wait: true }]);
+  await say('s_turnyou');
+  await say('s_turns');
+  await say('p_turns');
+  celebrate('p_turns', 'flower');
+  if (!ok()) return;
+  setDemo(async () => {
+    await say('g_watch');
+    const s = actor('sam'); if (s) s.mood = 'mad';
+    await say('s_stop');
+    await say('g_willstop', 'Sam');
+    await say('s_okay');
+    if (s) s.mood = 'happy';
+    await say('f_happy');
+  });
+  await runDemo();
+  await askButtons([{ id: 'say-stop', label: "Stop, I don't like that.", html: '✋ Stop', correct: true, wait: true }]);
+  await say('s_stop');
+  await say('p_brave');
+  celebrate('p_brave');
+  if (!ok()) return;
+  await say('s_fair');
+  await say('s_share');
+  await giveItems('⚽', 2, 'star');
+  if (!ok()) return;
+  await addingActivity();
+  await say('c_done');
+  await askButtons([{ id: 'go-night', label: 'Home', html: '🌙 Home', correct: true, wait: true }]);
+  if (ok()) enter('night');
+}
+
+async function playNight(ok) {
+  await feelingsCheck('zebra'); if (!ok()) return;
+  await say('s_bigday');
+  await say('s_love');
+  await say('c_night');
+  await say('c_done');
+  celebrate('praise4', 'moon');
+  if (state.stickers.length) {
+    const items = state.stickers.map((id, i) => ({
+      id: 'place-' + id,
+      label: 'Place ' + id,
+      html: id,
+      correct: true,
+      wait: i === 0,
+    }));
+    const pick = await askButtons(items);
+    if (pick && !state.placed.includes(pick.id)) state.placed.push(pick.id);
+    save();
+  }
+  if (!ok()) return;
+  showDone();
+}
+
+const STORIES = {
+  home: playHome, bus: playBus, school: playSchool, cave: playCave,
+  meadow: playMeadow, play: playGround, night: playNight,
+};
+
+function enter(next, quiet) {
+  activeEpoch++;
+  const token = activeEpoch;
+  const ok = () => token === activeEpoch;
+  area = CAST[next] ? next : 'home';
+  state.lastArea = area;
+  save();
+  audio.stop();
+  choices.innerHTML = '';
+  caption.textContent = '';
+  countLayer.hidden = true;
+  actorWait = null;
+  $('title').hidden = true;
+  $('break').hidden = true;
+  $('words').hidden = true;
+  $('stickers').hidden = true;
+  $('settings').hidden = true;
+  $('done').hidden = true;
+  audio.lullaby(false);
+  setMode('play');
+  actors = [];
+  layout();
+  buildDaypath();
+  if (!quiet) {
+    const run = STORIES[area] || playHome;
+    run(ok).catch((err) => console.error(err));
+  }
+}
+
+function showDone() {
+  setMode('done');
+  $('praise').hidden = true;
+  $('done').hidden = false;
+  $('done-line').textContent = lineText('c_done');
+  const box = $('done-replay');
+  box.innerHTML = '';
+  for (const d of DAYS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'big';
+    b.dataset.hit = '';
+    b.dataset.hitId = 'replay-' + d.id;
+    b.textContent = d.label;
+    b.setAttribute('aria-label', 'Play ' + d.label + ' again');
+    b.addEventListener('click', () => enter(d.id));
+    box.appendChild(b);
+  }
+}
+
+let breakResolve = null;
+async function openBreak(fromStory) {
+  setMode('break');
+  $('break').hidden = false;
+  $('break-line').textContent = lineText('s_break');
+  await say('s_break', 'Collins');
+  await say('p_care', 'Collins');
+  celebrate('p_care', 'heart');
+  audio.lullaby(true);
+  const bubbles = $('bubbles');
+  bubbles.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bubble';
+    b.dataset.hit = '';
+    b.dataset.hitId = 'bubble-' + i;
+    b.setAttribute('aria-label', 'Pop a bubble');
+    b.addEventListener('click', () => { b.style.visibility = 'hidden'; });
+    bubbles.appendChild(b);
+  }
+  const breath = $('breath');
+  let phase = 0;
+  clearInterval(breathTimer);
+  breathTimer = setInterval(() => {
+    phase ^= 1;
+    breath.textContent = phase ? 'In' : 'Out';
+  }, fast ? 200 : 4000);
+  await new Promise((resolve) => {
+    breakResolve = resolve;
+    clearWaits();
+    $('ready').dataset.wait = '1';
+  });
+  $('ready').removeAttribute('data-wait');
+  clearInterval(breathTimer);
+  $('break').hidden = true;
+  audio.lullaby(false);
+  if (!fromStory) setMode(area ? 'play' : 'title');
+  await say('g_ready');
+}
+
+function showWords() {
+  $('words').hidden = false;
+  $('title').hidden = true;
+  const box = $('word-cards');
+  box.innerHTML = '';
+  for (const s of SCRIPTS) {
+    const heard = state.heard.includes(s.id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (heard ? '' : ' off');
+    b.dataset.hit = '';
+    b.dataset.hitId = 'word-' + s.id;
+    b.setAttribute('aria-label', heard ? s.text : 'Not yet');
+    b.innerHTML = `<small>${s.place}</small>${s.text}`;
+    b.addEventListener('click', () => { if (heard) say(s.id, 'Collins'); });
+    box.appendChild(b);
+  }
+}
+
+function showStickers() {
+  $('stickers').hidden = false;
+  $('title').hidden = true;
+  const box = $('sticker-book');
+  box.innerHTML = '';
+  const all = ['heart', 'apple', 'bus', 'shell', 'star', 'letter', 'flower', 'moon'];
+  for (const id of all) {
+    const have = state.stickers.includes(id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (have ? '' : ' off');
+    b.dataset.hit = '';
+    b.dataset.hitId = 'book-' + id;
+    b.setAttribute('aria-label', have ? id + ' sticker' : 'Sticker not yet');
+    b.textContent = have ? id : '···';
+    box.appendChild(b);
+  }
+}
+
+function showSettings() {
+  $('settings').hidden = false;
+  $('title').hidden = true;
+  const skills = state.skills;
+  $('skill-list').textContent = Object.keys(skills).map((k) => `${k}: ${rung(k, skills[k].level).label}`).join(' · ');
+}
+
+function paint(now) {
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (view.width !== Math.floor(w * dpr) || view.height !== Math.floor(h * dpr)) {
+    view.width = Math.floor(w * dpr);
+    view.height = Math.floor(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  params.t = now / 1000;
+  drawBackground(ctx, area, w, h, params.t, reducedMotion());
+  for (const p of props) drawProp(ctx, p);
+  if (!reducedMotion() && (area === 'meadow' || area === 'home')) {
+    butterfly(ctx, w * 0.3, h * 0.2, params.t, false);
+    butterfly(ctx, w * 0.7, h * 0.16, params.t + 1, false);
+  }
+  if (mode !== 'shells') {
+    const drawList = actors.map((a) => ({ a, s: footSlot(a) })).sort((p, q) => p.s.y - q.s.y);
+    for (const item of drawList) {
+      const a = item.a;
+      drawCharacter(ctx, a.kind, item.s.x, item.s.y, a.h, {
+        mood: a.mood, glow: a.glow, t: params.t, reduced: reducedMotion(), moving: a.id === 'collins' && (joy.dx || joy.dy || walk),
+      });
+    }
+  }
+}
+
+function drawPortrait() {
+  const r = countPortrait.getBoundingClientRect();
+  const sr = stage.getBoundingClientRect();
+  drawCharacter(ctx, 'collins', r.left - sr.left + r.width / 2, r.bottom - sr.top - 8, Math.min(96, r.height), { mood: 'happy', t: params.t, reduced: reducedMotion() });
+}
+
+function step(dt) {
+  const a = actor('collins');
+  if (!a || mode === 'shells' || mode === 'title' || mode === 'break') return;
+  let vx = joy.dx;
+  let vy = joy.dy;
+  if (walk) {
+    const s = footSlot(a);
+    const dx = walk.x - s.x;
+    const dy = walk.y - s.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 8) walk = null;
+    else { vx = dx / dist; vy = dy / dist; }
+  }
+  if (vx || vy) {
+    a.ox += vx * 220 * dt;
+    a.oy += vy * 220 * dt;
+    clampPlayer();
+    placeHotspots();
+    const foot = a.baseY + a.oy;
+    if ((area === 'home' || area === 'night') && foot > stage.clientHeight - 28 && performance.now() - safetyAt > 2000) {
+      safetyAt = performance.now();
+      a.oy -= 48;
+      clampPlayer();
+      say('c_close').then(() => say('c_wait'));
+    }
+  }
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  step(dt);
+  paint(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function syncSound() {
+  audio.setMuted(!state.sound);
+  const b = $('btn-sound');
+  b.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+  b.setAttribute('aria-label', state.sound ? 'Sound is on' : 'Sound is off');
+}
+
+function inspect() {
+  const sr = stage.getBoundingClientRect();
+  if (mode === 'shells' || !countLayer.hidden) {
+    const portrait = countPortrait.getBoundingClientRect();
+    const shells = [...shellTray.querySelectorAll('button')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { id: el.dataset.hitId, x: r.x, y: r.y, w: r.width, h: r.height };
+    });
+    const pb = { id: 'collins', x: portrait.x, y: portrait.y, w: portrait.width, h: portrait.height };
+    const covered = shells.filter((s) => !(s.x + s.w < pb.x || pb.x + pb.w < s.x || s.y + s.h < pb.y || pb.y + pb.h < s.y))
+      .map((s) => ({ id: 'collins', by: s.id }));
+    return { area, mode: 'shells', characters: [pb], shells, props: [], covered };
+  }
+  const characters = actors.map((a) => {
+    const s = footSlot(a);
+    return {
+      id: a.id, kind: a.kind,
+      x: sr.left + s.x - s.w / 2,
+      y: sr.top + s.y - s.h,
+      w: s.w, h: s.h,
+      torso: { x: sr.left + s.x, y: sr.top + (s.y - s.h * 0.55) },
+    };
+  });
+  const propBoxes = props.map((p) => ({ ...p, x: sr.left + p.x, y: sr.top + p.y }));
+  const localSlots = actors.map(footSlot);
+  const covered = occlusionList(localSlots, props);
+  return { area, mode, characters, props: propBoxes, covered, miss: missNote };
+}
+
+window.__collins = {
+  enter,
+  inspect,
+  layout,
+  openBreak: () => openBreak(false),
+  showShells(n) {
+    area = 'cave';
+    countLayer.hidden = false;
+    hotspots.hidden = true;
+    setMode('shells');
+    $('title').hidden = true;
+    const slots = countSlots(shellTray.clientWidth || 240, shellTray.clientHeight || 180, 80);
+    const groups = packCount(n || 5, Math.max(1, slots));
+    renderShellButtons(groups, 0);
+    layout();
+  },
+  stepIntoRoad() {
+    const a = actor('collins');
+    if (!a) return { ok: false };
+    a.oy = 9999;
+    clampPlayer();
+    const before = a.baseY + a.oy;
+    const inRoad = before > stage.clientHeight - 28;
+    if (inRoad) {
+      a.oy -= 60;
+      clampPlayer();
+      say('c_close');
+    }
+    return { inRoad, before, after: a.baseY + a.oy, line: caption.textContent };
+  },
+  debugMiss() {
+    $('title').hidden = true;
+    setMode('play');
+    missNote = '';
+    const items = [
+      { id: 'word-school', label: 'school', html: '<strong>school</strong>', correct: true },
+      { id: 'word-bus', label: 'bus', html: '<strong>bus</strong>', correct: false, wrong: true },
+      { id: 'word-tree', label: 'tree', html: '<strong>tree</strong>', correct: false, wrong: true },
+    ];
+    practiceChoice('words', items, ['u_word', 'c_schoolw'], 'praise1');
+  },
+};
+
+$('go').addEventListener('click', () => { audio.unlock(); enter(state.lastArea || 'home'); });
+$('btn-home').addEventListener('click', () => {
+  activeEpoch++;
+  audio.stop();
+  setMode('title');
+  $('title').hidden = false;
+  $('done').hidden = true;
+  $('words').hidden = true;
+  $('stickers').hidden = true;
+  $('settings').hidden = true;
+  $('break').hidden = true;
+  choices.innerHTML = '';
+  buildDaypath();
+});
+$('btn-replay').addEventListener('click', () => {
+  audio.unlock();
+  const last = audio.lastSpoken();
+  if (last.id) say(last.id, last.speaker);
+});
+$('btn-show').addEventListener('click', () => { audio.unlock(); runDemo(); });
+$('btn-sound').addEventListener('click', () => {
+  audio.unlock();
+  state.sound = !state.sound;
+  save();
+  syncSound();
+});
+$('btn-break').addEventListener('click', () => { audio.unlock(); openBreak(false); });
+$('ready').addEventListener('click', () => { if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); } });
+$('open-words').addEventListener('click', () => { audio.unlock(); showWords(); });
+$('words-close').addEventListener('click', () => { $('words').hidden = true; if (mode === 'title' || $('title').hidden === false) $('title').hidden = false; });
+$('open-stickers').addEventListener('click', () => { audio.unlock(); showStickers(); });
+$('stickers-close').addEventListener('click', () => { $('stickers').hidden = true; $('title').hidden = false; });
+$('open-grown').addEventListener('click', () => showSettings());
+$('settings-close').addEventListener('click', () => { $('settings').hidden = true; $('title').hidden = false; });
+$('done-home').addEventListener('click', () => $('btn-home').click());
+
+let resetTimer = 0;
+$('btn-reset').addEventListener('pointerdown', () => {
+  resetTimer = setTimeout(() => {
+    state = resetState();
+    syncSound();
+    $('skill-list').textContent = 'Fresh start';
+  }, 900);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+  $('btn-reset').addEventListener(ev, () => clearTimeout(resetTimer));
+});
+
+const joyEl = $('joy');
+const knob = $('knob');
+function joySet(px, py) {
+  const r = joyEl.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  let dx = px - cx;
+  let dy = py - cy;
+  const max = r.width / 2;
+  const dist = Math.hypot(dx, dy) || 1;
+  if (dist > max) { dx = dx / dist * max; dy = dy / dist * max; }
+  joy.dx = dx / max;
+  joy.dy = dy / max;
+  knob.style.left = (r.width / 2 + dx - 24) + 'px';
+  knob.style.top = (r.height / 2 + dy - 24) + 'px';
+}
+function joyEnd() {
+  joy.dx = 0; joy.dy = 0; joy.pid = null;
+  knob.style.left = '26px'; knob.style.top = '26px';
+}
+joyEl.addEventListener('pointerdown', (e) => {
+  audio.unlock();
+  joy.pid = e.pointerId;
+  joyEl.setPointerCapture(e.pointerId);
+  joySet(e.clientX, e.clientY);
+});
+joyEl.addEventListener('pointermove', (e) => { if (e.pointerId === joy.pid) joySet(e.clientX, e.clientY); });
+joyEl.addEventListener('pointerup', joyEnd);
+joyEl.addEventListener('pointercancel', joyEnd);
+
+view.addEventListener('pointerdown', (e) => {
+  audio.unlock();
+  if (mode === 'shells' || mode === 'title') return;
+  const r = view.getBoundingClientRect();
+  walk = { x: e.clientX - r.left, y: e.clientY - r.top };
+});
+
+addEventListener('pointerdown', () => audio.unlock(), { once: false });
+addEventListener('resize', () => { if (mode !== 'title') layout(); });
+if (window.ResizeObserver) new ResizeObserver(() => { if (actors.length) layout(); }).observe(stage);
+
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+  reduce = e.matches;
+  document.body.classList.toggle('motion', !reduce);
+});
+document.body.classList.toggle('motion', !reduce);
+
+syncSound();
+buildDaypath();
+setMode('title');
+audio.loadClips();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+countPortrait.innerHTML = '<svg viewBox="0 0 64 80" aria-hidden="true"><circle cx="32" cy="28" r="16" fill="#f6c9a8"/><path d="M16 70 Q32 40 48 70" fill="#2447b8"/><circle cx="32" cy="18" r="8" fill="#6b3d22"/></svg>';

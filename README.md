@@ -1,43 +1,47 @@
 # Collins' Big Day
 
-A Disney-soft magical learning adventure for young kids (designed with a 5-year-old autistic learner in mind).
+A calm day of play for Collins. She walks a small top-down world from morning at home, onto the bus, through school and a mermaid cave, out to a meadow and a playground, and home for bed.
 
-Collins moves on her own. Your child taps doors, shells, answers, and animal friends. Soft praise, fairy dust, glowing lessons, and gentle transitions keep the day feeling wondrous — never rushed.
+She watches a friend do each activity, then has a turn. There is no fail screen and no timer. A pillow button on every screen says **I need a break** and waits with her.
 
-## Story path
+## Play
 
-1. Leave home and wait safely for the bus  
-2. Ride to school and find the word **school** with Unicorn  
-3. The classroom becomes a **mermaid cave**  
-4. Cave lessons: dolphin, math, shell counting, unicorn, elephant, lion  
-5. A **magic doorway** opens into a **rainbow meadow**  
-6. Meadow lessons with zebra, lion, and gentle math  
-7. Soft magical arrival (hold Home to rest)
+On a phone, tablet, or computer, open:
 
-## Learning supports
+**https://angeldavidbetancourt.github.io/collins-big-day/**
 
-- Glowing lesson strip for the word or sum  
-- Warm praise bloom on every success (“Wonderful!”, “Magic!”)  
-- Animal sounds, fairy-dust trails, cave glow-orbs, meadow butterflies  
-- Magical veil transitions into the cave and rainbow meadow  
-- After **two wrong answers**, wrong choices disappear so she can always move on  
-- Words: school, dolphin, unicorn, elephant, lion, zebra  
-- Math: 1+1, 2+1, 1+2, count shells 1–3  
+That address serves this folder from GitHub Pages (the Actions workflow `.github/workflows/pages.yml` publishes the `main` branch). Paths are relative, so the same files work in a subfolder.
 
-## Play (easiest)
+Locally:
 
-**Permanent link (after a one-time GitHub setting):**  
-https://angeldavidbetancourt.github.io/collins-big-day/
+```bash
+python3 -m http.server 8765
+```
 
-Turn it on once (takes ~30 seconds):
-1. Open https://github.com/angeldavidbetancourt/collins-big-day/settings/pages  
-2. Under **Build and deployment → Source**, choose **Deploy from a branch**  
-3. Branch: **gh-pages** · folder: **/ (root)** · Save  
+Then open `http://127.0.0.1:8765/`.
 
-Then open the link above on an iPad or phone.
+The top strip is the day. The eye shows the demonstration again. The arrow hears the last line. The speaker mutes. **My words** keeps the scripts she has heard. **Grown-up** shows skill levels; hold **Hold to start fresh** to erase progress on this device.
 
-## Run locally
+## Checks
 
-Serve this folder and open `index.html` (for example `python3 -m http.server 8765`).
+```bash
+npm test
+```
 
-Quick checks: `?part=cave` · `?part=portal` · `?part=meadow`
+That runs the level and layout tests. The browser pass needs Playwright:
+
+```bash
+npm install --no-save playwright@1.49.1
+npx playwright install chromium
+python3 -m http.server 8765
+node tests/play.mjs http://127.0.0.1:8765/index.html?fast=1
+```
+
+Screenshots from that pass are in `docs/screenshots/m1/`.
+
+## Notes
+
+- Spoken lines that already have a recording play the MP3 in `assets/audio/`. Anything else uses the device's own speech until a recording is added. The list to record is `docs/voice-lines-needed.json`. The full phrase bank is `docs/phrase-bank.json` and `js/phrases.js`.
+- The older 3D story is kept at `legacy/index-3d.html`. The game you play is `index.html`.
+- Design notes: `docs/GAME_PLAN.md`. What the repo used to be: `docs/STATUS.md`.
+- Nothing in the game calls out to the network except its own files. There are no accounts, ads, or purchases.

@@ -1,0 +1,194 @@
+import { chromium } from 'playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const OUT = path.resolve('docs/screenshots/m1');
+const AREAS = ['home', 'bus', 'school', 'cave', 'meadow', 'play', 'night'];
+const NEED = {
+  home: ['collins', 'zebra', 'mia'],
+  bus: ['collins', 'driver', 'unicorn'],
+  school: ['collins', 'unicorn', 'mia', 'sam'],
+  cave: ['collins', 'dolphin', 'elephant', 'unicorn', 'lion'],
+  meadow: ['collins', 'zebra', 'jo', 'rio'],
+  play: ['collins', 'mia', 'sam', 'jo'],
+  night: ['collins', 'zebra'],
+};
+const VIEWPORTS = [
+  { name: 'iphone', width: 390, height: 844 },
+  { name: 'iphone-land', width: 844, height: 390 },
+  { name: 'ipad', width: 820, height: 1180 },
+  { name: 'ipad-land', width: 1180, height: 820 },
+];
+
+function overlaps(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+async function hitCheck(page) {
+  return page.evaluate(() => {
+    const problems = [];
+    const nodes = [...document.querySelectorAll('[data-hit-id]')];
+    for (const el of nodes) {
+      const r = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || r.width < 2 || r.height < 2) continue;
+      if (el.closest('[hidden]')) continue;
+      const cx = r.x + r.width / 2;
+      const cy = r.y + r.height / 2;
+      const scroller = el.closest('#daypath');
+      if (scroller) {
+        const sr = scroller.getBoundingClientRect();
+        const fully = r.left >= sr.left - 1 && r.right <= sr.right + 1 && r.top >= sr.top - 1 && r.bottom <= sr.bottom + 1;
+        if (!fully) continue;
+      }
+      if (r.x < -1 || r.y < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
+        problems.push(`offscreen ${el.dataset.hitId} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        continue;
+      }
+      if (r.width < 63 || r.height < 63) {
+        const id = el.dataset.hitId;
+        if (!id.startsWith('day-') && id !== 'count-portrait') {
+          problems.push(`small ${id} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        }
+      }
+      const top = document.elementFromPoint(cx, cy);
+      const owner = top && top.closest('[data-hit-id]');
+      if (!owner || owner.dataset.hitId !== el.dataset.hitId) {
+        problems.push(`covered ${el.dataset.hitId} by ${(owner && owner.dataset.hitId) || (top && top.id) || (top && top.tagName)}`);
+      }
+    }
+    return problems;
+  });
+}
+
+async function sceneCheck(page, area) {
+  const info = await page.evaluate((a) => {
+    window.__collins.enter(a, true);
+    return window.__collins.inspect();
+  }, area);
+  const problems = [];
+  if (info.covered && info.covered.length) problems.push('occluded ' + JSON.stringify(info.covered));
+  const vw = page.viewportSize();
+  for (const c of info.characters) {
+    if (c.x < -1 || c.y < -1 || c.x + c.w > vw.width + 1 || c.y + c.h > vw.height + 1) {
+      problems.push(`char off ${c.id} ${Math.round(c.x)},${Math.round(c.y)} ${Math.round(c.w)}x${Math.round(c.h)} view ${vw.width}x${vw.height}`);
+    }
+    if (c.w < 64 || c.h < 64) problems.push(`char small ${c.id} ${Math.round(c.w)}`);
+  }
+  for (const id of NEED[area]) {
+    if (!info.characters.some((c) => c.id === id)) problems.push('missing ' + id);
+  }
+  for (let i = 0; i < info.characters.length; i++) {
+    for (let j = i + 1; j < info.characters.length; j++) {
+      if (overlaps(info.characters[i], info.characters[j])) {
+        problems.push(`char overlap ${info.characters[i].id} ${info.characters[j].id}`);
+      }
+    }
+  }
+  const hits = await hitCheck(page);
+  return { problems: problems.concat(hits), info };
+}
+
+async function shellCheck(page) {
+  await page.evaluate(() => window.__collins.showShells(5));
+  await page.waitForTimeout(40);
+  const info = await page.evaluate(() => window.__collins.inspect());
+  const problems = [];
+  if (!info.shells || info.shells.length < 1) problems.push('no shells');
+  const portrait = info.characters[0];
+  for (const s of info.shells || []) {
+    if (s.w < 64 || s.h < 64) problems.push(`shell small ${s.id} ${s.w}`);
+    if (portrait && overlaps(portrait, s)) problems.push(`shell under Collins ${s.id}`);
+    if (s.x < -1 || s.y < -1 || s.x + s.w > page.viewportSize().width + 1 || s.y + s.h > page.viewportSize().height + 1) {
+      problems.push(`shell off ${s.id}`);
+    }
+  }
+  const hits = await hitCheck(page);
+  return { problems: problems.concat(hits), info };
+}
+
+async function playThrough(page) {
+  await page.evaluate(() => window.__collins.enter('home'));
+  for (let i = 0; i < 220; i++) {
+    const mode = await page.evaluate(() => document.body.dataset.mode);
+    if (mode === 'done') return i;
+    const wait = page.locator('[data-wait="1"]');
+    const n = await wait.count();
+    if (!n) {
+      await page.waitForTimeout(30);
+      continue;
+    }
+    await wait.first().click({ timeout: 3000 });
+  }
+  throw new Error('playthrough did not reach all done');
+}
+
+const base = process.argv[2] || 'http://127.0.0.1:8765/index.html?fast=1';
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+
+for (const vp of VIEWPORTS) {
+  const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
+  const logs = [];
+  page.on('pageerror', (err) => logs.push(String(err)));
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__collins);
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-title.png`) });
+  for (const area of AREAS) {
+    const { problems } = await sceneCheck(page, area);
+    if (problems.length) failures.push(`${vp.name} ${area}: ${problems.join(' | ')}`);
+    if (vp.name === 'iphone' || area === 'cave' || area === 'home') {
+      await page.screenshot({ path: path.join(OUT, `${vp.name}-${area}.png`) });
+    }
+  }
+  const shells = await shellCheck(page);
+  if (shells.problems.length) failures.push(`${vp.name} shells: ${shells.problems.join(' | ')}`);
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-shells.png`) });
+  if (logs.length) failures.push(`${vp.name} errors: ${logs.join(' | ')}`);
+  await page.close();
+}
+
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+page.on('pageerror', (err) => failures.push('play error ' + err));
+await page.goto(base, { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.__collins);
+await page.evaluate(() => window.__collins.enter('home', true));
+const road = await page.evaluate(() => window.__collins.stepIntoRoad());
+if (!road.inRoad) failures.push('road was not reachable: ' + JSON.stringify(road));
+if (road.line !== 'Uh oh! Too close to the road!') failures.push('road line ' + road.line);
+if (!(road.after < road.before)) failures.push('Collins was not moved back from the road');
+
+await page.evaluate(() => { void window.__collins.debugMiss(); });
+await page.waitForSelector('[data-wrong="1"]');
+await page.click('[data-wrong="1"]');
+await page.waitForFunction(() => document.body.dataset.miss === 'hint');
+await page.waitForSelector('[data-wrong="1"]');
+await page.click('[data-wrong="1"]');
+await page.waitForFunction(() => document.body.dataset.miss === 'reveal');
+const cap = await page.locator('#caption').innerText();
+if (/wrong|try again/i.test(cap)) failures.push('punishing copy: ' + cap);
+
+await page.evaluate(() => { void window.__collins.openBreak(); });
+await page.waitForFunction(() => document.getElementById('ready').dataset.wait === '1');
+await page.screenshot({ path: path.join(OUT, 'iphone-break.png') });
+await page.click('#ready');
+
+const steps = await playThrough(page);
+await page.screenshot({ path: path.join(OUT, 'iphone-done.png') });
+await page.evaluate(() => document.getElementById('open-words') && null);
+await page.click('[data-hit-id="home"]');
+await page.click('[data-hit-id="open-words"]');
+await page.screenshot({ path: path.join(OUT, 'iphone-words.png') });
+await page.click('[data-hit-id="words-close"]');
+await page.click('[data-hit-id="grownup"]');
+await page.screenshot({ path: path.join(OUT, 'iphone-settings.png') });
+await browser.close();
+
+const report = { steps, failures };
+await writeFile(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
+if (failures.length) {
+  console.error(failures.join('\n'));
+  process.exit(1);
+}
+console.log('playthrough steps', steps, 'screenshots in', OUT);
