@@ -73,7 +73,8 @@ async function dayStripCheck(page) {
 }
 
 async function sceneCheck(page, area) {
-  const info = await page.evaluate((a) => {
+  const info = await page.evaluate(async (a) => {
+    if (window.__collins.prepare) await window.__collins.prepare(a);
     window.__collins.enter(a, true);
     return window.__collins.inspect();
   }, area);
@@ -146,7 +147,7 @@ for (const vp of VIEWPORTS) {
   const logs = [];
   page.on('pageerror', (err) => logs.push(String(err)));
   await page.goto(base, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__collins);
+  await page.waitForFunction(() => window.__collins && window.__collins.artReady);
   await page.screenshot({ path: path.join(OUT, `${vp.name}-title.png`) });
   const titleDays = await dayStripCheck(page);
   if (titleDays.length) failures.push(`${vp.name} title: ${titleDays.join(' | ')}`);
@@ -167,7 +168,7 @@ for (const vp of VIEWPORTS) {
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 page.on('pageerror', (err) => failures.push('play error ' + err));
 await page.goto(base, { waitUntil: 'domcontentloaded' });
-await page.waitForFunction(() => window.__collins);
+await page.waitForFunction(() => window.__collins && window.__collins.artReady);
 await page.evaluate(() => window.__collins.enter('home', true));
 const road = await page.evaluate(() => window.__collins.stepIntoRoad());
 if (!road.inRoad) failures.push('road was not reachable: ' + JSON.stringify(road));

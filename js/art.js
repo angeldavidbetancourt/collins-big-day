@@ -1,5 +1,129 @@
 /** Storybook world. Scenery is painted first. Characters are always drawn after it, so a tree or crystal cannot hide Collins. */
 
+const sprites = new Map();
+export function setSprite(name, img) {
+  if (img) sprites.set(name, img);
+}
+function sprite(name) {
+  const img = sprites.get(name);
+  return img && img.complete && img.naturalWidth ? img : null;
+}
+
+const BG_FILE = {
+  home: 'home', bus: 'bus', school: 'school', cave: 'cave',
+  meadow: 'field', play: 'playground', night: 'night',
+};
+
+function coverRect(img, w, h, anchorY) {
+  const ir = img.width / img.height;
+  const vr = w / Math.max(1, h);
+  if (ir > vr) {
+    const dh = h;
+    const dw = h * ir;
+    return { dx: (w - dw) / 2, dy: 0, dw, dh };
+  }
+  const dw = w;
+  const dh = w / ir;
+  return { dx: 0, dy: (h - dh) * anchorY, dw, dh };
+}
+
+function drawCover(ctx, img, w, h, anchorY) {
+  const r = coverRect(img, w, h, anchorY);
+  ctx.drawImage(img, r.dx, r.dy, r.dw, r.dh);
+  return r;
+}
+
+let cowSpot = null;
+export function busCowSpot() { return cowSpot; }
+
+function drawAmbient(ctx, area, w, h, t, reduced) {
+  if (reduced) return;
+  if (area === 'cave') {
+    for (let i = 0; i < 10; i++) {
+      const y = ((t * 14 + i * 70) % (h + 20)) - 10;
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.beginPath();
+      ctx.arc(20 + hash(i + 2) * (w - 40), y, 2 + (i % 3), 0, 7);
+      ctx.fill();
+    }
+    return;
+  }
+  if (area === 'bus' || area === 'night') return;
+  for (let i = 0; i < 7; i++) {
+    const x = ((hash(i + 5) * w + t * (10 + i)) % (w + 16)) - 8;
+    const y = h * 0.2 + hash(i + 9) * h * 0.45 + Math.sin(t * 0.7 + i) * 8;
+    ctx.fillStyle = i % 2 ? 'rgba(255, 170, 190, .55)' : 'rgba(255, 220, 130, .5)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 3.2, 2, t * 0.3 + i, 0, 7);
+    ctx.fill();
+  }
+}
+
+function drawPhotoBackground(ctx, area, w, h, t, reduced) {
+  const name = BG_FILE[area] || 'home';
+  const land = w >= h * 1.15;
+  const img = sprite('bg:' + name + (land ? ':land' : ':port'));
+  if (!img) return false;
+  const anchor = area === 'bus' ? 0.42 : area === 'night' ? 0.62 : 0.8;
+  const cover = drawCover(ctx, img, w, h, anchor);
+  if (area === 'bus') drawBusCows(ctx, w, h, t, reduced, cover);
+  if (area === 'night') drawPlacedStars(ctx, w, h);
+  drawAmbient(ctx, area, w, h, t, reduced);
+  return true;
+}
+
+function drawBusCows(ctx, w, h, t, reduced, cover) {
+  const cow = sprite('char:cow');
+  if (!cow) { cowSpot = null; return; }
+  const win = {
+    x: cover.dx + cover.dw * 0.12,
+    y: cover.dy + cover.dh * 0.08,
+    w: cover.dw * 0.76,
+    h: cover.dh * 0.24,
+  };
+  const vis = {
+    x: Math.max(0, win.x),
+    y: Math.max(0, win.y),
+    w: Math.min(w, win.x + win.w) - Math.max(0, win.x),
+    h: Math.min(h, win.y + win.h) - Math.max(0, win.y),
+  };
+  if (vis.w < 70 || vis.h < 36) { cowSpot = null; return; }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(vis.x, vis.y, vis.w, vis.h);
+  ctx.clip();
+  const ch = Math.min(48, Math.max(28, vis.h * 0.72));
+  const cw = ch * (cow.width / cow.height);
+  const speed = reduced ? 0 : t * 28;
+  const ground = vis.y + Math.min(vis.h * 0.55, vis.h - ch - 2);
+  for (let i = 0; i < 3; i++) {
+    const span = vis.w + cw * 2;
+    const x = vis.x + ((i * span / 3 + speed * (0.6 + i * 0.15)) % span) - cw;
+    if (i !== 1) ctx.drawImage(cow, x, ground, cw, ch);
+  }
+  const tapW = Math.max(64, cw);
+  const tapH = Math.max(64, ch);
+  const drift = reduced ? 0 : Math.sin(t * 0.6) * Math.min(36, vis.w * 0.08);
+  let tx = vis.x + vis.w * 0.62 - tapW / 2 + drift;
+  let ty = ground;
+  tx = Math.max(4, Math.min(w - tapW - 4, tx));
+  ty = Math.max(4, Math.min(h - tapH - 4, ty));
+  ctx.drawImage(cow, tx + (tapW - cw) / 2, ty, cw, ch);
+  ctx.restore();
+  cowSpot = { x: tx, y: ty, w: tapW, h: tapH };
+}
+
+function drawPlacedStars(ctx, w, h) {
+  const star = sprite('prop:star_sticker');
+  const marks = (typeof window !== 'undefined' && window.__collinsStickers) || [];
+  if (!star || !marks.length) return;
+  marks.slice(0, 6).forEach((name, i) => {
+    const x = 16 + (i % 3) * 36;
+    const y = h * 0.62 + Math.floor(i / 3) * 36;
+    ctx.drawImage(star, x, y, 32, 32);
+  });
+}
+
 const INK = '#241433';
 const SKIN = {
   collins: '#f6c9a8', mia: '#8d552f', sam: '#c68642', jo: '#f3c7a2', rio: '#e0ac7a', driver: '#c48a62',
@@ -179,6 +303,24 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
   if (o.dir < 0) ctx.scale(-1, 1);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
+  const photo = sprite('char:' + kind);
+  if (photo) {
+    const dw = s * (photo.width / photo.height);
+    ctx.fillStyle = 'rgba(40, 28, 20, .22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, Math.max(18, dw * 0.34), Math.max(6, s * 0.055), 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (o.glow) {
+      ctx.strokeStyle = 'rgba(255, 208, 70, .95)';
+      ctx.lineWidth = Math.max(3, s * 0.04);
+      ctx.beginPath();
+      ctx.ellipse(0, -s * 0.5, dw * 0.55, s * 0.52, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.drawImage(photo, -dw / 2, -s, dw, s);
+    ctx.restore();
+    return;
+  }
   shadow(ctx, 0, 5, s);
   if (o.glow) {
     ctx.save();
@@ -1057,6 +1199,7 @@ function daySky(ctx, area, w, h) {
 }
 
 export function drawBackground(ctx, area, w, h, t, reduced) {
+  if (drawPhotoBackground(ctx, area, w, h, t, reduced)) return;
   if (area === 'bus') { drawBus(ctx, w, h, t, reduced); return; }
   if (area === 'night') { drawNight(ctx, w, h, t, reduced); return; }
   if (area === 'cave') { drawCave(ctx, w, h, t, reduced); return; }
@@ -1180,7 +1323,23 @@ export function drawBackground(ctx, area, w, h, t, reduced) {
 export function drawProp() { /* Scenery lives in drawBackground so it can fill the sky. Characters paint on top. */ }
 
 /** Painted thing that lives in the world. The invisible tap target sits on this same rectangle. */
+const PROP_FOR = { flower: 'flower', mail: 'letter', shell: 'shell', ball: 'ball', moon: 'moon' };
+
 export function drawWorldFind(ctx, find) {
+  const propName = PROP_FOR[find.id];
+  const img = propName && sprite('prop:' + propName);
+  if (find.id === 'cow') return;
+  if (img) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(40, 28, 20, .16)';
+    ctx.beginPath();
+    ctx.ellipse(find.x + find.w / 2, find.y + find.h - 6, find.w * 0.28, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const pad = 6;
+    ctx.drawImage(img, find.x + pad, find.y + pad, find.w - pad * 2, find.h - pad * 2);
+    ctx.restore();
+    return;
+  }
   const x = find.x;
   const y = find.y;
   const w = find.w;

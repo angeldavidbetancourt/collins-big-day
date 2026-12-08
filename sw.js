@@ -1,4 +1,4 @@
-const CACHE = 'collins-big-day-m1-v4';
+const CACHE = 'collins-big-day-m1-v5';
 const CORE = [
   './',
   './index.html',
@@ -21,6 +21,15 @@ self.addEventListener('install', (event) => {
     await cache.addAll(CORE);
     const list = await fetch('./assets/audio/clips.json').then((res) => res.json());
     await cache.addAll(list.map((name) => './assets/audio/' + name));
+    const artCore = [
+      'characters/collins.webp', 'characters/mia.webp', 'characters/jo.webp', 'characters/sam.webp',
+      'characters/rio.webp', 'characters/driver.webp', 'characters/zebra.webp', 'characters/dolphin.webp',
+      'characters/unicorn.webp', 'characters/lion.webp', 'characters/elephant.webp', 'characters/cow.webp',
+      'props/flower.webp', 'props/letter.webp', 'props/shell.webp', 'props/ball.webp', 'props/moon.webp',
+      'props/star_sticker.webp',
+      'backgrounds/home_portrait.webp', 'backgrounds/home_landscape.webp',
+    ];
+    await cache.addAll(artCore.map((name) => './assets/art/' + name));
     await self.skipWaiting();
   })());
 });

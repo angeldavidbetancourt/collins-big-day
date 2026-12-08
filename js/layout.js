@@ -37,13 +37,13 @@ export function layoutCast(n, stageW, stageH) {
   };
   let rows = 1;
   let cols = n;
-  let sprite = Math.min(112, perRow(n), Math.floor(availH * 0.7));
+  let sprite = Math.min(200, perRow(n), Math.floor(availH * 0.62));
   if (n > 1 && sprite < 64) {
     rows = 2;
     cols = Math.ceil(n / 2);
     const byW = perRow(cols);
     const byH = Math.floor((availH - gap) / 2);
-    sprite = Math.min(112, byW, byH);
+    sprite = Math.min(200, byW, byH);
   }
   if (sprite < 64) sprite = 64;
 
@@ -155,8 +155,7 @@ const FINDS = {
     { id: 'shell', line: 'find_shell', label: 'Shell', fx: 0.74, fy: 0.78 },
   ],
   meadow: [
-    { id: 'cat', line: 'w_cat', label: 'Cat', fx: 0.78, fy: 0.8 },
-    { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.1, fy: 0.78 },
+    { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.5, fy: 0.88 },
   ],
   play: [
     { id: 'ball', line: 'find_ball', label: 'Ball', fx: 0.22, fy: 0.78 },

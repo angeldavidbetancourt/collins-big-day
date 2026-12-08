@@ -82,6 +82,7 @@ async function settle(page, area) {
     const overlay = [...document.querySelectorAll('.overlay')].find((el) => !el.hidden);
     if (overlay) overlay.hidden = true;
     document.getElementById('count-layer').hidden = true;
+    if (window.__collins.prepare) await window.__collins.prepare(name);
     window.__collins.enter(name, true);
   }, area);
   await page.waitForTimeout(40);
@@ -166,7 +167,7 @@ for (const vp of VIEWPORTS) {
     errors.push(`${vp.name} console ${text}`);
   });
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__collins);
+  await page.waitForFunction(() => window.__collins && window.__collins.artReady);
   const dayProblems = await page.evaluate(() => {
     const problems = [];
     const tiles = [...document.querySelectorAll('#daypath .day')];
@@ -186,7 +187,8 @@ for (const vp of VIEWPORTS) {
   for (const area of AREAS) {
     const sceneErrorsBefore = errors.length;
     await settle(page, area);
-    const before = await page.evaluate((name) => {
+    const before = await page.evaluate(async (name) => {
+      if (window.__collins.prepare) await window.__collins.prepare(name);
       window.__collins.enter(name, true);
       return window.__collins.inspect();
     }, area);
@@ -228,7 +230,8 @@ for (const vp of VIEWPORTS) {
     if (snap.overlay && !snap.overlayHasButton) findings.push(`${vp.name} ${area} stuck on ${snap.overlay} with no button`);
 
     await settle(page, area);
-    const after = await page.evaluate((name) => {
+    const after = await page.evaluate(async (name) => {
+      if (window.__collins.prepare) await window.__collins.prepare(name);
       window.__collins.enter(name, true);
       return window.__collins.inspect();
     }, area);
