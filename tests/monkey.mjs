@@ -23,7 +23,7 @@ const AREAS = ['home', 'bus', 'school', 'cave', 'meadow', 'play', 'night'];
 const NEED = {
   home: ['collins', 'zebra', 'mia'],
   bus: ['collins', 'driver', 'unicorn'],
-  school: ['collins', 'unicorn', 'mia', 'sam'],
+  school: ['collins', 'unicorn', 'mia', 'sam', 'teacher'],
   cave: ['collins', 'dolphin', 'elephant', 'unicorn', 'lion'],
   meadow: ['collins', 'zebra', 'jo', 'rio'],
   play: ['collins', 'mia', 'sam', 'jo'],

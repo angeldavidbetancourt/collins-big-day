@@ -1,7 +1,7 @@
 /** Top-down toy world. One connected map per place, camera, collision, and y-sorted props. */
 
 import { drawCharacter } from './art.js';
-import { drawKit, drawKitGround, kitHas } from './kit.js';
+import { drawKit, drawKitGround, kitHas, propVisual } from './kit.js';
 
 const HOME = [
   'hhhhhhhhhhhhhhhhhhhhhh',
@@ -43,7 +43,7 @@ const HOME_PROPS = [
   { name: 'fence_straight', x: 15.2, y: 7.2, footprint: { w: 1.5, h: 0.28 }, blocks: true },
   { name: 'path_stone', x: 5.5, y: 7.4, footprint: { w: 0.4, h: 0.3 }, blocks: false },
   { name: 'path_stone', x: 5.5, y: 8.6, footprint: { w: 0.4, h: 0.3 }, blocks: false },
-  { name: 'bus_stop', x: 8.4, y: 9.15, footprint: { w: 0.5, h: 0.4 }, blocks: false },
+  { name: 'bus_stop', x: 8.15, y: 9.55, footprint: { w: 0.5, h: 0.4 }, blocks: false },
   { name: 'car', x: 12.4, y: 11.65, footprint: { w: 1.4, h: 0.7 }, blocks: true },
   { name: 'house', x: 5.0, y: 6.15, footprint: { w: 4.2, h: 0.4 }, blocks: false },
   { name: 'tree_blossom', x: 8.6, y: 4.4, footprint: { w: 0.9, h: 0.45 }, blocks: true },
@@ -58,89 +58,87 @@ const HOME_PROPS = [
 ];
 
 const BUS = [
-  'WWWWWWWWWWWWWWWW',
-  'WNNNNNNNNNNNNNNW',
-  'WSSSSSS..SSSSSSW',
-  'WSSSSSS..SSSSSSW',
-  'WSSSSSS..SSSSSSW',
-  'W..............W',
-  'W..............W',
-  'WSSSSSS..SSSSSSW',
-  'W......DD......W',
-  'WWWWWWWWWWWWWWWW',
+  'WWWWWWWWWW',
+  'WNNNNNNNNN',
+  'WNNNNNNNNN',
+  'W........W',
+  'WSo....oSW',
+  'W........W',
+  'WSo....oSW',
+  'W........W',
+  'WSo....oSW',
+  'W...DD...W',
+  'WWWWWWWWWW',
 ];
 
 const BUS_PROPS = [
-  { name: 'bench', x: 3.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
-  { name: 'bench', x: 5.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
-  { name: 'bench', x: 11.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
-  { name: 'bench', x: 13.2, y: 2.7, footprint: { w: 1.2, h: 0.45 }, blocks: true },
-  { name: 'bench', x: 3.2, y: 4.2, footprint: { w: 1.2, h: 0.45 }, blocks: true },
-  { name: 'bench', x: 12.4, y: 4.2, footprint: { w: 1.2, h: 0.45 }, blocks: true },
-  { name: 'bench', id: 'seat', x: 10.2, y: 5.6, footprint: { w: 0.9, h: 0.4 }, blocks: false, line: 's_sit', label: 'Seat' },
+  { name: 'bus_wall_windows', x: 4.5, y: 2.15, footprint: { w: 5.2, h: 0.4 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 1.55, y: 4.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 7.55, y: 4.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true, flip: true },
+  { name: 'bus_bench', x: 1.55, y: 6.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 7.55, y: 6.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true, flip: true },
+  { name: 'bus_bench', x: 1.55, y: 8.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 7.55, y: 8.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true, flip: true },
+  { name: 'bus_driver_seat', x: 4.5, y: 3.25, footprint: { w: 1.4, h: 0.5 }, blocks: false, seat: true },
+  { name: 'bus_door', x: 4.5, y: 9.55, footprint: { w: 1.1, h: 0.45 }, blocks: false, seat: true },
+  { name: 'bus_handrail_bell', x: 3.15, y: 8.7, footprint: { w: 0.35, h: 0.3 }, blocks: false, seat: true },
+  { name: 'bench', id: 'seat', x: 2.5, y: 6.75, footprint: { w: 0.5, h: 0.3 }, blocks: false, seat: true, line: 's_sit', label: 'Seat' },
 ];
 
 const SCHOOL = [
-  'tttttttttttttttttttt',
-  '....................',
-  '....WWWWWWWWWWWW....',
-  '....WiiiiiiiiiiW....',
-  '....WiiiiiiiiiiW....',
-  '....WWWWWDWWWWWW....',
-  '.........p..........',
-  '.........p..........',
-  '....................',
-  '....................',
-  ',,,,,,,,,,,,,,,,,,,,',
-  '....................',
-  'tttttttttttttttttttt',
-  '....................',
+  'WWWWWWWW',
+  '........',
+  '........',
+  '........',
+  '........',
+  '........',
+  '........',
+  '...DD...',
+  '........',
+  'WWWWWWWW',
 ];
 
 const SCHOOL_PROPS = [
-  { name: 'school_building', x: 9.2, y: 6.05, footprint: { w: 6.5, h: 0.6 }, blocks: false },
-  { name: 'hedge', x: 5.2, y: 6.7, footprint: { w: 1.4, h: 0.35 }, blocks: true },
-  { name: 'hedge', x: 13.2, y: 6.7, footprint: { w: 1.4, h: 0.35 }, blocks: true },
-  { name: 'tree_round', x: 1.4, y: 1.6, footprint: { w: 0.8, h: 0.45 }, blocks: true },
-  { name: 'tree_round', x: 17.6, y: 1.5, footprint: { w: 0.85, h: 0.5 }, blocks: true },
-  { name: 'bush', x: 2.2, y: 8.4, footprint: { w: 0.6, h: 0.35 }, blocks: true },
-  { name: 'bush', x: 16.4, y: 8.2, footprint: { w: 0.6, h: 0.35 }, blocks: true },
-  { name: 'flower_bed', x: 4.2, y: 10.5, footprint: { w: 0.8, h: 0.4 }, blocks: false, line: 'find_flower', label: 'Flower', id: 'flower' },
-  { name: 'path_stone', x: 9.5, y: 6.5, footprint: { w: 0.4, h: 0.3 }, blocks: false },
-  { name: 'path_stone', x: 9.5, y: 7.6, footprint: { w: 0.4, h: 0.3 }, blocks: false },
-  { name: 'crystal', id: 'cave-door', x: 10.6, y: 6.95, footprint: { w: 0.5, h: 0.4 }, blocks: false, line: 'u_magic', label: 'Magic door' },
+  { name: 'hall_cubby_wall', x: 3.7, y: 1.15, footprint: { w: 6.2, h: 0.35 }, blocks: false, seat: true },
+  { name: 'coat_hooks', x: 1.6, y: 1.35, footprint: { w: 1.4, h: 0.3 }, blocks: false, seat: true },
+  { name: 'rainbow_rug', x: 3.8, y: 4.6, footprint: { w: 2.4, h: 1.2 }, blocks: false, decal: true },
+  { name: 'cave_door', id: 'cave-door', x: 3.8, y: 7.7, footprint: { w: 1.2, h: 0.45 }, blocks: false, seat: true, glow: true, line: 'u_magic', label: 'Magic door' },
 ];
 
 const CAVE = [
   'tttttttttttttttttttt',
   '....................',
   '~~~~............~~~~',
-  '~~~~.....p......~~~~',
-  '~~.......p........~~',
-  '.........p..........',
-  '....................',
-  '....................',
-  '....................',
-  ',,,,,,,,,pp,,,,,,,,,',
-  '....................',
-  '~~................~~',
+  '~~~~..p.........~~~~',
+  '~~....p...........~~',
+  '.....p.pp...........',
+  '........p...........',
+  '.......p.p..........',
+  '......p...p.........',
+  '.....p....pp,,,,,,,,',
+  '....p...............',
+  '~~.p..............~~',
   '....................',
   'tttttttttttttttttttt',
 ];
 
 const CAVE_PROPS = [
-  { name: 'pool', x: 6.4, y: 3.4, footprint: { w: 1.8, h: 1.2 }, blocks: true },
-  { name: 'pool', x: 12.6, y: 3.6, footprint: { w: 1.7, h: 1.1 }, blocks: true },
-  { name: 'coral', x: 6.2, y: 6.2, footprint: { w: 0.6, h: 0.4 }, blocks: true },
-  { name: 'coral', x: 12.4, y: 6.4, footprint: { w: 0.6, h: 0.4 }, blocks: true },
-  { name: 'crystal', x: 7.4, y: 5.4, footprint: { w: 0.4, h: 0.35 }, blocks: true, line: 'c_sparkle', label: 'Crystal', id: 'crystal' },
-  { name: 'crystal', x: 11.6, y: 10.2, footprint: { w: 0.4, h: 0.35 }, blocks: false },
-  { name: 'shell', x: 7.2, y: 10.3, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'find_shell', label: 'Shell', id: 'shell' },
-  { name: 'shell', x: 12.2, y: 9.4, footprint: { w: 0.4, h: 0.3 }, blocks: false },
-  { name: 'rock', x: 5.6, y: 6.8, footprint: { w: 0.5, h: 0.35 }, blocks: true },
-  { name: 'rock', x: 13.2, y: 7.2, footprint: { w: 0.55, h: 0.35 }, blocks: true },
-  { name: 'path_stone', x: 9.5, y: 5.6, footprint: { w: 0.35, h: 0.25 }, blocks: false },
-  { name: 'path_stone', x: 9.5, y: 7.4, footprint: { w: 0.35, h: 0.25 }, blocks: false },
+  { name: 'cave_arch', x: 9.2, y: 2.6, footprint: { w: 2.4, h: 0.5 }, blocks: true },
+  { name: 'pool', x: 5.6, y: 3.5, footprint: { w: 1.8, h: 1.2 }, blocks: true },
+  { name: 'pool', x: 13.2, y: 3.6, footprint: { w: 1.7, h: 1.1 }, blocks: true },
+  { name: 'seaweed_a', x: 4.2, y: 4.6, footprint: { w: 0.5, h: 0.35 }, blocks: true },
+  { name: 'seaweed_b', x: 14.4, y: 4.8, footprint: { w: 0.5, h: 0.35 }, blocks: true },
+  { name: 'seaweed_c', x: 14.6, y: 8.4, footprint: { w: 0.5, h: 0.35 }, blocks: false },
+  { name: 'starfish_a', x: 6.8, y: 5.2, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
+  { name: 'starfish_b', x: 12.2, y: 8.8, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
+  { name: 'starfish_c', x: 5.2, y: 9.2, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
+  { name: 'coral', x: 6.4, y: 7.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
+  { name: 'coral', x: 12.6, y: 6.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
+  { name: 'crystal', x: 7.2, y: 5.6, footprint: { w: 0.4, h: 0.35 }, blocks: true, line: 'c_sparkle', label: 'Crystal', id: 'crystal' },
+  { name: 'crystal', x: 12.4, y: 9.6, footprint: { w: 0.4, h: 0.35 }, blocks: false },
+  { name: 'shell', x: 6.6, y: 9.8, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'find_shell', label: 'Shell', id: 'shell' },
+  { name: 'mermaid_rock_seat', x: 9.6, y: 10.35, footprint: { w: 1.4, h: 0.6 }, blocks: true },
+  { name: 'mermaid', id: 'mermaid', x: 9.6, y: 10.55, footprint: { w: 0.6, h: 0.4 }, blocks: false, line: 'm_hi', label: 'Mermaid' },
 ];
 
 const MEADOW = [
@@ -148,12 +146,12 @@ const MEADOW = [
   '....................',
   '....................',
   '..............~~~~..',
-  '..............~~~~..',
+  '...........p..~~~~..',
+  '..........p.........',
+  '.........p..........',
   '........p...........',
-  '........p...........',
-  '....................',
-  '....................',
-  ',,,,,,,,,,,,,,,,,,,,',
+  '.......p............',
+  ',,,,,,p,,,,,,,,,,,,,',
   '....................',
   '....................',
   'tttttttttttttttttttt',
@@ -180,12 +178,12 @@ const PLAY = [
   'tttttttttttttttttttt',
   '....................',
   '....................',
-  '........p...........',
-  '........p...........',
-  '....................',
-  '....................',
-  '....................',
-  '....................',
+  '.....p..............',
+  '......p.............',
+  '.......p............',
+  '........pp..........',
+  '..........p.........',
+  '...........p........',
   ',,,,,,,,,,,,,,,,,,,,',
   '....................',
   '....................',
@@ -248,8 +246,8 @@ export const ACTOR_TILES = 1.2;
 export const MAPS = {
   home: { rows: HOME, props: HOME_PROPS, plaza: { c: 6, r: 8 }, skin: 'day' },
   night: { rows: HOME, props: NIGHT_YARD, plaza: { c: 6, r: 8 }, skin: 'night' },
-  bus: { rows: BUS, props: BUS_PROPS, plaza: { c: 8, r: 5 }, skin: 'bus' },
-  school: { rows: SCHOOL, props: SCHOOL_PROPS, plaza: { c: 9, r: 9 }, skin: 'school' },
+  bus: { rows: BUS, props: BUS_PROPS, plaza: { c: 4, r: 7 }, skin: 'bus' },
+  school: { rows: SCHOOL, props: SCHOOL_PROPS, plaza: { c: 3, r: 5 }, skin: 'school' },
   cave: { rows: CAVE, props: CAVE_PROPS, plaza: { c: 9, r: 8 }, skin: 'cave' },
   meadow: { rows: MEADOW, props: MEADOW_PROPS, plaza: { c: 8, r: 8 }, skin: 'meadow' },
   play: { rows: PLAY, props: PLAY_PROPS, plaza: { c: 8, r: 8 }, skin: 'play' },
@@ -267,8 +265,8 @@ const MARKERS = {
     bus: { c: 10, r: 10 },
     yard: { c: 12, r: 8 },
   },
-  bus: { exit: { c: 7, r: 8 } },
-  school: { exit: { c: 10, r: 7 } },
+  bus: { exit: { c: 4, r: 9 } },
+  school: { exit: { c: 3, r: 7 } },
   cave: { exit: { c: 9, r: 11 } },
   meadow: { exit: { c: 8, r: 11 } },
   play: { exit: { c: 8, r: 11 } },
@@ -344,23 +342,146 @@ function clamp(n, a, b) {
   return Math.max(a, Math.min(b, n));
 }
 
-/** Place the cast in a row that fits the stage, each about 1.2 tiles tall. */
-export function planParty(area, n, vw, vh) {
-  const m = metricsFor(area, vw, vh);
-  const sprite = Math.max(64, m.actor);
+/** Where each friend stands, in tile feet, when the screen is tall enough to show them apart. */
+const SPREAD = {
+  home: [
+    { x: 4.7, y: 8.7 },
+    { x: 6.35, y: 9.2 },
+    { x: 3.15, y: 8.05 },
+  ],
+  bus: [
+    { x: 4.6, y: 7.6 },
+    { x: 4.6, y: 4.15 },
+    { x: 2.5, y: 7.25 },
+  ],
+  school: [
+    { x: 3.4, y: 5.3 },
+    { x: 5.5, y: 4.5 },
+    { x: 1.8, y: 6.15 },
+    { x: 5.7, y: 6.2 },
+    { x: 2.1, y: 4.15 },
+  ],
+  cave: [
+    { x: 7.2, y: 8.7 },
+    { x: 6.3, y: 6.05 },
+    { x: 8.7, y: 7.15 },
+    { x: 11.5, y: 6.15 },
+    { x: 11.6, y: 8.55 },
+  ],
+  meadow: [
+    { x: 7.6, y: 8.75 },
+    { x: 10.8, y: 7.5 },
+    { x: 5.6, y: 7.4 },
+    { x: 11.2, y: 9.2 },
+  ],
+  play: [
+    { x: 7.8, y: 8.75 },
+    { x: 5.6, y: 8.3 },
+    { x: 10.6, y: 7.6 },
+    { x: 9.5, y: 9.6 },
+  ],
+  night: [
+    { x: 5.15, y: 8.7 },
+    { x: 7.15, y: 9.25 },
+  ],
+};
+
+function rectsOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/** The body of a standing character, in world pixels. Tall props must miss this box. */
+export function actorBody(wx, wy, tile) {
+  const h = tile * 1.35;
+  const w = tile * 0.72;
+  return { x: wx - w / 2, y: wy - h, w, h };
+}
+
+export function propSpriteRect(prop, tile, area) {
+  const vis = propVisual(prop.name, area);
+  const fx = prop.x * tile;
+  const fy = prop.y * tile;
+  if (!vis) {
+    const w = ((prop.footprint && prop.footprint.w) || 0.8) * tile;
+    const h = ((prop.footprint && prop.footprint.h) || 0.5) * tile;
+    return { x: fx - w / 2, y: fy - h, w, h, foot: fy };
+  }
+  const w = vis.w * tile;
+  const h = vis.h * tile;
+  return { x: fx - w * vis.ax, y: fy - h * vis.ay, w, h, foot: fy };
+}
+
+/** A prop whose picture covers her body and draws in front of her feet. */
+export function spriteBlocked(area, wx, wy, tile) {
+  const body = actorBody(wx, wy, tile);
+  for (const prop of propsFor(area)) {
+    if (prop.seat || prop.decal) continue;
+    const rect = propSpriteRect(prop, tile, area);
+    if (rect.h < tile * 0.9) continue;
+    if (rectsOverlap(body, rect)) return prop;
+  }
+  return null;
+}
+
+function onStage(wx, wy, cam, m, sprite) {
+  const sx = wx - cam.x;
+  const sy = wy - cam.y;
+  return sx - sprite / 2 >= 2 && sx + sprite / 2 <= m.vw - 2 && sy - sprite >= 2 && sy <= m.vh - 2;
+}
+
+function clearFeet(area, wx, wy, tile, m, cam, sprite, taken) {
+  const flags = { doorOpen: true };
+  const free = (x, y) => !taken.some((p) => Math.abs(p.wx - x) < sprite * 1.05 && Math.abs(p.wy - y) < sprite * 1.05);
+  const ok = (x, y) => {
+    const cell = tileOf(x, y, tile);
+    if (isBlocked(area, cell.c, cell.r, flags)) return false;
+    if (!onStage(x, y, cam, m, sprite)) return false;
+    if (spriteBlocked(area, x, y, tile)) return false;
+    if (!free(x, y)) return false;
+    return true;
+  };
+  if (ok(wx, wy)) return { wx, wy };
+  const step = tile * 0.4;
+  for (let ring = 1; ring <= 10; ring++) {
+    for (let k = 0; k < 10; k++) {
+      const ang = (k / 10) * Math.PI * 2 + ring;
+      const x = wx + Math.cos(ang) * step * ring;
+      const y = wy + Math.sin(ang) * step * ring * 0.65;
+      if (ok(x, y)) return { wx: x, wy: y };
+    }
+  }
+  return { wx, wy };
+}
+
+function spreadFrame(area, n, m, sprite) {
+  const spots = (SPREAD[area] || []).slice(0, n);
+  if (spots.length < n) return null;
+  const pts = spots.map((s) => ({ wx: s.x * m.tile, wy: s.y * m.tile }));
+  const minX = Math.min(...pts.map((p) => p.wx));
+  const maxX = Math.max(...pts.map((p) => p.wx));
+  const minY = Math.min(...pts.map((p) => p.wy - sprite));
+  const maxY = Math.max(...pts.map((p) => p.wy));
+  if (maxX - minX + sprite > m.vw - 8 || maxY - minY > m.vh - 8) return null;
+  const rx = axisClamp(m.mapW, m.vw);
+  const ry = axisClamp(m.mapH, m.vh);
+  const cam = {
+    x: clamp((minX + maxX) / 2 - m.vw / 2, rx.min, rx.max),
+    y: clamp((minY + maxY) / 2 - m.vh / 2, ry.min, ry.max),
+  };
+  if (pts.some((p) => !onStage(p.wx, p.wy, cam, m, sprite))) return null;
+  return { cam, pts };
+}
+
+function rowFrame(area, n, m, sprite) {
   const gap = 8;
   const total = n * sprite + (n - 1) * gap;
-  const x0 = Math.max(4, (vw - total) / 2) + sprite / 2;
-  const y = Math.max(sprite + 4, Math.min(vh - 8, vh * 0.62));
+  const left = Math.max(4, (m.vw - total) / 2);
+  const y = Math.max(sprite + 4, Math.min(m.vh - 8, m.vh * 0.62));
   const slots = [];
-  for (let i = 0; i < n; i++) {
-    slots.push({ x: x0 + i * (sprite + gap), y, w: sprite, h: sprite });
-  }
+  for (let i = 0; i < n; i++) slots.push({ x: left + sprite / 2 + i * (sprite + gap), y });
   let cx = 0;
-  let cy = 0;
-  for (const s of slots) { cx += s.x; cy += s.y; }
+  for (const s of slots) cx += s.x;
   cx /= n;
-  cy /= n;
   const plaza = MAPS[area].plaza;
   const ox = (plaza.c + 0.5) * m.tile;
   const oy = (plaza.r + 0.72) * m.tile;
@@ -368,15 +489,25 @@ export function planParty(area, n, vw, vh) {
   const ry = axisClamp(m.mapH, m.vh);
   const cam = {
     x: clamp(ox - cx, rx.min, rx.max),
-    y: clamp(oy - cy, ry.min, ry.max),
+    y: clamp(oy - y, ry.min, ry.max),
   };
-  const actors = slots.map((s) => {
-    const wx = s.x + cam.x;
-    const wy = s.y + cam.y;
-    const cell = tileOf(wx, wy, m.tile);
+  return { cam, pts: slots.map((s) => ({ wx: s.x + cam.x, wy: s.y + cam.y })) };
+}
+
+/** Place the cast on walkable ground, clear of tall prop pictures. */
+export function planParty(area, n, vw, vh) {
+  const m = metricsFor(area, vw, vh);
+  const sprite = Math.max(64, m.actor);
+  const framed = spreadFrame(area, n, m, sprite) || rowFrame(area, n, m, sprite);
+  const cam = framed.cam;
+  const taken = [];
+  const actors = framed.pts.map((p) => {
+    const spot = clearFeet(area, p.wx, p.wy, m.tile, m, cam, sprite, taken);
+    taken.push(spot);
+    const cell = tileOf(spot.wx, spot.wy, m.tile);
     return {
-      wx, wy, w: s.w, h: s.h,
-      sx: s.x, sy: s.y,
+      wx: spot.wx, wy: spot.wy, w: sprite, h: sprite,
+      sx: spot.wx - cam.x, sy: spot.wy - cam.y,
       col: cell.c, row: cell.r, ch: tileChar(area, cell.c, cell.r),
     };
   });
@@ -686,7 +817,19 @@ function drawMapProp(ctx, prop, m, t, calm, area) {
   const y = prop.y * m.tile;
   const s = m.tile * 0.95;
   const name = prop.name === 'tree' ? 'tree_round' : prop.name === 'fence' ? 'fence_straight' : prop.name === 'flowers' ? 'flower_bed' : prop.name;
-  if (drawKit(ctx, name, x, y, m.tile, area)) return;
+  if (drawKit(ctx, name, x, y, m.tile, area, { flip: !!prop.flip })) {
+    if (prop.glow) {
+      const pulse = calm ? 0.35 : 0.28 + 0.12 * Math.sin(t * 2);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#b7f0ff';
+      ctx.beginPath();
+      ctx.ellipse(x, y - m.tile * 0.7, m.tile * 0.7, m.tile * 0.9, 0, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+    return;
+  }
   if (!kitHas(name, area) && kitHas('blob_shadow')) drawKit(ctx, 'blob_shadow', x, y, m.tile, area);
   if (name === 'tree_round') drawTree(ctx, x, y, s * (0.85 + (prop.x % 1) * 0.2), t, calm);
   else if (name === 'bush') drawBush(ctx, x, y, s * 0.7);
@@ -1079,7 +1222,7 @@ export function propSpots(area, m, flags) {
       const y = (r + 0.7) * m.tile;
       if (ch === 'm') spots.push({ id: 'mail', x, y, line: 'find_letter', label: 'Mailbox', kind: 'mail' });
       if (ch === 'c') spots.push({ id: 'cat', x, y, line: 'w_cat', label: 'Cat', kind: 'cat' });
-      if (ch === ',' || ch === 'o') {
+      if ((ch === ',' || ch === 'o') && area !== 'bus') {
         const shell = area === 'cave';
         const ball = area === 'play';
         spots.push({
@@ -1166,6 +1309,105 @@ function drawPropArt(ctx, spot, t, calm) {
   }
 }
 
+function drawGodrays(ctx, m, calm) {
+  if (!kitHas('godrays')) return;
+  const img = propVisual('godrays');
+  ctx.save();
+  ctx.globalAlpha = calm ? 0.65 : 0.75;
+  const w = (img ? img.w : 4) * m.tile;
+  const h = (img ? img.h : 4) * m.tile;
+  for (let y = 0; y < m.mapH; y += h * 0.85) {
+    for (let x = 0; x < m.mapW; x += w * 0.85) {
+      if (!drawKit(ctx, 'godrays', x, y, m.tile, 'cave')) break;
+    }
+  }
+  ctx.restore();
+}
+
+function drawBusWindow(ctx, m, t, calm) {
+  const rows = MAPS.bus.rows;
+  let r0 = -1;
+  let r1 = -1;
+  for (let r = 0; r < rows.length; r++) {
+    if (rows[r].includes('N')) {
+      if (r0 < 0) r0 = r;
+      r1 = r;
+    }
+  }
+  if (r0 < 0) return;
+  const x = m.tile * 0.15;
+  const y = r0 * m.tile;
+  const w = m.mapW - m.tile * 0.3;
+  const h = (r1 - r0 + 1) * m.tile;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  const scroll = calm ? 40 : t * 28;
+  ctx.fillStyle = '#8ec8ef';
+  ctx.fillRect(x, y, w, h * 0.42);
+  ctx.fillStyle = '#7dce6b';
+  ctx.fillRect(x, y + h * 0.42, w, h * 0.58);
+  ctx.fillStyle = '#5d6778';
+  ctx.fillRect(x, y + h * 0.62, w, h * 0.12);
+  for (let i = 0; i < 5; i++) {
+    const px = x + ((i * w * 0.55 - scroll) % (w + 80)) - 20;
+    ctx.fillStyle = '#2f8f4e';
+    ctx.beginPath();
+    ctx.moveTo(px, y + h * 0.62);
+    ctx.lineTo(px + 18, y + h * 0.28);
+    ctx.lineTo(px + 36, y + h * 0.62);
+    ctx.fill();
+    ctx.fillStyle = '#e7d3a4';
+    ctx.fillRect(px + 46, y + h * 0.4, 28, h * 0.22);
+    ctx.fillStyle = '#d4654a';
+    ctx.beginPath();
+    ctx.moveTo(px + 42, y + h * 0.42);
+    ctx.lineTo(px + 60, y + h * 0.28);
+    ctx.lineTo(px + 78, y + h * 0.42);
+    ctx.fill();
+  }
+  for (let i = 0; i < 3; i++) {
+    const px = x + ((i * w * 0.7 - scroll * 1.3) % (w + 90));
+    drawCharacter(ctx, 'cow', px, y + h * 0.78, Math.min(m.tile * 0.9, h * 0.55), { t, reduced: calm, mood: 'happy' });
+  }
+  ctx.restore();
+}
+
+function drawCaveLife(ctx, area, m, t, calm) {
+  ctx.save();
+  for (const prop of propsFor(area)) {
+    if (prop.name !== 'pool' && prop.name !== 'crystal') continue;
+    const x = prop.x * m.tile;
+    const y = prop.y * m.tile;
+    if (prop.name === 'pool') {
+      const pulse = calm ? 0.35 : (t * 0.7) % 1;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 - pulse * 0.2})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y - 6, m.tile * (0.35 + pulse * 0.55), m.tile * (0.18 + pulse * 0.22), 0, 0, 7);
+      ctx.stroke();
+    } else {
+      const glow = calm ? 0.22 : 0.16 + 0.12 * Math.sin(t * 1.4 + prop.x);
+      ctx.fillStyle = `rgba(190, 230, 255, ${glow})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y - m.tile * 0.7, m.tile * 0.55, m.tile * 0.85, 0, 0, 7);
+      ctx.fill();
+    }
+  }
+  const bubbles = calm ? 4 : 7;
+  for (let i = 0; i < bubbles; i++) {
+    const rise = calm ? 0.4 : (t * 0.15 + i * 0.17) % 1;
+    const x = m.tile * (4 + (i * 2.3) % 12);
+    const y = m.tile * (10 - rise * 7);
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.35 * (1 - rise)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 3 + (i % 3), 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function drawWorld(ctx, spec) {
   const { area, cam, metrics: m, t, calm, flags, actors, guide } = spec;
   const skin = skinOf(area);
@@ -1204,29 +1446,20 @@ export function drawWorld(ctx, spec) {
       ctx.fillStyle = 'rgba(255,255,255,.8)';
     }
   }
+  if (skin === 'bus' && !calm) ctx.translate(0, Math.sin(t * 1.3) * 2.2);
   drawGround(ctx, area, m, t, calm);
+  if (area === 'school' && kitHas('hall_floor')) {
+    ctx.fillStyle = '#c9d7b4';
+    ctx.fillRect(0, 0, m.mapW, m.tile * 0.95);
+  }
   drawWalk(ctx, area, m);
   const props = drawTreeProps(area, m, t, calm);
   const building = area === 'school' ? 'school_building' : area === 'night' ? 'house_night' : 'house';
-  if ((area === 'home' || area === 'night' || area === 'school') && !kitHas(building, area)) {
+  if ((area === 'home' || area === 'night' || (area === 'school' && !kitHas('hall_floor'))) && !kitHas(building, area)) {
     const b = houseBounds(area, m);
     if (b) props.push({ sort: b.y + m.tile, draw: (c) => drawHouse(c, area, m, t, calm, flags) });
   }
-  if (skin === 'cave') {
-    ctx.save();
-    ctx.globalAlpha = calm ? 0.05 : 0.08;
-    ctx.fillStyle = '#fff6d2';
-    for (let i = 0; i < 3; i++) {
-      const x = m.tile * (3 + i * 5.4);
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x + m.tile * 0.8, m.mapH);
-      ctx.lineTo(x + m.tile * 1.8, m.mapH);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-  }
+  if (skin === 'cave') drawCaveLife(ctx, area, m, t, calm);
   const drawnIds = new Set(propsFor(area).map((p) => p.id || p.name));
   for (const spot of propSpots(area, m, flags)) {
     if (drawnIds.has(spot.id) || spot.kind === 'cow') continue;
@@ -1240,23 +1473,8 @@ export function drawWorld(ctx, spec) {
   }
   if (skin === 'bus') {
     props.push({
-      sort: m.tile * 1.15,
-      draw: (ctx2) => {
-        const y = m.tile * 1.15;
-        ctx2.save();
-        ctx2.beginPath();
-        ctx2.rect(m.tile * 0.8, y - m.tile * 0.55, m.mapW - m.tile * 1.6, m.tile * 0.7);
-        ctx2.clip();
-        ctx2.fillStyle = '#9ed4f4';
-        ctx2.fillRect(0, y - m.tile * 0.55, m.mapW, m.tile * 0.28);
-        ctx2.fillStyle = '#8ed67c';
-        ctx2.fillRect(0, y - m.tile * 0.28, m.mapW, m.tile * 0.5);
-        for (let i = 0; i < 3; i++) {
-          const x = ((i * m.tile * 4.2 + (calm ? 40 : t * 22)) % (m.mapW + m.tile)) - m.tile * 0.2;
-          drawCharacter(ctx2, 'cow', x, y + 4, m.tile * 0.55, { t, reduced: calm, mood: 'happy' });
-        }
-        ctx2.restore();
-      },
+      sort: m.tile * 0.2,
+      draw: (ctx2) => drawBusWindow(ctx2, m, t, calm),
     });
   }
   const rows = MAPS[area].rows;
@@ -1294,6 +1512,7 @@ export function drawWorld(ctx, spec) {
   for (const a of actors || []) props.push({ sort: a.y, draw: a.draw });
   props.sort((p, q) => p.sort - q.sort);
   for (const p of props) p.draw(ctx);
+  if (skin === 'cave') drawGodrays(ctx, m, calm);
   if (guide) {
     const pulse = calm ? 0.45 : 0.35 + 0.25 * Math.sin(t * 3);
     ctx.fillStyle = `rgba(255, 214, 90, ${pulse})`;

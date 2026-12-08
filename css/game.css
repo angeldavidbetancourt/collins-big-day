@@ -86,12 +86,17 @@ body[data-mode="shells"] #joy { visibility: hidden; }
   z-index: 9;
   top: 8px;
   right: 8px;
-  display: grid;
-  grid-template-columns: 64px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
   pointer-events: none;
 }
-#btn-break { grid-column: 2; }
+#tool-keep, #more-row { display: flex; gap: 6px; pointer-events: none; }
+#more-row[hidden] { display: none; }
+#say-row { display: flex; align-items: center; gap: 8px; }
+#say-row #caption { flex: 1; }
+#btn-activity-show { flex: none; }
 .tool {
   width: 64px;
   height: 64px;
@@ -206,7 +211,8 @@ body[data-mode="shells"] #joy { visibility: hidden; }
   left: 19px;
   top: 19px;
 }
-#dock { min-width: 0; overflow: auto; pointer-events: auto; }
+#dock { min-width: 0; overflow: auto; pointer-events: none; }
+#choices, #steps, #dock button { pointer-events: auto; }
 #steps {
   display: flex;
   gap: 4px;

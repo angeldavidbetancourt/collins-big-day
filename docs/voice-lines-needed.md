@@ -8,8 +8,9 @@ The morning lines are recorded too: `c_pack` "Backpack on!", `c_door` "I open th
 
 | id | speaker | exact text | filename |
 | --- | --- | --- | --- |
-| | | | |
+| m_hi | Mermaid | Hello, friend! The water is calm. | m_hi.mp3 |
+| t_hi | Teacher | Hi, Collins! Come in. | t_hi.mp3 |
 
-0 lines.
+2 lines.
 
 When a new line is added, put it here and in `docs/voice-lines-needed.json` before a recording exists. Same id, same words, every time. Do not rename an id that already has a file.

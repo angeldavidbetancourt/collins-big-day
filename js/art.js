@@ -373,14 +373,25 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
   const posed = sprite('char:' + kind + ':' + facing + ':' + frame) || sprite('char:' + kind + ':' + facing);
   ctx.save();
   ctx.translate(x, y + bob);
+  const sit = o.seated ? sprite('char:' + kind + ':sit') : null;
+  if (sit) {
+    const tile = o.worldTile || s;
+    const dh = tile * (kind === 'collins' ? 1.15 : 1.09);
+    const dw = dh * (sit.width / sit.height);
+    const ay = kind === 'collins' ? 0.62 : 0.96;
+    if (facing === 'left') ctx.scale(-1, 1);
+    ctx.drawImage(sit, -dw / 2, -dh * ay, dw, dh);
+    ctx.restore();
+    return;
+  }
   if (!posed && facing === 'left') ctx.scale(-1, 1);
   else if (!posed && !o.facing && o.dir < 0) ctx.scale(-1, 1);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   const photo = posed || sprite('char:' + kind);
   if (photo) {
-    const VIS = { collins: 1.4, zebra: 1.7, mia: 1.4, bear: 1.5, cat: 0.9, driver: 1.7 };
-    const dh = posed && o.worldTile && VIS[kind] ? o.worldTile * VIS[kind] : s;
+    const VIS = { collins: 1.4, zebra: 1.7, mia: 1.4, bear: 1.5, cat: 0.9, driver: 1.7, teacher: 1.6 };
+    const dh = o.worldTile && VIS[kind] && (posed || kind === 'teacher') ? o.worldTile * VIS[kind] : s;
     const dw = dh * (photo.width / photo.height);
     if (!posed) {
       ctx.fillStyle = 'rgba(40, 28, 20, .22)';

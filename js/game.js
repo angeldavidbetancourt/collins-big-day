@@ -5,7 +5,7 @@ import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
 import { butterfly, busCowSpot, drawBackground, drawCharacter, drawProp, drawWorldFind, nightMoonSpot, setSprite } from './art.js';
 import {
-  critterSpots, drawWorld, findPath, followCam, hasWorld, marker, metricsFor,
+  critterSpots, drawWorld, feetBlocked, findPath, followCam, hasWorld, marker, metricsFor,
   planParty, propSpots, screenToWorld, slide,
 } from './world.js';
 import { loadKitArea, loadKitCharacters } from './kit.js';
@@ -58,7 +58,7 @@ const DAY_ICON = {
 const CAST = {
   home: [['collins', 'collins'], ['zebra', 'zebra'], ['mia', 'mia']],
   bus: [['collins', 'collins'], ['driver', 'driver'], ['unicorn', 'unicorn']],
-  school: [['collins', 'collins'], ['unicorn', 'unicorn'], ['mia', 'mia'], ['sam', 'sam']],
+  school: [['collins', 'collins'], ['unicorn', 'unicorn'], ['mia', 'mia'], ['sam', 'sam'], ['teacher', 'teacher']],
   cave: [['collins', 'collins'], ['dolphin', 'dolphin'], ['elephant', 'elephant'], ['unicorn', 'unicorn'], ['lion', 'lion']],
   meadow: [['collins', 'collins'], ['zebra', 'zebra'], ['jo', 'jo'], ['rio', 'rio']],
   play: [['collins', 'collins'], ['mia', 'mia'], ['sam', 'sam'], ['jo', 'jo']],
@@ -66,7 +66,7 @@ const CAST = {
 };
 const NAMES = {
   collins: 'Collins', zebra: 'Zebra', unicorn: 'Unicorn', dolphin: 'Dolphin', elephant: 'Elephant',
-  lion: 'Lion', driver: 'Bus driver', mia: 'Mia', sam: 'Sam', jo: 'Jo', rio: 'Rio',
+  lion: 'Lion', driver: 'Bus driver', mia: 'Mia', sam: 'Sam', jo: 'Jo', rio: 'Rio', teacher: 'Teacher', mermaid: 'Mermaid',
 };
 const ADD = [
   { q: 'e_math', say: 'c_two', sum: 2 },
@@ -128,7 +128,19 @@ async function say(id, speaker) {
   await audio.speak(id, speaker || (LINES[id] && LINES[id].speaker));
 }
 
-function setDemo(fn) { currentDemo = fn; }
+function setDemo(fn) {
+  currentDemo = fn || null;
+  const b = $('btn-activity-show');
+  if (b) b.hidden = !currentDemo;
+}
+
+function openMore(on) {
+  const row = $('more-row');
+  const btn = $('btn-more');
+  if (!row || !btn) return;
+  row.hidden = !on;
+  btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
 
 async function runDemo() {
   if (!currentDemo || demoing) return;
@@ -299,7 +311,8 @@ function layoutWorld() {
       w: p.w, h: p.h,
       baseX: p.sx, baseY: p.sy, ox: 0, oy: 0,
       dir: old && old.dir ? old.dir : 1,
-      facing: old && old.facing ? old.facing : 'front',
+      facing: old && old.facing ? old.facing : (area === 'bus' && id === 'unicorn' ? 'right' : 'front'),
+      seated: area === 'bus' && (id === 'unicorn' || (old && old.seated)),
       step: 0,
       look: old && old.look ? old.look : { x: 0, y: 0 },
       mood: old ? old.mood : 'happy',
@@ -495,7 +508,7 @@ function actorScreen(a) {
 function overlapsChrome(rect) {
   const stageBox = stage.getBoundingClientRect();
   const box = { x: stageBox.left + rect.x, y: stageBox.top + rect.y, w: rect.w, h: rect.h };
-  for (const el of document.querySelectorAll('#tools .tool, #joy')) {
+  for (const el of document.querySelectorAll('#tools .tool, #btn-activity-show, #joy')) {
     if (el.closest('[hidden]')) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 2) continue;
@@ -760,6 +773,7 @@ const GREET = {
   elephant: ['hello_elephant', 's_help'],
   lion: ['l_hi', 'c_lion'],
   driver: ['d_gm', 'c_hidrv'],
+  teacher: ['t_hi', 'c_hi'],
 };
 
 let actorWait = null;
@@ -790,12 +804,27 @@ async function approach(id) {
   const me = actor('collins');
   if (!who || !worldOn) return;
   const tile = worldMetrics().tile;
-  const side = { unicorn: -1.25, elephant: 1.45, lion: -1.5, jo: -1.2, sam: 1.35, mia: 1.2, dolphin: 1.25, driver: 1.15, zebra: 1.2 }[id] || 1.3;
-  if (me && Math.hypot(who.wx - me.wx, who.wy - me.wy) > tile * 1.6) {
-    who.wx = Math.max(tile, Math.min(worldMetrics().mapW - tile, me.wx + tile * side));
-    who.wy = me.wy;
-    who.facing = side < 0 ? 'right' : 'left';
-    who.dir = side < 0 ? 1 : -1;
+  if (me && Math.hypot(who.wx - me.wx, who.wy - me.wy) > tile * 1.15) {
+    const flags = worldFlags();
+    const options = [
+      { x: who.wx - tile * 0.95, y: who.wy },
+      { x: who.wx + tile * 0.95, y: who.wy },
+      { x: who.wx, y: who.wy + tile * 0.8 },
+      { x: who.wx, y: who.wy - tile * 0.8 },
+    ];
+    const spot = options.find((p) => !feetBlocked(area, p.x, p.y, tile, flags));
+    if (spot) {
+      cameraMode = 'follow';
+      await walkTo('collins', spot);
+      if (area === 'bus' && id === 'unicorn') {
+        me.seated = true;
+        me.facing = 'left';
+      }
+    }
+  }
+  if (me) {
+    who.facing = who.wx < me.wx ? 'right' : 'left';
+    who.dir = who.facing === 'left' ? -1 : 1;
   }
   who.glow = true;
   cameraMode = 'follow';
@@ -1613,6 +1642,8 @@ function enter(next, quiet) {
   away.clear();
   morning = null;
   guideSpot = null;
+  openMore(false);
+  setDemo(null);
   route = [];
   cameraMode = 'fit';
   hideMorningSteps();
@@ -1645,6 +1676,7 @@ function enter(next, quiet) {
 
 function showDone() {
   setMode('done');
+  openMore(true);
   $('praise').hidden = true;
   $('done').hidden = false;
   $('done-line').textContent = lineText('c_done');
@@ -1826,6 +1858,7 @@ function paint(now) {
         moving: (a.id === 'collins' && (joy.dx || joy.dy || route.length || (morning && morning.walkingId === 'collins')))
           || (morning && morning.walkingId === a.id),
         pack: a.id === 'collins' && !!(morning && morning.pack),
+        seated: !!a.seated,
       }),
     }));
     const g = (morning && morning.guide) || guideSpot;
@@ -2136,6 +2169,11 @@ $('btn-replay').addEventListener('click', () => {
   if (last.id) say(last.id, last.speaker);
 });
 $('btn-show').addEventListener('click', () => { audio.unlock(); runDemo(); });
+$('btn-activity-show').addEventListener('click', () => { audio.unlock(); runDemo(); });
+$('btn-more').addEventListener('click', () => {
+  audio.unlock();
+  openMore($('more-row').hidden);
+});
 $('btn-sound').addEventListener('click', () => {
   audio.unlock();
   state.sound = !state.sound;

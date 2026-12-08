@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, findPath, isBlocked, marker, metricsFor, planParty, tileChar } from './world.js';
+import { readFileSync } from 'node:fs';
+import { MAPS, findPath, isBlocked, marker, metricsFor, planParty, spriteBlocked, tileChar } from './world.js';
+import { rememberVisuals } from './kit.js';
 import { boxesOverlap } from './layout.js';
+
+rememberVisuals(JSON.parse(readFileSync(new URL('../assets/art/world/manifest.json', import.meta.url), 'utf8')).assets);
 
 const SIZES = [
   [390, 620],
@@ -13,7 +17,7 @@ const SIZES = [
   [1024, 1000],
   [1180, 700],
 ];
-const COUNTS = { home: 3, bus: 3, school: 4, cave: 5, meadow: 4, play: 4, night: 2 };
+const COUNTS = { home: 3, bus: 3, school: 5, cave: 5, meadow: 4, play: 4, night: 2 };
 
 test('maps are rectangular and markers sit on the right tiles', () => {
   for (const [area, map] of Object.entries(MAPS)) {
@@ -42,6 +46,20 @@ test('the closed door blocks the path out, and the open door lets her through', 
   const open = findPath('home', from.x, from.y, to.x, to.y, m.tile, { doorOpen: true });
   assert.equal(shut.length, 0);
   assert.ok(open.length > 2);
+});
+
+test('standing spots stay clear of tall prop sprites', () => {
+  const problems = [];
+  for (const [area, n] of Object.entries(COUNTS)) {
+    for (const [vw, vh] of SIZES) {
+      const plan = planParty(area, n, vw, vh);
+      plan.actors.forEach((a, i) => {
+        const hit = spriteBlocked(area, a.wx, a.wy, plan.metrics.tile);
+        if (hit) problems.push(`${area} ${vw}x${vh} #${i} under ${hit.name} at ${a.col},${a.row}`);
+      });
+    }
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('every cast fits on stage, uncrossed, on walkable ground', () => {
