@@ -151,6 +151,20 @@ export const LINES = {
   w_tree: { speaker: 'Collins', text: 'Tree!' },
   c_night: { speaker: 'Collins', text: 'Good night.' },
   day_play: { speaker: 'Collins', text: 'The playground.' },
+  day_home_m: { speaker: 'Collins', text: 'Morning at home.' },
+  day_bus: { speaker: 'Collins', text: 'The bus ride.' },
+  day_school: { speaker: 'Collins', text: 'School.' },
+  day_cave: { speaker: 'Collins', text: 'The mermaid cave.' },
+  day_meadow: { speaker: 'Collins', text: 'The rainbow meadow.' },
+  day_night: { speaker: 'Collins', text: 'Home for bedtime.' },
+  next_bus: { speaker: 'Collins', text: 'Next stop: the bus!' },
+  next_school: { speaker: 'Collins', text: 'Next stop: school!' },
+  next_cave: { speaker: 'Collins', text: 'Next stop: the mermaid cave!' },
+  next_meadow: { speaker: 'Collins', text: 'Next stop: the meadow!' },
+  next_play: { speaker: 'Collins', text: 'Next stop: the playground!' },
+  next_night: { speaker: 'Collins', text: 'Next stop: home!' },
+  g_onemore: { speaker: 'Collins', text: 'One more time.' },
+  p_word: { speaker: 'Collins', text: 'You found the word!' },
   g_hug: { speaker: 'Zebra', text: 'I need a hug.' },
   g_willstop: { speaker: 'Sam', text: 'I will stop.' },
 };
@@ -198,12 +212,12 @@ export const SCRIPTS = [
 ];
 
 export const FEELINGS = [
-  { id: 'happy', line: 'f_happy', next: null, praise: 'praise1' },
-  { id: 'sad', line: 'f_sad', next: 'f_hug', praise: 'p_feel' },
-  { id: 'mad', line: 'f_mad', next: 's_break', praise: 'p_feel' },
-  { id: 'scared', line: 'f_scared', next: 'f_help', praise: 'p_feel' },
-  { id: 'tummy', line: 'f_tummy', next: 'f_help', praise: 'p_feel' },
-  { id: 'notgood', line: 'f_notgood', next: 's_break', praise: 'p_feel' },
+  { id: 'happy', line: 'f_happy', next: null, praise: 'p_feel', cue: 'arms' },
+  { id: 'sad', line: 'f_sad', next: 'f_hug', praise: 'p_feel', cue: 'shoulders' },
+  { id: 'mad', line: 'f_mad', next: 's_break', praise: 'p_feel', cue: 'fists' },
+  { id: 'scared', line: 'f_scared', next: 'f_help', praise: 'p_feel', cue: 'hands' },
+  { id: 'tummy', line: 'f_tummy', next: 'f_help', praise: 'p_feel', cue: 'tummy' },
+  { id: 'notgood', line: 'f_notgood', next: 's_break', praise: 'p_feel', cue: 'shoulders' },
 ];
 
 export const DAYS = [

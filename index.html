@@ -53,7 +53,7 @@
       <h2 id="break-line">I need a break.</h2>
       <div id="breath" aria-hidden="true">Breathe</div>
       <p id="break-friend">A friend sits with you.</p>
-      <div id="bubbles"></div>
+      <div id="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <button id="ready" type="button" data-hit data-hit-id="ready" aria-label="I'm ready">I'm ready</button>
     </section>
     <section id="words" class="overlay" hidden>
@@ -68,9 +68,26 @@
     </section>
     <section id="settings" class="overlay" hidden>
       <h2>Grown-up</h2>
+      <p>Play beside her when you can. This is a short game for home. She can leave from any picture on the day map.</p>
       <p id="skill-list"></p>
-      <button class="big" id="btn-reset" type="button" data-hit data-hit-id="reset" aria-label="Hold to start fresh">Hold to start fresh</button>
-      <button class="big" id="settings-close" type="button" data-hit data-hit-id="settings-close" aria-label="Close grown-up settings">Close</button>
+      <label class="vol">Voice <input id="vol-voice" type="range" min="0" max="100" value="100" aria-label="Voice volume"></label>
+      <label class="vol">Music <input id="vol-music" type="range" min="0" max="100" value="50" aria-label="Music volume"></label>
+      <label class="vol">Sounds <input id="vol-effects" type="range" min="0" max="100" value="35" aria-label="Sound effects volume"></label>
+      <div class="row">
+        <button class="big" id="btn-calm" type="button" data-hit data-hit-id="calm" aria-pressed="false">Calm colors</button>
+        <button class="big" id="open-card" type="button" data-hit data-hit-id="open-card" aria-label="Phrase card">Phrase card</button>
+        <button class="big" id="btn-reset" type="button" data-hit data-hit-id="reset" aria-label="Hold to start fresh">Hold to start fresh</button>
+        <button class="big" id="settings-close" type="button" data-hit data-hit-id="settings-close" aria-label="Close grown-up settings">Close</button>
+      </div>
+    </section>
+    <section id="card" class="overlay" hidden>
+      <h2>Phrases from today</h2>
+      <p>Same words every time. Single words stay too. You can read them together away from the screen.</p>
+      <div id="card-list"></div>
+      <div class="row no-print">
+        <button class="big" id="card-print" type="button" data-hit data-hit-id="card-print" aria-label="Print the phrase card">Print</button>
+        <button class="big" id="card-close" type="button" data-hit data-hit-id="card-close" aria-label="Close the phrase card">Close</button>
+      </div>
     </section>
     <section id="done" class="overlay" hidden>
       <h2>All done</h2>
