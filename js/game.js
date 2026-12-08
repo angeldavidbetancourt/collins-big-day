@@ -18,6 +18,38 @@ const countPortrait = $('count-portrait');
 const fast = new URLSearchParams(location.search).has('fast');
 audio.setFast(fast);
 
+let paused = false;
+let inBreakVoice = false;
+let breakGen = 0;
+const pauseWaiters = [];
+function waitIfPaused() {
+  if (!paused || inBreakVoice) return Promise.resolve();
+  return new Promise((resolve) => pauseWaiters.push(resolve));
+}
+function releasePause() {
+  paused = false;
+  inBreakVoice = false;
+  const list = pauseWaiters.splice(0);
+  list.forEach((fn) => fn());
+}
+const DAY_SAY = {
+  home: 'day_home_m', bus: 'day_bus', school: 'day_school', cave: 'day_cave',
+  meadow: 'day_meadow', play: 'day_play', night: 'day_night',
+};
+const NEXT_LINE = {
+  bus: 'next_bus', school: 'next_school', cave: 'next_cave',
+  meadow: 'next_meadow', play: 'next_play', night: 'next_night',
+};
+const DAY_ICON = {
+  home: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16 L16 6 L26 16 V26 H6Z" fill="#f4d7a1" stroke="#241433" stroke-width="2"/></svg>',
+  bus: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="14" rx="3" fill="#ffd45a" stroke="#241433" stroke-width="2"/><circle cx="10" cy="24" r="2" fill="#241433"/><circle cx="22" cy="24" r="2" fill="#241433"/></svg>',
+  school: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14 L16 6 L28 14 V26 H4Z" fill="#f4e2b0" stroke="#241433" stroke-width="2"/><rect x="13" y="18" width="6" height="8" fill="#8a5a3c"/></svg>',
+  cave: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24 Q16 6 24 24" fill="none" stroke="#1a7a8c" stroke-width="3"/><circle cx="16" cy="20" r="3" fill="#f4d7a1" stroke="#241433"/></svg>',
+  meadow: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 22 A10 10 0 0 1 26 22" fill="none" stroke="#e25b4a" stroke-width="2"/><path d="M8 22 A8 8 0 0 1 24 22" fill="none" stroke="#2f8f4e" stroke-width="2"/></svg>',
+  play: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6 V26 M24 6 V26 M8 8 H24" fill="none" stroke="#241433" stroke-width="2"/><rect x="12" y="16" width="8" height="3" fill="#e25b4a"/></svg>',
+  night: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 6 A10 10 0 1 0 26 18 A8 8 0 0 1 18 6Z" fill="#f4f0c8" stroke="#241433" stroke-width="2"/></svg>',
+};
+
 const CAST = {
   home: [['collins', 'collins'], ['zebra', 'zebra'], ['mia', 'mia']],
   bus: [['collins', 'collins'], ['driver', 'driver'], ['unicorn', 'unicorn']],
@@ -65,7 +97,7 @@ function setMode(m) {
 }
 
 function sleep(ms) {
-  return new Promise((res) => setTimeout(res, fast ? Math.min(30, ms) : ms));
+  return waitIfPaused().then(() => new Promise((res) => setTimeout(res, fast ? Math.min(30, ms) : ms)));
 }
 
 function clearWaits() {
@@ -73,6 +105,7 @@ function clearWaits() {
 }
 
 async function say(id, speaker) {
+  await waitIfPaused();
   caption.textContent = lineText(id);
   if (SCRIPTS.some((s) => s.id === id) && !state.heard.includes(id)) {
     state.heard.push(id);
@@ -97,9 +130,17 @@ function celebrate(id, sticker) {
     state.stickers.push(sticker);
     save();
   }
+  if (!state.calm && !reduce) {
+    const kid = actor('collins');
+    if (kid) {
+      kid.oy -= 10;
+      setTimeout(() => { kid.oy += 10; }, fast ? 20 : 320);
+    }
+    el.classList.add('spark');
+  }
   audio.chime();
   clearTimeout(celebrate.t);
-  celebrate.t = setTimeout(() => { el.hidden = true; }, fast ? 80 : 1600);
+  celebrate.t = setTimeout(() => { el.hidden = true; el.classList.remove('spark'); }, fast ? 80 : 1600);
 }
 
 function actor(id) { return actors.find((a) => a.id === id); }
@@ -109,20 +150,34 @@ function glow(id, on) {
   if (a) a.glow = on;
 }
 
-function buildDaypath() {
+function buildDaypath(peek) {
   const nav = $('daypath');
   nav.innerHTML = '';
   for (const d of DAYS) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'day' + (d.id === area && mode !== 'title' ? ' on' : '');
+    const here = d.id === area && mode !== 'title';
+    const done = state.visited.includes(d.id) && !here;
+    b.className = 'day' + (here ? ' on' : '') + (done ? ' done' : '') + (d.id === peek ? ' next' : '');
     b.dataset.hit = '';
     b.dataset.hitId = 'day-' + d.id;
-    b.setAttribute('aria-label', d.label);
-    b.innerHTML = `<span aria-hidden="true">${d.label.slice(0, 1)}</span><span>${d.label}</span>`;
-    b.addEventListener('click', () => enter(d.id));
+    b.setAttribute('aria-label', lineText(DAY_SAY[d.id]) || d.label);
+    b.innerHTML = `${DAY_ICON[d.id] || ''}<span>${d.label}</span>`;
+    b.addEventListener('click', () => jumpTo(d.id));
     nav.appendChild(b);
   }
+}
+
+function jumpTo(next) {
+  const line = DAY_SAY[next];
+  say(line).then(async () => {
+    if (paused) return;
+    const main = $('main');
+    main.classList.add('fade');
+    await sleep(fast ? 40 : 650);
+    enter(next);
+    main.classList.remove('fade');
+  });
 }
 
 function layout() {
@@ -258,7 +313,15 @@ function faceButton(f) {
     happy: 'M6 14 Q16 24 26 14', sad: 'M6 20 Q16 12 26 20', mad: 'M6 16 H26',
     scared: 'M11 14 H21 M16 14 V20', tummy: 'M6 16 Q16 22 26 16', notgood: 'M6 18 Q16 12 26 18',
   };
-  return `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffe08a" stroke="#241433" stroke-width="2"/><circle cx="11" cy="13" r="2" fill="#241433"/><circle cx="21" cy="13" r="2" fill="#241433"/><path d="${mouths[f.id]}" fill="none" stroke="#241433" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const cues = {
+    arms: '<path d="M8 40 L3 34 M24 40 L29 34" fill="none" stroke="#241433" stroke-width="2"/>',
+    shoulders: '<path d="M6 38 Q16 44 26 38" fill="none" stroke="#241433" stroke-width="2"/>',
+    fists: '<circle cx="7" cy="40" r="2.2" fill="#241433"/><circle cx="25" cy="40" r="2.2" fill="#241433"/>',
+    hands: '<path d="M10 38 L7 31 M22 38 L25 31" fill="none" stroke="#241433" stroke-width="2"/>',
+    tummy: '<ellipse cx="16" cy="40" rx="6" ry="3.5" fill="none" stroke="#241433" stroke-width="2"/>',
+  };
+  const cue = cues[f.cue] || cues.shoulders;
+  return `<svg viewBox="0 0 32 48" aria-hidden="true"><circle cx="16" cy="14" r="12" fill="#ffe08a" stroke="#241433" stroke-width="2"/><circle cx="12" cy="13" r="1.6" fill="#241433"/><circle cx="20" cy="13" r="1.6" fill="#241433"/><path d="${mouths[f.id]}" fill="none" stroke="#241433" stroke-width="2" stroke-linecap="round"/>${cue}</svg>`;
 }
 
 async function feelingsCheck(friend) {
@@ -287,7 +350,9 @@ async function feelingsCheck(friend) {
   await say(f.line);
   if (f.next) await say(f.next);
   if (f.next === 's_break') {
+    inviteBreak(true);
     await openBreak(true);
+    inviteBreak(false);
     if (who) who.mood = 'happy';
     await say('f_happy');
   } else if (f.next === 'f_hug') {
@@ -475,7 +540,7 @@ async function wordActivity(focus, promptLine) {
     correct: word === row.focus,
     wrong: word !== row.focus,
   }));
-  await practiceChoice('words', items, [promptLine || 'u_word', answer], 'praise1', 'star');
+  await practiceChoice('words', items, [promptLine || 'u_word', answer], 'p_word', 'star');
 }
 
 async function shareChoice(friendName) {
@@ -512,6 +577,53 @@ async function giveItems(label, count, sticker) {
   celebrate('p_share', sticker);
 }
 
+function inviteBreak(on) {
+  $('btn-break').classList.toggle('invite', !!on);
+}
+
+async function modeledBreak(friend, ok) {
+  inviteBreak(true);
+  setDemo(async () => {
+    await say('g_watch');
+    const a = actor(friend);
+    if (a) a.mood = 'sad';
+    await say('f_notgood', friendSpeaker(friend));
+    await say('s_break', friendSpeaker(friend));
+  });
+  await runDemo();
+  if (ok && !ok()) { inviteBreak(false); return; }
+  await openBreak(true);
+  inviteBreak(false);
+  const a = actor(friend);
+  if (a) a.mood = 'happy';
+  await say('f_happy', friendSpeaker(friend));
+}
+
+async function offerLeave(ok, next, label, html) {
+  const pick = await askButtons([
+    { id: 'onemore-' + next, label: 'One more time.', html: 'One more time', correct: true },
+    { id: 'go-' + next, label, html, correct: true, wait: true },
+  ]);
+  if (!ok()) return;
+  if (String(pick.id).startsWith('onemore')) {
+    await say('g_onemore');
+    await runDemo();
+    if (!ok()) return;
+  }
+  if (!state.visited.includes(area)) {
+    state.visited.push(area);
+    save();
+  }
+  await say(NEXT_LINE[next]);
+  buildDaypath(next);
+  const main = $('main');
+  main.classList.add('fade');
+  await sleep(fast ? 40 : 650);
+  if (!ok()) return;
+  enter(next);
+  main.classList.remove('fade');
+}
+
 async function playHome(ok) {
   await say('c_hi'); if (!ok()) return;
   await say('c_school'); if (!ok()) return;
@@ -543,8 +655,7 @@ async function playHome(ok) {
   await say('c_wait');
   await say('z_ok');
   await say('c_bus');
-  await askButtons([{ id: 'go-bus', label: 'Bus stop', html: '🚌 Bus', correct: true, wait: true }]);
-  if (ok()) enter('bus');
+  await offerLeave(ok, 'bus', 'Bus stop', 'Bus');
 }
 
 async function playBus(ok) {
@@ -579,11 +690,11 @@ async function playBus(ok) {
   await say('s_thanks');
   await say('c_bump');
   await say('c_rail');
+  await modeledBreak('unicorn', ok); if (!ok()) return;
   await say('c_bye2');
   await feelingsCheck('unicorn'); if (!ok()) return;
   await say('c_arrive');
-  await askButtons([{ id: 'go-school', label: 'School', html: '🏫 School', correct: true, wait: true }]);
-  if (ok()) enter('school');
+  await offerLeave(ok, 'school', 'School', 'School');
 }
 
 async function playSchool(ok) {
@@ -605,23 +716,13 @@ async function playSchool(ok) {
   await say('c_door2');
   await say('u_magic');
   await say('c_sparkle');
-  await askButtons([{ id: 'go-cave', label: 'Go inside', html: '🐚 Cave', correct: true, wait: true }]);
-  if (ok()) enter('cave');
+  await offerLeave(ok, 'cave', 'Go inside', 'Cave');
 }
 
 async function playCave(ok) {
   await say('c_cave'); if (!ok()) return;
   await say('d_hi');
-  setDemo(async () => {
-    await say('g_watch');
-    const d = actor('dolphin'); if (d) d.mood = 'sad';
-    await say('f_notgood', 'Dolphin');
-    await say('s_break', 'Dolphin');
-  });
-  await runDemo();
-  await openBreak(true); if (!ok()) return;
-  const d = actor('dolphin'); if (d) d.mood = 'happy';
-  await say('f_happy', 'Dolphin');
+  await modeledBreak('dolphin', ok); if (!ok()) return;
   await wordActivity('dolphin', 'd_word'); if (!ok()) return;
   const n = rung('counting', state.skills.counting.level).n;
   await say('c_count');
@@ -648,8 +749,7 @@ async function playCave(ok) {
   await giveItems('🪨', 2, 'star');
   await say('c_portal');
   await say('u_portal');
-  await askButtons([{ id: 'go-meadow', label: 'Magic door', html: '🌈 Meadow', correct: true, wait: true }]);
-  if (ok()) enter('meadow');
+  await offerLeave(ok, 'meadow', 'Magic door', 'Meadow');
 }
 
 async function playMeadow(ok) {
@@ -671,8 +771,7 @@ async function playMeadow(ok) {
   }
   if (!ok()) return;
   await say('day_play');
-  await askButtons([{ id: 'go-play', label: 'Playground', html: '🛝 Play', correct: true, wait: true }]);
-  if (ok()) enter('play');
+  await offerLeave(ok, 'play', 'Playground', 'Play');
 }
 
 async function playGround(ok) {
@@ -707,14 +806,14 @@ async function playGround(ok) {
   await say('p_brave');
   celebrate('p_brave');
   if (!ok()) return;
+  await modeledBreak('mia', ok); if (!ok()) return;
   await say('s_fair');
   await say('s_share');
   await giveItems('⚽', 2, 'star');
   if (!ok()) return;
   await addingActivity();
   await say('c_done');
-  await askButtons([{ id: 'go-night', label: 'Home', html: '🌙 Home', correct: true, wait: true }]);
-  if (ok()) enter('night');
+  await offerLeave(ok, 'night', 'Home', 'Home');
 }
 
 async function playNight(ok) {
@@ -723,7 +822,7 @@ async function playNight(ok) {
   await say('s_love');
   await say('c_night');
   await say('c_done');
-  celebrate('praise4', 'moon');
+  celebrate('praise3', 'moon');
   if (state.stickers.length) {
     const items = state.stickers.map((id, i) => ({
       id: 'place-' + id,
@@ -747,6 +846,9 @@ const STORIES = {
 
 function enter(next, quiet) {
   activeEpoch++;
+  breakGen++;
+  if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); }
+  releasePause();
   const token = activeEpoch;
   const ok = () => token === activeEpoch;
   area = CAST[next] ? next : 'home';
@@ -757,11 +859,13 @@ function enter(next, quiet) {
   caption.textContent = '';
   countLayer.hidden = true;
   actorWait = null;
+  inviteBreak(false);
   $('title').hidden = true;
   $('break').hidden = true;
   $('words').hidden = true;
   $('stickers').hidden = true;
   $('settings').hidden = true;
+  $('card').hidden = true;
   $('done').hidden = true;
   audio.lullaby(false);
   setMode('play');
@@ -796,25 +900,17 @@ function showDone() {
 
 let breakResolve = null;
 async function openBreak(fromStory) {
+  const gen = ++breakGen;
+  paused = true;
+  inBreakVoice = true;
   setMode('break');
   $('break').hidden = false;
   $('break-line').textContent = lineText('s_break');
   await say('s_break', 'Collins');
   await say('p_care', 'Collins');
   celebrate('p_care', 'heart');
+  inBreakVoice = false;
   audio.lullaby(true);
-  const bubbles = $('bubbles');
-  bubbles.innerHTML = '';
-  for (let i = 0; i < 4; i++) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'bubble';
-    b.dataset.hit = '';
-    b.dataset.hitId = 'bubble-' + i;
-    b.setAttribute('aria-label', 'Pop a bubble');
-    b.addEventListener('click', () => { b.style.visibility = 'hidden'; });
-    bubbles.appendChild(b);
-  }
   const breath = $('breath');
   let phase = 0;
   clearInterval(breathTimer);
@@ -827,10 +923,12 @@ async function openBreak(fromStory) {
     clearWaits();
     $('ready').dataset.wait = '1';
   });
+  if (gen !== breakGen) return;
   $('ready').removeAttribute('data-wait');
   clearInterval(breathTimer);
   $('break').hidden = true;
   audio.lullaby(false);
+  releasePause();
   if (!fromStory) setMode(area ? 'play' : 'title');
   await say('g_ready');
 }
@@ -849,7 +947,7 @@ function showWords() {
     b.dataset.hitId = 'word-' + s.id;
     b.setAttribute('aria-label', heard ? s.text : 'Not yet');
     b.innerHTML = `<small>${s.place}</small>${s.text}`;
-    b.addEventListener('click', () => { if (heard) say(s.id, 'Collins'); });
+    b.addEventListener('click', () => say(s.id, 'Collins'));
     box.appendChild(b);
   }
 }
@@ -878,6 +976,49 @@ function showSettings() {
   $('title').hidden = true;
   const skills = state.skills;
   $('skill-list').textContent = Object.keys(skills).map((k) => `${k}: ${rung(k, skills[k].level).label}`).join(' · ');
+  $('vol-voice').value = String(Math.round(state.voice * 100));
+  $('vol-music').value = String(Math.round(state.music * 100));
+  $('vol-effects').value = String(Math.round(state.effects * 100));
+  $('btn-calm').setAttribute('aria-pressed', state.calm ? 'true' : 'false');
+  $('btn-calm').textContent = state.calm ? 'Calm colors on' : 'Calm colors';
+}
+
+function showCard() {
+  $('card').hidden = false;
+  $('settings').hidden = true;
+  const box = $('card-list');
+  box.innerHTML = '';
+  const groups = new Map();
+  for (const s of SCRIPTS) {
+    if (!groups.has(s.place)) groups.set(s.place, []);
+    groups.get(s.place).push(s.text);
+  }
+  groups.set('Moving through the day', ['next_bus', 'next_school', 'next_cave', 'next_meadow', 'next_play', 'next_night', 'g_onemore'].map((id) => lineText(id)));
+  groups.set('Words that stay single', ['One.', 'Two.', 'Three.', 'School!', 'Bus!', 'Sun!']);
+  for (const [place, lines] of groups) {
+    const h = document.createElement('h3');
+    h.textContent = place;
+    box.appendChild(h);
+    const ul = document.createElement('ul');
+    for (const text of lines) {
+      const li = document.createElement('li');
+      li.textContent = text;
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+  }
+}
+
+function applyLook() {
+  document.body.classList.toggle('calm', !!state.calm);
+  document.body.classList.toggle('motion', !reduce && !state.calm);
+  audio.setMix({ voice: state.voice, music: state.music, effects: state.effects, calm: state.calm });
+}
+
+function setLevel(key, value) {
+  state[key] = Math.max(0, Math.min(1, value));
+  save();
+  applyLook();
 }
 
 function paint(now) {
@@ -1003,7 +1144,7 @@ window.__collins = {
     renderShellButtons(groups, 0);
     layout();
   },
-  stepIntoRoad() {
+  async stepIntoRoad() {
     const a = actor('collins');
     if (!a) return { ok: false };
     a.oy = 9999;
@@ -1013,7 +1154,7 @@ window.__collins = {
     if (inRoad) {
       a.oy -= 60;
       clampPlayer();
-      say('c_close');
+      await say('c_close');
     }
     return { inRoad, before, after: a.baseY + a.oy, line: caption.textContent };
   },
@@ -1033,6 +1174,9 @@ window.__collins = {
 $('go').addEventListener('click', () => { audio.unlock(); enter(state.lastArea || 'home'); });
 $('btn-home').addEventListener('click', () => {
   activeEpoch++;
+  breakGen++;
+  if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); }
+  releasePause();
   audio.stop();
   setMode('title');
   $('title').hidden = false;
@@ -1063,7 +1207,14 @@ $('words-close').addEventListener('click', () => { $('words').hidden = true; if 
 $('open-stickers').addEventListener('click', () => { audio.unlock(); showStickers(); });
 $('stickers-close').addEventListener('click', () => { $('stickers').hidden = true; $('title').hidden = false; });
 $('open-grown').addEventListener('click', () => showSettings());
-$('settings-close').addEventListener('click', () => { $('settings').hidden = true; $('title').hidden = false; });
+$('settings-close').addEventListener('click', () => { $('settings').hidden = true; if (mode === 'title') $('title').hidden = false; });
+$('open-card').addEventListener('click', () => showCard());
+$('card-close').addEventListener('click', () => { $('card').hidden = true; $('settings').hidden = false; });
+$('card-print').addEventListener('click', () => window.print());
+$('vol-voice').addEventListener('input', (e) => setLevel('voice', Number(e.target.value) / 100));
+$('vol-music').addEventListener('input', (e) => setLevel('music', Number(e.target.value) / 100));
+$('vol-effects').addEventListener('input', (e) => setLevel('effects', Number(e.target.value) / 100));
+$('btn-calm').addEventListener('click', () => { state.calm = !state.calm; save(); applyLook(); showSettings(); });
 $('done-home').addEventListener('click', () => $('btn-home').click());
 
 let resetTimer = 0;
@@ -1121,11 +1272,11 @@ if (window.ResizeObserver) new ResizeObserver(() => { if (actors.length) layout(
 
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
   reduce = e.matches;
-  document.body.classList.toggle('motion', !reduce);
+  applyLook();
 });
-document.body.classList.toggle('motion', !reduce);
 
 syncSound();
+applyLook();
 buildDaypath();
 setMode('title');
 audio.loadClips();

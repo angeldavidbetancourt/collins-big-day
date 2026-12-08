@@ -12,8 +12,13 @@ let current = null;
 let lastId = null;
 let lastSpeaker = null;
 let fast = false;
+let mix = { voice: 1, music: 0.5, effects: 0.35, calm: false };
 
 export function setFast(v) { fast = !!v; }
+export function setMix(next) {
+  mix = { ...mix, ...next };
+  if (lullaby.master) lullaby.master.gain.value = musicGain();
+}
 export function setMuted(v) { muted = !!v; if (muted) stop(); }
 export function isMuted() { return muted; }
 export function lastSpoken() { return { id: lastId, speaker: lastSpeaker }; }
@@ -65,7 +70,7 @@ function tts(text, speaker) {
       const u = new SpeechSynthesisUtterance(text);
       u.rate = 0.92;
       u.pitch = PITCH[speaker] || 1.05;
-      u.volume = 0.85;
+      u.volume = voiceGain();
       u.lang = 'en-US';
       const voices = speechSynthesis.getVoices();
       const en = voices.find((v) => /en(-|_)US/i.test(v.lang) && /samantha|karen|serena|female/i.test(v.name))
@@ -94,7 +99,7 @@ export function speak(id, speaker) {
   return new Promise((resolve) => {
     const audio = new Audio(new URL('../assets/audio/' + file, import.meta.url).href);
     current = audio;
-    audio.volume = 0.9;
+    audio.volume = voiceGain();
     let done = false;
     const finish = () => { if (done) return; done = true; if (current === audio) current = null; resolve(); };
     audio.onended = finish;
@@ -114,7 +119,8 @@ export function lullaby(on) {
   }
   if (musicTimer) return;
   const master = ctx.createGain();
-  master.gain.value = 0.03;
+  master.gain.value = musicGain();
+  lullaby.master = master;
   master.connect(ctx.destination);
   const notes = [261.6, 293.7, 329.6, 392, 329.6, 293.7];
   let i = 0;
@@ -133,7 +139,20 @@ export function lullaby(on) {
   };
   tick();
   musicTimer = setInterval(tick, 1600);
-  lullaby.stop = () => { clearInterval(musicTimer); musicTimer = 0; try { master.disconnect(); } catch (e) { /* ignore */ } };
+  lullaby.stop = () => { clearInterval(musicTimer); musicTimer = 0; lullaby.master = null; try { master.disconnect(); } catch (e) { /* ignore */ } };
+}
+
+function voiceGain() {
+  if (muted) return 0;
+  return 0.9 * mix.voice;
+}
+function musicGain() {
+  if (muted) return 0;
+  return 0.035 * mix.music * (mix.calm ? 0.45 : 1);
+}
+function fxGain() {
+  if (muted) return 0;
+  return 0.045 * mix.effects * (mix.calm ? 0.4 : 1);
 }
 
 export function chime() {
@@ -144,7 +163,7 @@ export function chime() {
   o.type = 'sine';
   o.frequency.value = 523.25;
   g.gain.setValueAtTime(0.0001, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.02);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, fxGain()), ctx.currentTime + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
   o.connect(g); g.connect(ctx.destination);
   o.start(); o.stop(ctx.currentTime + 0.4);

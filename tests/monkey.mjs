@@ -77,6 +77,7 @@ async function settle(page, area) {
     clickIf('words-close');
     clickIf('stickers-close');
     clickIf('settings-close');
+    clickIf('card-close');
     clickIf('done-home');
     const overlay = [...document.querySelectorAll('.overlay')].find((el) => !el.hidden);
     if (overlay) overlay.hidden = true;

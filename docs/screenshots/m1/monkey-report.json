@@ -1,9 +1,9 @@
 {
   "url": "http://127.0.0.1:8765/index.html?fast=1",
   "seed": 2696,
-  "totalMs": 180000,
-  "perSceneMs": 6428,
-  "elapsedMs": 183731,
+  "totalMs": 45000,
+  "perSceneMs": 2500,
+  "elapsedMs": 73974,
   "viewports": [
     "iphone",
     "iphone-land",

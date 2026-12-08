@@ -871,6 +871,90 @@
       "recorded": false
     },
     {
+      "id": "day_home_m",
+      "speaker": "Collins",
+      "text": "Morning at home.",
+      "recorded": false
+    },
+    {
+      "id": "day_bus",
+      "speaker": "Collins",
+      "text": "The bus ride.",
+      "recorded": false
+    },
+    {
+      "id": "day_school",
+      "speaker": "Collins",
+      "text": "School.",
+      "recorded": false
+    },
+    {
+      "id": "day_cave",
+      "speaker": "Collins",
+      "text": "The mermaid cave.",
+      "recorded": false
+    },
+    {
+      "id": "day_meadow",
+      "speaker": "Collins",
+      "text": "The rainbow meadow.",
+      "recorded": false
+    },
+    {
+      "id": "day_night",
+      "speaker": "Collins",
+      "text": "Home for bedtime.",
+      "recorded": false
+    },
+    {
+      "id": "next_bus",
+      "speaker": "Collins",
+      "text": "Next stop: the bus!",
+      "recorded": false
+    },
+    {
+      "id": "next_school",
+      "speaker": "Collins",
+      "text": "Next stop: school!",
+      "recorded": false
+    },
+    {
+      "id": "next_cave",
+      "speaker": "Collins",
+      "text": "Next stop: the mermaid cave!",
+      "recorded": false
+    },
+    {
+      "id": "next_meadow",
+      "speaker": "Collins",
+      "text": "Next stop: the meadow!",
+      "recorded": false
+    },
+    {
+      "id": "next_play",
+      "speaker": "Collins",
+      "text": "Next stop: the playground!",
+      "recorded": false
+    },
+    {
+      "id": "next_night",
+      "speaker": "Collins",
+      "text": "Next stop: home!",
+      "recorded": false
+    },
+    {
+      "id": "g_onemore",
+      "speaker": "Collins",
+      "text": "One more time.",
+      "recorded": false
+    },
+    {
+      "id": "p_word",
+      "speaker": "Collins",
+      "text": "You found the word!",
+      "recorded": false
+    },
+    {
       "id": "g_hug",
       "speaker": "Zebra",
       "text": "I need a hug.",

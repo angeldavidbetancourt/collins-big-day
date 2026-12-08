@@ -72,6 +72,65 @@ Privacy, no network calls, links, ads, or purchases, accessibility. Quality veto
 - Findings:
 - Verdict: pass | notes | block
 
+#### Teacher checklist
+From docs/AUTISM_DESIGN_GUIDE.md. Mark yes or no on phone and tablet. A "no" needs a finding above or a fix below.
+
+Visibility and layout
+- [ ] Collins fully visible in every scene, including the cave (no pole or foreground blocking her)
+- [ ] Everyone she talks to fully on screen
+- [ ] Countables fully visible and not hidden behind Collins or props
+- [ ] Interactive targets at least 44×44 CSS px and well spaced
+
+Watch, then play
+- [ ] Every activity begins with a modeled demonstration
+- [ ] Show me again is in every activity and works
+- [ ] A miss is a visual demonstration, not only words
+
+Scripts and voice
+- [ ] Each recurring phrase is worded the same everywhere
+- [ ] A character says each script first
+- [ ] Tapping a character or phrase card replays the line
+- [ ] Important scripts use recorded clips when a clip exists
+- [ ] Repeated lines are never penalized
+- [ ] Single words and verbs are still in the day (not cut out)
+
+Predictability and transitions
+- [ ] Day map visible in every area, showing here, done, and next
+- [ ] Every scene change has a spoken heads-up and a gentle fade
+- [ ] Break, map, replay, and back stay in the same place
+
+Breaks and feelings
+- [ ] Break button on every screen, says "I need a break."
+- [ ] Break space pauses the day and returns to the same spot
+- [ ] Break space stays calm (not a tap-to-win reward)
+- [ ] At least three story moments model "I need a break."
+- [ ] Each feelings moment has face, body cue, phrase, and next step
+- [ ] Feelings check-ins have no wrong answer
+
+Sensory
+- [ ] No sudden or loud sounds
+- [ ] Voice stays above music and effects
+- [ ] Nothing flashes faster than three times a second
+- [ ] Reduced motion or Calm colors reduces non-essential motion
+- [ ] No clutter around the task
+
+Difficulty and feedback
+- [ ] After two misses the answer is shown and the day moves on
+- [ ] No buzzers, red X marks, timers, game over, or lost items
+- [ ] Skills step up after three successes and down after two misses
+- [ ] Levels persist on this device only
+
+Affirming design
+- [ ] Praise names what she did, including effort and kindness
+- [ ] No praise for compliance, stillness, or eye contact
+- [ ] She can skip, replay, and choose, and "no" phrases are respected
+- [ ] Sharing with other children is hands-on
+- [ ] The game is not described as therapy
+
+Safety and privacy
+- [ ] No ads, purchases, outbound links, chat, analytics, or data sent away
+- [ ] No autoplay and no "keep playing" pressure at the end
+
 #### Fixes made
 -
 ```
@@ -80,4 +139,4 @@ Privacy, no network calls, links, ads, or purchases, accessibility. Quality veto
 
 No pass has been filled in yet. Append the next one under this heading.
 
-The monkey script was run once on this build (seed 2696, 180000 ms, phone and tablet, both orientations). It reported no page errors, stuck screens, or hidden characters. That run is only a harness check. It is not a filled pass. The raw result is `docs/screenshots/m1/monkey-report.json`.
+The monkey script has been run on this build (seed 2696, phone and tablet, both orientations), including a full few-minute pass and a later pass after the design-guide changes. Those runs reported no page errors, stuck screens, or hidden characters. A harness run is not a filled pass. The latest raw result is `docs/screenshots/m1/monkey-report.json`.

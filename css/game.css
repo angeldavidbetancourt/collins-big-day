@@ -35,7 +35,9 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   overflow: hidden;
   display: grid;
   grid-template-rows: minmax(140px, 1fr) auto;
+  transition: opacity .65s linear;
 }
+#main.fade { opacity: 0; }
 
 #top {
   display: flex;
@@ -73,6 +75,8 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   flex: 0 0 auto;
 }
 .day.on { background: var(--sun); }
+.day.done { background: #e7f6ea; }
+.day.next { box-shadow: inset 0 0 0 4px #2f7ed0; }
 .day svg, .tool svg, .choice svg, .icon svg { width: 32px; height: 32px; display: block; }
 .day span { font-size: 11px; font-weight: 700; }
 #tools { display: flex; gap: 6px; min-width: 0; max-width: 100%; }
@@ -231,6 +235,28 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   font-size: 18px;
 }
 
+.tool.invite { box-shadow: 0 0 0 4px #d7c4ff; }
+body.motion .tool.invite { animation: invite 1.8s ease-in-out infinite; }
+@keyframes invite { 50% { box-shadow: 0 0 0 8px rgba(215, 196, 255, .45); } }
+body.calm { filter: saturate(.8); }
+#praise.spark { box-shadow: 0 0 0 6px rgba(255, 207, 63, .35); }
+label.vol { display: flex; flex-direction: column; font-weight: 800; margin: 8px 0; gap: 4px; }
+input[type="range"] { width: 100%; min-height: 44px; }
+#card ul { margin: 0 0 12px; padding-left: 1.2em; font-size: 18px; }
+#bubbles i {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-block;
+  background: rgba(255,255,255,.28); margin: 0 8px;
+}
+body.motion #bubbles i { animation: floaty 7s ease-in-out infinite; }
+body.motion #bubbles i:nth-child(2) { animation-delay: 1s; }
+body.motion #bubbles i:nth-child(3) { animation-delay: 2s; }
+@keyframes floaty { 50% { transform: translateY(-8px); } }
+@media print {
+  body * { visibility: hidden; }
+  #card, #card * { visibility: visible; }
+  #card { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #241433; }
+  .no-print { display: none !important; }
+}
 #break { background: linear-gradient(#243056, #3d6d7a 40%, #f3d7b0); color: white; align-items: center; }
 #break h2 { font-size: 36px; margin: 8px 0; text-align: center; }
 #breath {

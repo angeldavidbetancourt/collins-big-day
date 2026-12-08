@@ -1,5 +1,5 @@
 {
-  "note": "Drop a recording in as assets/audio/{id}.mp3 or assets/audio/{id}__{speaker}.mp3 and add that filename to assets/audio/clips.json. The game prefers the file and uses speech synthesis until then. Same id always means the same words.",
+  "note": "Drop a recording in as assets/audio/{id}.mp3 or assets/audio/{id}__{speaker}.mp3 and add that filename to assets/audio/clips.json. The game prefers the file and uses speech synthesis until then. Same id always means the same words. Single words and verbs stay in the bank on purpose.",
   "lines": [
     {
       "id": "n4",
@@ -450,6 +450,76 @@
       "id": "day_play",
       "speaker": "Collins",
       "text": "The playground."
+    },
+    {
+      "id": "day_home_m",
+      "speaker": "Collins",
+      "text": "Morning at home."
+    },
+    {
+      "id": "day_bus",
+      "speaker": "Collins",
+      "text": "The bus ride."
+    },
+    {
+      "id": "day_school",
+      "speaker": "Collins",
+      "text": "School."
+    },
+    {
+      "id": "day_cave",
+      "speaker": "Collins",
+      "text": "The mermaid cave."
+    },
+    {
+      "id": "day_meadow",
+      "speaker": "Collins",
+      "text": "The rainbow meadow."
+    },
+    {
+      "id": "day_night",
+      "speaker": "Collins",
+      "text": "Home for bedtime."
+    },
+    {
+      "id": "next_bus",
+      "speaker": "Collins",
+      "text": "Next stop: the bus!"
+    },
+    {
+      "id": "next_school",
+      "speaker": "Collins",
+      "text": "Next stop: school!"
+    },
+    {
+      "id": "next_cave",
+      "speaker": "Collins",
+      "text": "Next stop: the mermaid cave!"
+    },
+    {
+      "id": "next_meadow",
+      "speaker": "Collins",
+      "text": "Next stop: the meadow!"
+    },
+    {
+      "id": "next_play",
+      "speaker": "Collins",
+      "text": "Next stop: the playground!"
+    },
+    {
+      "id": "next_night",
+      "speaker": "Collins",
+      "text": "Next stop: home!"
+    },
+    {
+      "id": "g_onemore",
+      "speaker": "Collins",
+      "text": "One more time."
+    },
+    {
+      "id": "p_word",
+      "speaker": "Collins",
+      "text": "You found the word!"
     },
     {
       "id": "g_hug",
