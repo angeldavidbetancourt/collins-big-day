@@ -1,7 +1,4 @@
 {
   "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json. The letter lines and c_pack, c_door, c_path, and c_line are recorded.",
-  "lines": [
-    { "id": "m_hi", "speaker": "Mermaid", "text": "Hello, friend! The water is calm.", "filename": "m_hi.mp3" },
-    { "id": "t_hi", "speaker": "Teacher", "text": "Hi, Collins! Come in.", "filename": "t_hi.mp3" }
-  ]
+  "lines": []
 }

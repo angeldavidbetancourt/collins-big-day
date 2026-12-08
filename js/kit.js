@@ -129,8 +129,8 @@ const AREA_FILES = {
   night: ['night_grass', 'night_road', 'house_night', 'tree_round_night', 'moon', 'window_glow', 'lantern_glow', 'firefly', 'blob_shadow', 'bush', 'fence_straight', 'mailbox', 'flowerbed'],
   school: ['hall_floor', 'hall_cubby_wall', 'coat_hooks', 'rainbow_rug', 'cave_door', 'teacher'],
   cave: ['cave_floor', 'cave_floor_rich', 'cave_sand', 'shoreline_h', 'cave_wall', 'tide_pool', 'crystals', 'coral_shell', 'stalagmite', 'glow_teal', 'glow_pink', 'rocks', 'cave_arch', 'seaweed_a', 'seaweed_b', 'seaweed_c', 'starfish_a', 'starfish_b', 'starfish_c', 'mermaid_rock_seat', 'mermaid', 'godrays'],
-  meadow: ['meadow_grass', 'pond', 'sunflowers', 'hay_bales', 'tree_blossom_field', 'flowerbed', 'bench', 'table', 'rug'],
-  play: ['playground_grass', 'woodchip_sand', 'slide', 'sandbox', 'swing_pg', 'seesaw', 'bench', 'flowerbed'],
+  meadow: ['meadow_grass', 'pond', 'sunflowers', 'hay_bales', 'tree_blossom_field', 'flowerbed', 'bench', 'table', 'rug', 'path_flagstone'],
+  play: ['playground_grass', 'woodchip_sand', 'slide', 'sandbox', 'swing_pg', 'seesaw', 'bench', 'flowerbed', 'path_flagstone'],
   bus: ['bus_floor_aisle', 'bus_floor_side', 'bus_bench', 'bus_wall_windows', 'bus_driver_seat', 'bus_door', 'bus_handrail_bell', 'collins_sit', 'unicorn_sit'],
 };
 
@@ -152,6 +152,49 @@ export function drawKit(ctx, name, footX, footY, tile, area, opt) {
   ctx.drawImage(img, -w * asset.anchor[0], -h * asset.anchor[1], w, h);
   ctx.restore();
   return true;
+}
+
+const floorCache = new Map();
+
+function fillTiled(ctx, img, width, height, tile) {
+  if (!img) return;
+  const scale = tile / 128;
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.fillStyle = ctx.createPattern(img, 'repeat');
+  ctx.fillRect(0, 0, width / scale, height / scale);
+  ctx.restore();
+}
+
+/** One soft copy of the cave floor so the tile repeat does not draw a grid. */
+function fillCaveFloor(ctx, img, width, height, tile) {
+  if (!img || typeof document === 'undefined') {
+    fillTiled(ctx, img, width, height, tile);
+    return;
+  }
+  const key = tile + ':' + Math.ceil(width) + 'x' + Math.ceil(height);
+  let off = floorCache.get(key);
+  if (!off) {
+    off = document.createElement('canvas');
+    off.width = Math.max(1, Math.ceil(width));
+    off.height = Math.max(1, Math.ceil(height));
+    const o = off.getContext('2d');
+    const scale = tile / 128;
+    o.save();
+    o.scale(scale, scale);
+    o.fillStyle = o.createPattern(img, 'repeat');
+    o.fillRect(-4, -4, width / scale + 8, height / scale + 8);
+    o.restore();
+    const soft = document.createElement('canvas');
+    soft.width = off.width;
+    soft.height = off.height;
+    const s = soft.getContext('2d');
+    s.filter = 'blur(5px)';
+    s.drawImage(off, 0, 0);
+    o.drawImage(soft, 0, 0);
+    floorCache.set(key, off);
+  }
+  ctx.drawImage(off, 0, 0);
 }
 
 function stampRepeat(ctx, name, originX, originY, tile, cols, rows, pick) {
@@ -206,60 +249,203 @@ function drawBusAisle(ctx, rows, tile) {
   }
 }
 
-function drawSandPath(ctx, rows, tile) {
-  const img = imgs.get('cave_sand');
-  if (!img || typeof document === 'undefined') {
-    stampRepeat(ctx, 'cave_sand', 0, 0, tile, rows[0].length, rows.length, (c, r) => rows[r][c] === 'p');
-    return;
-  }
+function orderedCenters(rows, tile, mark) {
   const cols = rows[0].length;
-  const off = document.createElement('canvas');
-  off.width = Math.ceil(cols * tile);
-  off.height = Math.ceil(rows.length * tile);
-  const o = off.getContext('2d');
-  const cells = Math.round(img.width / 128) || 1;
-  const cell = img.width / cells;
-  const isP = (c, r) => r >= 0 && c >= 0 && r < rows.length && c < cols && rows[r][c] === 'p';
+  const cells = [];
   for (let r = 0; r < rows.length; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (!isP(c, r)) continue;
-      const sx = (c % cells) * cell;
-      const sy = (r % cells) * cell;
-      o.drawImage(img, sx, sy, cell, cell, c * tile - tile * 0.2, r * tile - tile * 0.2, tile * 1.4, tile * 1.4);
-    }
+    for (let c = 0; c < cols; c++) if (rows[r][c] === mark) cells.push({ c, r });
   }
-  o.globalCompositeOperation = 'destination-in';
-  o.strokeStyle = '#000';
-  o.lineWidth = tile * 0.95;
-  o.lineCap = 'round';
-  o.lineJoin = 'round';
-  o.beginPath();
-  for (let r = 0; r < rows.length; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (!isP(c, r)) continue;
-      const x = (c + 0.5) * tile;
-      const y = (r + 0.5) * tile;
-      for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
-        if (!isP(c + dc, r + dr)) continue;
-        o.moveTo(x, y);
-        o.lineTo((c + dc + 0.5) * tile, (r + dr + 0.5) * tile);
-      }
+  if (!cells.length) return [];
+  const key = (p) => p.r + ',' + p.c;
+  const used = new Set();
+  cells.sort((a, b) => a.r - b.r || a.c - b.c);
+  const ordered = [];
+  let cur = cells[0];
+  while (cur && ordered.length < cells.length) {
+    ordered.push(cur);
+    used.add(key(cur));
+    let best = null;
+    let bestD = 1e9;
+    for (const n of cells) {
+      if (used.has(key(n))) continue;
+      const d = Math.hypot(n.c - cur.c, n.r - cur.r);
+      if (d < bestD) { best = n; bestD = d; }
     }
+    cur = best;
   }
-  o.stroke();
-  ctx.drawImage(off, 0, 0);
+  return ordered.map((p) => ({ x: (p.c + 0.5) * tile, y: (p.r + 0.5) * tile }));
 }
 
-function drawShoreline(ctx, rows, tile) {
-  const img = imgs.get('shoreline_h');
-  if (!img) return;
+function traceSmooth(ctx, pts) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  if (pts.length === 1) {
+    ctx.lineTo(pts[0].x + 0.2, pts[0].y);
+    return;
+  }
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i + 1].x) / 2;
+    const my = (pts[i].y + pts[i + 1].y) / 2;
+    ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+  }
+  ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+}
+
+function drawTexturedRibbon(ctx, rows, tile, img, width, blur) {
+  const pts = orderedCenters(rows, tile, 'p');
+  if (!pts.length || !img || typeof document === 'undefined') return false;
   const cols = rows[0].length;
+  const off = document.createElement('canvas');
+  off.width = Math.max(1, Math.ceil(cols * tile));
+  off.height = Math.max(1, Math.ceil(rows.length * tile));
+  const o = off.getContext('2d');
+  const scale = tile / 128;
+  o.save();
+  o.scale(scale, scale);
+  o.fillStyle = o.createPattern(img, 'repeat');
+  o.fillRect(0, 0, off.width / scale, off.height / scale);
+  o.restore();
+  o.globalCompositeOperation = 'destination-in';
+  o.strokeStyle = '#000';
+  o.lineWidth = width;
+  o.lineCap = 'round';
+  o.lineJoin = 'round';
+  traceSmooth(o, pts);
+  o.stroke();
+  const soft = document.createElement('canvas');
+  soft.width = off.width;
+  soft.height = off.height;
+  const s = soft.getContext('2d');
+  if (blur) s.filter = 'blur(' + blur + 'px)';
+  s.drawImage(off, 0, 0);
+  ctx.drawImage(soft, 0, 0);
+  return true;
+}
+
+function poolClusters(rows) {
+  const cols = rows[0].length;
+  const seen = new Set();
+  const groups = [];
   for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < cols; c++) {
-      if (rows[r][c] !== '~') continue;
+      const k = r + ',' + c;
+      if (rows[r][c] !== '~' || seen.has(k)) continue;
+      const stack = [{ c, r }];
+      const cells = [];
+      seen.add(k);
+      while (stack.length) {
+        const cur = stack.pop();
+        cells.push(cur);
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nc = cur.c + dc;
+          const nr = cur.r + dr;
+          const nk = nr + ',' + nc;
+          if (nr < 0 || nc < 0 || nr >= rows.length || nc >= cols) continue;
+          if (rows[nr][nc] !== '~' || seen.has(nk)) continue;
+          seen.add(nk);
+          stack.push({ c: nc, r: nr });
+        }
+      }
+      groups.push(cells);
+    }
+  }
+  return groups;
+}
+
+function drawSoftPools(ctx, rows, tile) {
+  const rich = imgs.get('cave_floor_rich');
+  const shore = imgs.get('shoreline_h');
+  if (!rich || typeof document === 'undefined') return;
+  const cols = rows[0].length;
+  for (const cells of poolClusters(rows)) {
+    let sx = 0;
+    let sy = 0;
+    let minC = 99;
+    let maxC = 0;
+    let minR = 99;
+    let maxR = 0;
+    for (const p of cells) {
+      sx += p.c + 0.5;
+      sy += p.r + 0.5;
+      minC = Math.min(minC, p.c);
+      maxC = Math.max(maxC, p.c);
+      minR = Math.min(minR, p.r);
+      maxR = Math.max(maxR, p.r);
+    }
+    const cx = (sx / cells.length) * tile;
+    const cy = (sy / cells.length) * tile;
+    const rx = ((maxC - minC + 1.35) * tile) / 2;
+    const ry = ((maxR - minR + 1.35) * tile) / 2;
+    const off = document.createElement('canvas');
+    off.width = Math.ceil(cols * tile);
+    off.height = Math.ceil(rows.length * tile);
+    const o = off.getContext('2d');
+    const cellsN = Math.round(rich.width / 128) || 1;
+    const cell = rich.width / cellsN;
+    o.beginPath();
+    o.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    o.clip();
+    for (let r = minR - 1; r <= maxR + 1; r++) {
+      for (let c = minC - 1; c <= maxC + 1; c++) {
+        if (r < 0 || c < 0) continue;
+        o.drawImage(rich, (c % cellsN) * cell, (r % cellsN) * cell, cell, cell, c * tile, r * tile, tile + 1, tile + 1);
+      }
+    }
+    const soft = document.createElement('canvas');
+    soft.width = off.width;
+    soft.height = off.height;
+    const s = soft.getContext('2d');
+    s.filter = 'blur(8px)';
+    s.drawImage(off, 0, 0);
+    ctx.drawImage(soft, 0, 0);
+  }
+}
+
+function blendWallRun(ctx, floor, x, y, w, h, tile, fadeDown) {
+  if (!floor || w < 2 || h < 2 || typeof document === 'undefined') return;
+  const off = document.createElement('canvas');
+  off.width = Math.max(1, Math.ceil(w));
+  off.height = Math.max(1, Math.ceil(h));
+  const o = off.getContext('2d');
+  const scale = tile / 128;
+  o.save();
+  o.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+  o.fillStyle = o.createPattern(floor, 'repeat');
+  o.fillRect(x - 4, y - 4, (w + 8) / scale, (h + 8) / scale);
+  o.restore();
+  o.globalCompositeOperation = 'destination-in';
+  const g = o.createLinearGradient(0, 0, 0, off.height);
+  g.addColorStop(0, fadeDown ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+  g.addColorStop(1, fadeDown ? 'rgba(0,0,0,1)' : 'rgba(0,0,0,0)');
+  o.fillStyle = g;
+  o.fillRect(0, 0, off.width, off.height);
+  ctx.drawImage(off, x, y);
+}
+
+function fadeCaveWall(ctx, rows, tile) {
+  const cols = rows[0].length;
+  const floor = imgs.get('cave_floor');
+  if (!floor) return;
+  for (let r = 0; r < rows.length; r++) {
+    let c = 0;
+    while (c < cols) {
       const below = rows[r + 1] && rows[r + 1][c];
-      if (below === '~') continue;
-      ctx.drawImage(img, c * tile - tile * 0.4, (r + 0.62) * tile, tile * 1.8, tile * 0.55);
+      const above = rows[r - 1] && rows[r - 1][c];
+      const edgeDown = rows[r][c] === 't' && below && below !== 't';
+      const edgeUp = rows[r][c] === 't' && above && above !== 't';
+      if (!edgeDown && !edgeUp) { c++; continue; }
+      const start = c;
+      while (c < cols) {
+        const b = rows[r + 1] && rows[r + 1][c];
+        const a = rows[r - 1] && rows[r - 1][c];
+        const same = rows[r][c] === 't' && (edgeDown ? b && b !== 't' : a && a !== 't');
+        if (!same) break;
+        c++;
+      }
+      const x = start * tile - 1;
+      const w = (c - start) * tile + 2;
+      if (edgeDown) blendWallRun(ctx, floor, x, (r + 1) * tile - tile * 0.72, w, tile * 0.72, tile, true);
+      else blendWallRun(ctx, floor, x, r * tile, w, tile * 0.72, tile, false);
     }
   }
 }
@@ -271,7 +457,9 @@ export function drawKitGround(ctx, area, rows, tile) {
   const skin = area === 'night' ? 'night' : area === 'meadow' ? 'meadow' : area === 'play' ? 'play' : area === 'cave' ? 'cave' : area === 'bus' ? 'bus' : area === 'school' ? 'school' : 'home';
   const grass = skin === 'night' ? 'night_grass' : skin === 'meadow' ? 'meadow_grass' : skin === 'play' ? 'playground_grass' : skin === 'cave' ? 'cave_floor' : skin === 'bus' ? (kitHas('bus_floor_side') ? 'bus_floor_side' : 'floor_wood') : skin === 'school' && kitHas('hall_floor') ? 'hall_floor' : 'grass_a';
   if (!kitHas(grass, area)) return false;
-  stampRepeat(ctx, resolveName(grass, area), 0, 0, tile, cols, nRows);
+  if (area === 'cave') fillCaveFloor(ctx, imgs.get('cave_floor'), cols * tile, nRows * tile, tile);
+  else if (area === 'school') stampRepeat(ctx, resolveName(grass, area), 0, 0, tile, cols, nRows, (c, r) => rows[r][c] !== 'W');
+  else stampRepeat(ctx, resolveName(grass, area), 0, 0, tile, cols, nRows);
   if (skin === 'home' && kitHas('grass_b')) {
     stampRepeat(ctx, 'grass_b', 0, 0, tile, cols, nRows, (c, r) => (c * 3 + r * 5) % 11 === 0);
   }
@@ -288,12 +476,13 @@ export function drawKitGround(ctx, area, rows, tile) {
   if (area === 'bus' && kitHas('bus_floor_aisle')) drawBusAisle(ctx, rows, tile);
   if (area === 'cave' && kitHas('cave_wall')) {
     stampRepeat(ctx, 'cave_wall', 0, 0, tile, cols, nRows, (c, r) => rows[r][c] === 't');
+    fadeCaveWall(ctx, rows, tile);
   }
-  if (area === 'cave' && kitHas('cave_floor_rich')) {
-    stampRepeat(ctx, 'cave_floor_rich', 0, 0, tile, cols, nRows, (c, r) => rows[r][c] === '~');
+  if (area === 'cave') drawSoftPools(ctx, rows, tile);
+  if (area === 'cave' && kitHas('cave_sand')) drawTexturedRibbon(ctx, rows, tile, imgs.get('cave_sand'), tile * 1.85, Math.max(10, tile * 0.16));
+  else if ((area === 'meadow' || area === 'play') && (imgs.get('path_flagstone') || imgs.get('path_strip_v'))) {
+    drawTexturedRibbon(ctx, rows, tile, imgs.get('path_flagstone') || imgs.get('path_strip_v'), tile * 0.78, 1);
   }
-  if (area === 'cave' && kitHas('shoreline_h')) drawShoreline(ctx, rows, tile);
-  if (area === 'cave' && kitHas('cave_sand')) drawSandPath(ctx, rows, tile);
   else drawPathStrips(ctx, rows, tile, area);
   drawWallBands(ctx, rows, tile);
   drawGrain(ctx, rows, tile, area);
