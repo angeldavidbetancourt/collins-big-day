@@ -1,9 +1,10 @@
-const CACHE = 'collins-big-day-m1-v8';
+const CACHE = 'collins-big-day-m1-v10';
 const CORE = [
   './',
   './index.html',
   './css/game.css',
   './js/game.js',
+  './js/world.js',
   './js/art.js',
   './js/audio.js',
   './js/phrases.js',

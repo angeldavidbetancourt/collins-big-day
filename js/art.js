@@ -386,6 +386,7 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.ellipse(0, -s * 0.5, dw * 0.55, s * 0.52, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
+    if (!reduced) ctx.scale(1, 1 + Math.sin(t * 1.7) * (o.moving ? 0.02 : 0.012));
     if (!reduced && o.moving) ctx.rotate(Math.sin(t * 8) * 0.05);
     ctx.drawImage(photo, -dw / 2, -s, dw, s);
     if (o.pack) {
