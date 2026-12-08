@@ -169,10 +169,14 @@ export const LINES = {
   g_hug: { speaker: 'Zebra', text: 'I need a hug.' },
   g_willstop: { speaker: 'Sam', text: 'I will stop.' },
   find_flower: { speaker: 'Collins', text: 'A flower!' },
-  find_mail: { speaker: 'Zebra', text: 'A letter for you!' },
-  find_shell: { speaker: 'Dolphin', text: 'A shiny shell!' },
-  find_ball: { speaker: 'Mia', text: 'A red ball!' },
+  find_letter: { speaker: 'Collins', text: 'A letter for you!' },
+  find_shell: { speaker: 'Collins', text: 'A shiny shell!' },
+  find_ball: { speaker: 'Collins', text: 'A red ball!' },
   find_moon: { speaker: 'Collins', text: 'The moon is up.' },
+  hello_sam: { speaker: 'Sam', text: 'Hi Collins! Want to play?' },
+  hello_jo: { speaker: 'Jo', text: 'Hi! I like your star.' },
+  hello_rio: { speaker: 'Rio', text: "Hi! Let's take turns." },
+  hello_elephant: { speaker: 'Elephant', text: 'Hello, friend! Can you help me, please?' },
 };
 
 export const NUM_IDS = {

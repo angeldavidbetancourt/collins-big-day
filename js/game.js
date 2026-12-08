@@ -305,8 +305,12 @@ function wordHtml(word) {
 const GREET = {
   zebra: ['z_gm', 'c_gm'],
   mia: ['g_turns', 's_play'],
+  sam: ['hello_sam', 's_play'],
+  jo: ['hello_jo', 's_thanks'],
+  rio: ['hello_rio', 's_turns'],
   unicorn: ['u_sit', 's_sit'],
   dolphin: ['d_hi', 'c_hi'],
+  elephant: ['hello_elephant', 's_help'],
   lion: ['l_hi', 'c_lion'],
   driver: ['d_gm', 'c_hidrv'],
 };
