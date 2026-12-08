@@ -412,6 +412,23 @@ function actorOnStage(a) {
   return left >= -1 && top >= -1 && left + s.w <= w + 1 && s.y <= h + 1;
 }
 
+function edgePoint(sx, sy, sw, sh, size) {
+  const cx = sw / 2;
+  const cy = sh / 2;
+  const ang = Math.atan2(sy - cy, sx - cx);
+  const pad = size / 2 + 8;
+  const dx = Math.cos(ang);
+  const dy = Math.sin(ang);
+  const tx = dx === 0 ? 1e9 : ((dx > 0 ? sw - pad : pad) - cx) / dx;
+  const ty = dy === 0 ? 1e9 : ((dy > 0 ? sh - pad : pad) - cy) / dy;
+  const dist = Math.min(Math.abs(tx), Math.abs(ty));
+  return {
+    x: Math.max(4, Math.min(sw - size - 4, cx + dx * dist - size / 2)),
+    y: Math.max(4, Math.min(sh - size - 4, cy + dy * dist - size / 2)),
+    aim: ang + Math.PI / 2,
+  };
+}
+
 function syncActors() {
   if (!worldOn) return;
   for (const a of actors) {
@@ -421,6 +438,19 @@ function syncActors() {
     const x = s.x - s.w / 2;
     const y = s.y - s.h;
     const on = !a.away && boxInside(x, y, s.w, s.h);
+    const waiting = b.dataset.wait === '1';
+    if (!on && waiting) {
+      const edge = edgePoint(s.x, s.y, stage.clientWidth, stage.clientHeight, s.w);
+      b.hidden = false;
+      b.classList.add('edge');
+      b.style.left = edge.x + 'px';
+      b.style.top = edge.y + 'px';
+      b.style.width = s.w + 'px';
+      b.style.height = s.h + 'px';
+      b.style.setProperty('--aim', edge.aim + 'rad');
+      continue;
+    }
+    b.classList.remove('edge');
     b.hidden = !on;
     if (!on) continue;
     b.style.left = x + 'px';
@@ -497,6 +527,23 @@ function placeHotspots() {
     hotspots.appendChild(b);
   }
   if ((morning && morning.guide) || guideSpot) syncGuide();
+  if (decoyPoint) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hot decoy';
+    b.dataset.hit = '';
+    b.dataset.hitId = 'decoy';
+    b.setAttribute('aria-label', "Let's try this one.");
+    b.style.left = (decoyPoint.x - cam.x - 32) + 'px';
+    b.style.top = (decoyPoint.y - cam.y - 32) + 'px';
+    b.style.width = '64px';
+    b.style.height = '64px';
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      say('try_this');
+    });
+    hotspots.appendChild(b);
+  }
   if (worldOn) placeDiscoveries();
 }
 
@@ -581,11 +628,32 @@ function syncDiscoveries() {
   }
 }
 
+/** Idle help. The hand and the glow come on together, the line is said once more, then it stays quiet. */
+const HINT = {
+  handMs: 4000,
+  againMs: 10000,
+};
+
 function currentGuide() {
   return (morning && morning.guide) || guideSpot;
 }
 
+function tickHints() {
+  const g = currentGuide();
+  if (!g || !g.since || fast) return;
+  const idle = performance.now() - g.since;
+  if (idle >= HINT.handMs) {
+    g.hand = true;
+    g.trail = true;
+  }
+  if (idle >= HINT.againMs && !g.saidAgain && g.hint) {
+    g.saidAgain = true;
+    say(g.hint);
+  }
+}
+
 function syncGuide() {
+  tickHints();
   const g = currentGuide();
   let b = hotspots.querySelector('.glow-next');
   if (!g) {
@@ -598,6 +666,7 @@ function syncGuide() {
     b.className = 'hot wait glow-next';
     b.dataset.wait = '1';
     b.dataset.hit = '';
+    b.dataset.goal = '1';
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       finishGuide();
@@ -605,12 +674,27 @@ function syncGuide() {
     hotspots.appendChild(b);
   }
   b.dataset.hitId = g.id;
+  b.dataset.goal = '1';
   b.setAttribute('aria-label', g.label);
+  b.classList.toggle('hand', !!g.hand);
   const size = 72;
   const sw = stage.clientWidth;
   const sh = stage.clientHeight;
-  let x = g.x - cam.x - size / 2;
-  let y = g.y - cam.y - size / 2;
+  const sx = g.x - cam.x;
+  const sy = g.y - cam.y;
+  const onScreen = sx > size && sy > size && sx < sw - size && sy < sh - size;
+  let x = sx - size / 2;
+  let y = sy - size / 2;
+  if (!onScreen) {
+    const edge = edgePoint(sx, sy, sw, sh, size);
+    x = edge.x;
+    y = edge.y;
+    b.classList.add('edge');
+    b.style.setProperty('--aim', edge.aim + 'rad');
+  } else {
+    b.classList.remove('edge');
+    b.style.removeProperty('--aim');
+  }
   x = Math.max(4, Math.min(sw - size - 4, x));
   y = Math.max(4, Math.min(sh - size - 4, y));
   b.hidden = false;
@@ -636,12 +720,108 @@ function waitGuide(id, label, point, opt) {
     const slot = {
       id, label, x: point.x, y: point.y,
       tapOnly: !!(opt && opt.tapOnly),
+      hint: opt && opt.hint,
+      since: performance.now(),
+      hand: false,
+      trail: false,
+      saidAgain: false,
       resolve,
     };
     if (morning) morning.guide = slot;
     else guideSpot = slot;
     syncGuide();
+    placeHotspots();
   });
+}
+
+function tileXY(x, y) {
+  const tile = worldMetrics().tile;
+  return { x: x * tile, y: y * tile };
+}
+
+const AREA_GOAL = {
+  home: { x: 5.2, y: 5.2, label: 'Door', hint: 'c_door' },
+  bus: { x: 6.15, y: 7.85, label: 'Seat', hint: 'goal_seat' },
+  school: { x: 6.4, y: 1.25, label: 'Hook', hint: 'goal_hook' },
+  cave: { x: 4.4, y: 6.4, label: 'Shell', hint: 'goal_shells' },
+  meadow: { x: 5.2, y: 5.2, label: 'Share', hint: 'goal_share' },
+  play: { x: 3.4, y: 3.2, label: 'Swing', hint: 'goal_swing' },
+  night: { x: 4.6, y: 4.8, label: 'Moon', hint: 'goal_moon' },
+};
+
+function placeAreaGoal(which) {
+  const spot = AREA_GOAL[which];
+  if (!spot || !worldOn) return;
+  const p = tileXY(spot.x, spot.y);
+  guideSpot = {
+    id: 'goal-' + which,
+    label: spot.label,
+    x: p.x,
+    y: p.y,
+    hint: spot.hint,
+    since: performance.now(),
+    hand: false,
+    trail: false,
+    saidAgain: false,
+    resolve: () => {},
+  };
+  syncGuide();
+}
+
+function learnN() {
+  return state.visited.includes(area) ? 10 : 5;
+}
+
+function showMark(text) {
+  const el = $('learn-big');
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = text;
+}
+
+function hideMark() {
+  const el = $('learn-big');
+  if (el) { el.hidden = true; el.textContent = ''; }
+}
+
+let decoyPoint = null;
+
+function showDecoy(point) {
+  decoyPoint = point;
+  placeHotspots();
+}
+
+function clearDecoy() {
+  decoyPoint = null;
+}
+
+async function learnCount(ok, n, pointAt, hint, voice) {
+  for (let i = 1; i <= n; i++) {
+    if (ok && !ok()) return;
+    showMark(String(i));
+    await waitGuide('count-' + area + '-' + i, String(i), pointAt(i), { hint });
+    hideMark();
+    await say(voice === 'dolphin' ? 'dolphin_' + i : NUM_IDS[i]);
+    if (voice === 'dolphin') await say('d_splash');
+  }
+  await say('i_did_it');
+}
+
+async function learnLetters(ok, spec) {
+  await say(spec.hint);
+  showMark(spec.mark);
+  if (spec.name) await say(spec.name);
+  await say(spec.sound);
+  setDemo(async () => { await say(spec.hint); });
+  if (spec.decoy) showDecoy(tileXY(spec.decoy.x, spec.decoy.y));
+  for (const step of spec.steps) {
+    if (ok && !ok()) return;
+    await waitGuide('letter-' + step.line, spec.mark, tileXY(step.x, step.y), { hint: spec.hint });
+    await say(step.line);
+  }
+  clearDecoy();
+  hideMark();
+  await say('i_did_it');
 }
 
 function applyFacing(actor, vx, vy, moving) {
@@ -1262,14 +1442,26 @@ function showMorningSteps(id) {
   const list = $('steps');
   if (!list) return;
   list.hidden = false;
-  list.innerHTML = '';
-  let seen = true;
-  for (const step of MORNING_STEPS) {
-    const li = document.createElement('li');
-    if (step.id === id) { li.className = 'on'; seen = false; li.scrollIntoView({ inline: 'center', block: 'nearest' }); }
-    else if (seen) li.className = 'done';
-    li.textContent = step.label;
-    list.appendChild(li);
+  const idx = Math.max(0, MORNING_STEPS.findIndex((step) => step.id === id));
+  const paint = (radius) => {
+    const start = Math.max(0, idx - radius);
+    const end = Math.min(MORNING_STEPS.length, idx + radius + 1);
+    list.replaceChildren();
+    for (let i = start; i < end; i++) {
+      const step = MORNING_STEPS[i];
+      const li = document.createElement('li');
+      if (i < idx) li.className = 'done';
+      else if (i === idx) li.className = 'on';
+      li.dataset.step = step.id;
+      li.textContent = step.label;
+      list.appendChild(li);
+    }
+  };
+  let radius = MORNING_STEPS.length;
+  paint(radius);
+  while (radius > 0 && list.clientWidth > 0 && list.scrollWidth > list.clientWidth + 1) {
+    radius -= 1;
+    paint(radius);
   }
 }
 
@@ -1307,6 +1499,19 @@ async function playHome(ok) {
   caption.textContent = 'Good morning!';
   await waitGuide('step-wake', 'Say good morning', at('wake'), { tapOnly: true }); if (!ok()) return;
   await say('c_gm');
+  await learnLetters(still, {
+    hint: 'goal_b',
+    mark: 'B',
+    name: 'letter_b',
+    sound: 'b_says_b',
+    steps: [
+      { x: 3.3, y: 7.75, line: 'word_bear' },
+      { x: 12.2, y: 9.4, line: 'word_ball' },
+      { x: 2.4, y: 9.5, line: 'word_bucket' },
+    ],
+    decoy: { x: 8.4, y: 9.6 },
+  });
+  if (!still()) return;
   showMorningSteps('pack');
 
   setDemo(async () => { await say('g_watch'); await say('c_school'); await say('c_pack'); });
@@ -1394,7 +1599,8 @@ async function playHome(ok) {
   await say('c_myturn');
   showMorningSteps('steps');
 
-  setDemo(async () => { await say('g_watch'); await say('c_rail'); await say('n1'); });
+  await say('goal_line');
+  setDemo(async () => { await say('goal_line'); });
   await runDemo(); if (!ok()) return;
   for (let i = 1; i <= 3; i++) {
     await say('g_yourturn');
@@ -1440,24 +1646,17 @@ async function playBus(ok) {
     await say('s_thanks');
   }
   cameraMode = 'follow';
-  await approach('driver'); if (!ok()) return;
-  await say('d_song');
-  const song = await askButtons([
-    { id: 'song-wheels', label: 'Wheels on the bus', html: '🚌 Wheels', correct: true, wait: true, line: 'song_wheels' },
-    { id: 'song-star', label: 'Twinkle star', html: '⭐ Star', correct: true, line: 'song_star' },
-    { id: 'song-look', label: 'Look out the window', html: '🪟 Look', correct: true, line: 'song_look' },
-  ]);
-  await say(song.line);
-  setDemo(async () => {
-    await say('g_watch');
-    await say('d_moo');
-    await say('g_count');
-    await say('n1'); await say('n2'); await say('n3');
-  });
-  await runDemo();
-  await say('c_wave');
-  const n = rung('counting', state.skills.counting.level).n;
-  await countActivity(Math.min(n, 12), 'p_count', 'bus', 'cow');
+  await say('goal_seat');
+  setDemo(async () => { await say('goal_seat'); });
+  await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
+  if (!ok()) return;
+  await say('goal_sit');
+  await say('song_wheels');
+  await say('g_count');
+  {
+    const n = learnN();
+    await learnCount(ok, n, (i) => tileXY(3.3, 5.4 + ((i - 1) % 5) * 0.65), 'goal_seat');
+  }
   if (!ok()) return;
   await approach('unicorn'); if (!ok()) return;
   await say('u_sit');
@@ -1467,7 +1666,7 @@ async function playBus(ok) {
   await say('c_rail');
   await modeledBreak('unicorn', ok); if (!ok()) return;
   await say('c_bye2');
-  await feelingsCheck('unicorn'); if (!ok()) return;
+  await say('f_happy'); if (!ok()) return;
   await say('c_arrive');
   await offerLeave(ok, 'school', 'School', 'School');
 }
@@ -1476,22 +1675,25 @@ async function playSchool(ok) {
   cameraMode = 'follow';
   await approach('teacher'); if (!ok()) return;
   await say('teacher_hello'); if (!ok()) return;
-  await approach('mia'); if (!ok()) return;
-  await say('c_arrive'); if (!ok()) return;
-  await say('s_name');
-  await say('s_play');
-  await wordActivity('school', 'u_word'); if (!ok()) return;
-  const share = await shareChoice('mia'); if (!ok()) return;
-  if (share.id === 'share-yes') {
-    await say('s_fair');
-    await say('s_share');
-    await giveItems('🖍️', 2, 'star');
-  } else {
-    await say('s_using');
-    await say('s_turnyou');
-    await say('p_words');
-  }
+  await say('goal_hook');
+  setDemo(async () => { await say('goal_hook'); });
+  showMark('C');
+  await say('letter_c');
+  await waitGuide('hook', 'Hook', tileXY(6.4, 1.25), { hint: 'goal_hook' });
   if (!ok()) return;
+  await say('c_says_k');
+  hideMark();
+  await say('goal_share');
+  await waitGuide('share-mia', 'Mia', tileXY(2.15, 5.15), { hint: 'goal_share' });
+  if (!ok()) return;
+  await say('s_oneeach');
+  await say('n1');
+  await waitGuide('share-sam', 'Sam', tileXY(5.55, 5.35), { hint: 'goal_share' });
+  if (!ok()) return;
+  await say('s_oneeach');
+  await say('n2');
+  await say('i_did_it');
+  await giveItems('🖍️', 2, 'star');
   await say('c_door2');
   await say('u_magic');
   await say('c_sparkle');
@@ -1503,34 +1705,22 @@ async function playCave(ok) {
   await approach('dolphin'); if (!ok()) return;
   await say('c_cave'); if (!ok()) return;
   await say('mermaid_hello'); if (!ok()) return;
-  await say('d_hi');
-  await modeledBreak('dolphin', ok); if (!ok()) return;
-  await wordActivity('dolphin', 'd_word'); if (!ok()) return;
-  const n = rung('counting', state.skills.counting.level).n;
-  await say('c_count');
-  await countActivity(n, 'p_shells', 'shell'); if (!ok()) return;
-  await addingActivity(); if (!ok()) return;
-  await letterActivity(); if (!ok()) return;
-  await approach('unicorn'); if (!ok()) return;
-  await say('u_word2');
-  await wordActivity('unicorn', 'u_word2'); if (!ok()) return;
-  await approach('elephant'); if (!ok()) return;
-  await say('e_word');
-  await wordActivity('elephant', 'e_word'); if (!ok()) return;
-  await approach('lion'); if (!ok()) return;
-  await say('l_hi');
-  await wordActivity('lion', 'l_hi'); if (!ok()) return;
-  await say('s_body', 'Unicorn');
-  const body = await askButtons([
-    { id: 'hug-yes', label: 'I need a hug.', html: '🤗 Hug', correct: true, wait: true },
-    { id: 'hug-no', label: 'No thank you.', html: '✋ No thank you', correct: true },
-  ]);
-  await say(body.id === 'hug-no' ? 's_nothanks' : 'f_hug');
-  await say('p_words');
-  celebrate('p_words');
+  await say('goal_shells');
+  setDemo(async () => { await say('goal_shells'); });
+  {
+    const n = learnN();
+    await learnCount(ok, n, (i) => tileXY(7.2 + ((i - 1) % 5) * 0.55, 8.4), 'goal_shells', 'dolphin');
+  }
   if (!ok()) return;
-  await say('s_fair');
-  await say('s_share');
+  await say('goal_star');
+  showMark('S');
+  await say('letter_s');
+  await say('s_says_s');
+  await waitGuide('starfish', 'Starfish', tileXY(5.2, 9.2), { hint: 'goal_star' });
+  if (!ok()) return;
+  await say('word_star');
+  hideMark();
+  await say('i_did_it');
   await giveItems('🪨', 2, 'star');
   await say('c_portal');
   await say('u_portal');
@@ -1543,41 +1733,35 @@ async function playMeadow(ok) {
   await say('c_meadow'); if (!ok()) return;
   await say('u_welcome');
   await say('c_fairies');
-  await say('m_hi');
-  await say('z_word');
-  await wordActivity('zebra', 'z_word'); if (!ok()) return;
-  revealPuppy();
-  await wordActivity('cat', 'u_cat'); if (!ok()) return;
-  await approach('jo'); if (!ok()) return;
-  const share = await shareChoice('jo'); if (!ok()) return;
-  if (share.id === 'share-yes') {
-    await say('s_share');
-    await giveItems('🍎', 6, 'apple');
-  } else {
-    await say('s_using');
-    await say('s_turnyou');
-    await say('p_words');
-    celebrate('p_words');
-  }
+  await say('goal_share');
+  setDemo(async () => { await say('goal_share'); });
+  showMark('1');
+  await waitGuide('share-jo', 'Jo', tileXY(5.6, 7.4), { hint: 'goal_share' });
   if (!ok()) return;
+  await say('s_oneeach');
+  await say('n1');
+  showMark('2');
+  await waitGuide('share-rio', 'Rio', tileXY(11.2, 9.2), { hint: 'goal_share' });
+  if (!ok()) return;
+  await say('s_oneeach');
+  await say('n2');
+  hideMark();
+  revealPuppy();
+  await say('i_did_it');
+  await giveItems('🍎', 6, 'apple');
   await say('day_play');
   await offerLeave(ok, 'play', 'Playground', 'Play');
 }
 
 async function playGround(ok) {
   cameraMode = 'follow';
-  await approach('mia'); if (!ok()) return;
-  setDemo(async () => {
-    await say('g_watch');
-    await say('g_turns');
-    await say('s_myturn');
-    await say('s_turnyou');
-  });
-  await runDemo();
-  await say('g_yourturn'); if (!ok()) return;
-  await askButtons([{ id: 'my-turn', label: 'My turn, please.', html: 'Swing', correct: true, wait: true }]);
+  await say('goal_swing');
+  setDemo(async () => { await say('goal_swing'); });
+  await waitGuide('swing', 'Swing', tileXY(6.1, 4.6), { hint: 'goal_swing' });
+  if (!ok()) return;
   await say('s_myturn');
-  await askButtons([{ id: 'your-turn', label: 'You can have a turn.', html: 'Friend', correct: true, wait: true }]);
+  await waitGuide('turn-mia', 'Mia', tileXY(5.6, 8.3), { hint: 'goal_swing' });
+  if (!ok()) return;
   await say('s_turnyou');
   await say('s_turns');
   await say('p_turns');
@@ -1594,7 +1778,6 @@ async function playGround(ok) {
   });
   await runDemo();
   await approach('sam'); if (!ok()) return;
-  await askButtons([{ id: 'say-stop', label: "Stop, I don't like that.", html: '✋ Stop', correct: true, wait: true }]);
   await say('s_stop');
   await say('p_brave');
   celebrate('p_brave');
@@ -1611,8 +1794,14 @@ async function playGround(ok) {
 
 async function playNight(ok) {
   cameraMode = 'follow';
+  await say('goal_moon');
+  setDemo(async () => { await say('goal_moon'); });
+  await waitGuide('moon', 'Moon', tileXY(4.6, 4.8), { hint: 'goal_moon' });
+  if (!ok()) return;
+  await say('find_moon');
+  await say('i_did_it');
   await approach('zebra'); if (!ok()) return;
-  await feelingsCheck('zebra'); if (!ok()) return;
+  await say('f_happy');
   await say('s_bigday');
   await say('s_love');
   await say('c_night');
@@ -1677,6 +1866,7 @@ function enter(next, quiet) {
   actors = [];
   layout();
   buildDaypath();
+  placeAreaGoal(area);
   if (!quiet) {
     const run = STORIES[area] || playHome;
     run(ok).catch((err) => console.error(err));
@@ -1889,9 +2079,14 @@ function paint(now) {
       },
     }));
     const g = (morning && morning.guide) || guideSpot;
+    const me = actor('collins');
     drawWorld(ctx, {
       area, cam, metrics: worldMetrics(), t: params.t, calm, flags: worldFlags(),
-      actors: drawActors, guide: g ? { x: g.x, y: g.y } : null,
+      actors: drawActors,
+      guide: g ? {
+        x: g.x, y: g.y, hand: !!g.hand, trail: !!g.trail,
+        fromX: me ? me.wx : g.x, fromY: me ? me.wy : g.y,
+      } : null,
     });
     drawPortrait();
     drawBreakPal();
@@ -2110,8 +2305,75 @@ async function preloadCore() {
   window.__collins.artReady = true;
 }
 
+const ACTIVITIES = {
+  b: (ok) => learnLetters(ok, {
+    hint: 'goal_b', mark: 'B', name: 'letter_b', sound: 'b_says_b',
+    steps: [
+      { x: 3.3, y: 7.75, line: 'word_bear' },
+      { x: 12.2, y: 9.4, line: 'word_ball' },
+      { x: 2.4, y: 9.5, line: 'word_bucket' },
+    ],
+    decoy: { x: 8.4, y: 9.6 },
+  }),
+  seat: async (ok) => {
+    await say('goal_seat');
+    await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
+    await say('i_did_it');
+  },
+  shells: (ok) => learnCount(ok, learnN(), (i) => tileXY(7.2 + ((i - 1) % 5) * 0.55, 8.4), 'goal_shells', 'dolphin'),
+  star: async (ok) => {
+    await say('goal_star');
+    showMark('S');
+    await say('letter_s');
+    await say('s_says_s');
+    await waitGuide('starfish', 'Starfish', tileXY(5.2, 9.2), { hint: 'goal_star' });
+    hideMark();
+    await say('word_star');
+    await say('i_did_it');
+  },
+  hook: async (ok) => {
+    await say('goal_hook');
+    showMark('C');
+    await say('letter_c');
+    await waitGuide('hook', 'Hook', tileXY(6.4, 1.25), { hint: 'goal_hook' });
+    hideMark();
+    await say('c_says_k');
+    await say('i_did_it');
+  },
+  share: async (ok) => {
+    await say('goal_share');
+    await waitGuide('share-jo', 'Jo', tileXY(5.6, 7.4), { hint: 'goal_share' });
+    await say('s_oneeach');
+    await waitGuide('share-rio', 'Rio', tileXY(11.2, 9.2), { hint: 'goal_share' });
+    await say('s_oneeach');
+    await say('i_did_it');
+  },
+  swing: async (ok) => {
+    await say('goal_swing');
+    await waitGuide('swing', 'Swing', tileXY(6.1, 4.6), { hint: 'goal_swing' });
+    await say('s_myturn');
+    await waitGuide('turn-mia', 'Mia', tileXY(5.6, 8.3), { hint: 'goal_swing' });
+    await say('s_turnyou');
+    await say('i_did_it');
+  },
+  moon: async (ok) => {
+    await say('goal_moon');
+    await waitGuide('moon', 'Moon', tileXY(4.6, 4.8), { hint: 'goal_moon' });
+    await say('i_did_it');
+  },
+};
+
+async function playActivity(name) {
+  window.__collins._activityDone = false;
+  const ok = () => true;
+  await ACTIVITIES[name](ok);
+  window.__collins._activityDone = true;
+}
+
 window.__collins = {
   enter,
+  showMorningSteps,
+  playActivity,
   inspect,
   layout,
   prepare: async (name) => {

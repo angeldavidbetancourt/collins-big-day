@@ -72,6 +72,31 @@ async function dayStripCheck(page) {
   });
 }
 
+async function morningStepCheck(page) {
+  return page.evaluate(() => {
+    const ids = ['wake', 'pack', 'door', 'path', 'road', 'wait', 'bus', 'steps'];
+    const problems = [];
+    for (const id of ids) {
+      window.__collins.showMorningSteps(id);
+      const chips = [...document.querySelectorAll('#steps li')];
+      if (!chips.length) {
+        problems.push(id + ' has no chips');
+        continue;
+      }
+      const on = chips.filter((el) => el.classList.contains('on'));
+      if (on.length !== 1 || on[0].dataset.step !== id) problems.push(id + ' current chip missing');
+      for (const el of chips) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 8 || r.height < 8) problems.push(`step tiny ${id} ${el.textContent}`);
+        if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
+          problems.push(`step overflow ${id} ${el.textContent} ${Math.round(r.left)}-${Math.round(r.right)} view ${innerWidth}`);
+        }
+      }
+    }
+    return problems;
+  });
+}
+
 async function sceneCheck(page, area) {
   const info = await page.evaluate(async (a) => {
     if (window.__collins.prepare) await window.__collins.prepare(a);
@@ -99,7 +124,18 @@ async function sceneCheck(page, area) {
   }
   const hits = await hitCheck(page);
   const days = await dayStripCheck(page);
-  return { problems: problems.concat(hits, days), info };
+  const goal = await page.evaluate(() => {
+    const el = document.querySelector('[data-goal="1"]');
+    if (!el) return ['no goal marker'];
+    const r = el.getBoundingClientRect();
+    const problems = [];
+    if (r.width < 44 || r.height < 44) problems.push(`goal small ${Math.round(r.width)}`);
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) {
+      problems.push(`goal overflow ${Math.round(r.left)}-${Math.round(r.right)}`);
+    }
+    return problems;
+  });
+  return { problems: problems.concat(hits, days, goal), info };
 }
 
 async function shellCheck(page) {
@@ -126,7 +162,7 @@ async function playThrough(page) {
   for (let i = 0; i < 220; i++) {
     const mode = await page.evaluate(() => document.body.dataset.mode);
     if (mode === 'done') return i;
-    const wait = page.locator('[data-wait="1"]');
+    const wait = page.locator('[data-wait="1"]:not([hidden])');
     const n = await wait.count();
     if (!n) {
       await page.waitForTimeout(30);
@@ -151,12 +187,14 @@ for (const vp of VIEWPORTS) {
   await page.screenshot({ path: path.join(OUT, `${vp.name}-title.png`) });
   const titleDays = await dayStripCheck(page);
   if (titleDays.length) failures.push(`${vp.name} title: ${titleDays.join(' | ')}`);
+  await page.click('#go');
+  await page.waitForSelector('#steps li');
+  const morning = await morningStepCheck(page);
+  if (morning.length) failures.push(`${vp.name} morning steps: ${morning.join(' | ')}`);
   for (const area of AREAS) {
     const { problems } = await sceneCheck(page, area);
     if (problems.length) failures.push(`${vp.name} ${area}: ${problems.join(' | ')}`);
-    if (vp.name === 'iphone' || area === 'cave' || area === 'home' || area === 'bus' || area === 'meadow' || area === 'night') {
-      await page.screenshot({ path: path.join(OUT, `${vp.name}-${area}.png`) });
-    }
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-${area}.png`) });
   }
   const shells = await shellCheck(page);
   if (shells.problems.length) failures.push(`${vp.name} shells: ${shells.problems.join(' | ')}`);
@@ -190,6 +228,31 @@ await page.waitForFunction(() => document.getElementById('ready').dataset.wait =
 await page.screenshot({ path: path.join(OUT, 'iphone-break.png') });
 await page.click('#ready');
 
+const activities = ['b', 'seat', 'shells', 'star', 'hook', 'share', 'swing', 'moon'];
+for (const name of activities) {
+  await page.evaluate((activity) => {
+    document.getElementById('done').hidden = true;
+    document.getElementById('title').hidden = true;
+    window.__collins._activityDone = false;
+    window.__collins.playActivity(activity);
+  }, name);
+  if (name === 'b') {
+    await page.waitForSelector('[data-hit-id="decoy"]');
+    await page.click('[data-hit-id="decoy"]');
+    const gentle = await page.locator('#caption').innerText();
+    if (gentle !== "Let's try this one.") failures.push('decoy said ' + gentle);
+    if (await page.locator('[data-wrong="1"]').count()) failures.push('decoy was marked wrong');
+  }
+  let finished = false;
+  for (let i = 0; i < 40; i++) {
+    finished = await page.evaluate(() => window.__collins._activityDone);
+    if (finished) break;
+    const wait = page.locator('[data-wait="1"]:not([hidden])');
+    if (await wait.count()) await wait.first().click({ timeout: 3000 });
+    else await page.waitForTimeout(40);
+  }
+  if (!finished) failures.push('activity did not finish ' + name);
+}
 const steps = await playThrough(page);
 await page.screenshot({ path: path.join(OUT, 'iphone-done.png') });
 await page.evaluate(() => document.getElementById('open-words') && null);

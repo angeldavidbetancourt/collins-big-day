@@ -181,7 +181,7 @@ body[data-mode="shells"] #joy { visibility: hidden; }
   right: 0;
   bottom: 0;
   z-index: 5;
-  padding: 8px 8px max(8px, env(safe-area-inset-bottom)) 100px;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
   background: linear-gradient(to top, rgba(255, 248, 238, .9), rgba(255, 248, 238, 0));
   pointer-events: none;
   max-height: 42%;
@@ -213,13 +213,16 @@ body[data-mode="shells"] #joy { visibility: hidden; }
 }
 #dock { min-width: 0; overflow: auto; pointer-events: none; }
 #choices, #steps, #dock button { pointer-events: auto; }
+#say-row, #choices { padding-left: 92px; }
 #steps {
   display: flex;
   gap: 4px;
-  margin: 0 0 6px;
+  width: calc(100% - 92px);
+  margin: 0 0 6px 92px;
   padding: 0;
   list-style: none;
-  overflow: auto;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 #steps li {
   flex: 0 0 auto;
@@ -230,14 +233,57 @@ body[data-mode="shells"] #joy { visibility: hidden; }
   background: #fff;
   font-size: 12px;
   font-weight: 800;
+  white-space: nowrap;
 }
 #steps li.on { background: var(--sun); }
 #steps li.done { background: #e7f6ea; }
 .hot.glow-next {
   z-index: 5;
   border-radius: 50%;
-  background: rgba(255, 236, 170, .28);
-  box-shadow: 0 0 0 4px rgba(255, 207, 63, .95), 0 0 18px 6px rgba(255, 236, 170, .85);
+  background: transparent;
+  box-shadow: none;
+}
+.hot.glow-next.edge {
+  background: rgba(255, 248, 238, .92);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 4px rgba(255, 207, 63, .75);
+}
+.hot.glow-next.edge::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 12px solid transparent;
+  border-bottom: 18px solid #ffd45a;
+  transform: translate(-50%, -78%) rotate(var(--aim, 0rad));
+  filter: drop-shadow(0 1px 0 #241433);
+}
+.hot.glow-next.hand::before {
+  content: '👉';
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  font-size: 28px;
+  line-height: 1;
+}
+#learn-big {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1;
+  color: #241433;
+  text-shadow: 0 0 12px #fff, 0 2px 0 #fff;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hot.glow-next.hand::before { top: -18px; }
 }
 #caption {
   margin: 0 0 6px;
