@@ -1899,6 +1899,672 @@
    "note": "soft contact shadow for any character/prop missing a baked one (scale to width)",
    "tile_px": 128,
    "size_note": "size_tiles = intended on-screen size in world tiles (1 tile = 64 css px nominal; art delivered 2x = 128px/tile). anchor = fraction of image that sits on the world position (feet/base-centre)."
+  },
+  {
+   "name": "bus_bench",
+   "file": "bus/bus_bench.webp",
+   "area": "bus",
+   "layer": "object",
+   "px": [
+    281,
+    272
+   ],
+   "size_tiles": [
+    2.2,
+    2.12
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    140,
+    250
+   ],
+   "note": "2-seat bench, 3/4 from above, faces down-left; flip for the mirrored bench",
+   "tile_px": 128
+  },
+  {
+   "name": "bus_driver_seat",
+   "file": "bus/bus_driver_seat.webp",
+   "area": "bus",
+   "layer": "object",
+   "px": [
+    307,
+    252
+   ],
+   "size_tiles": [
+    2.4,
+    1.97
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    153,
+    231
+   ],
+   "note": "driver seat + wheel + dash console as one piece",
+   "tile_px": 128
+  },
+  {
+   "name": "bus_door",
+   "file": "bus/bus_door.webp",
+   "area": "bus",
+   "layer": "object",
+   "px": [
+    179,
+    292
+   ],
+   "size_tiles": [
+    1.4,
+    2.28
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    89,
+    268
+   ],
+   "note": "front door + two steps + handrails; shows sunny sidewalk through the opening",
+   "tile_px": 128
+  },
+  {
+   "name": "bus_handrail_bell",
+   "file": "bus/bus_handrail_bell.webp",
+   "area": "bus",
+   "layer": "object",
+   "px": [
+    52,
+    243
+   ],
+   "size_tiles": [
+    0.41,
+    1.9
+   ],
+   "anchor": [
+    0.5,
+    0.97
+   ],
+   "anchor_px": [
+    26,
+    235
+   ],
+   "note": "yellow handrail pole with round red stop-request button (no label)",
+   "tile_px": 128
+  },
+  {
+   "name": "collins_sit",
+   "file": "characters/collins_sit.webp",
+   "area": "characters",
+   "layer": "character",
+   "px": [
+    77,
+    147
+   ],
+   "size_tiles": [
+    0.6,
+    1.15
+   ],
+   "anchor": [
+    0.5,
+    0.62
+   ],
+   "anchor_px": [
+    38,
+    91
+   ],
+   "note": "seated, 3/4 side facing right; anchor at hips so it sits ON a bench cushion; flip for facing left",
+   "tile_px": 128
+  },
+  {
+   "name": "unicorn_sit",
+   "file": "characters/unicorn_sit.webp",
+   "area": "characters",
+   "layer": "character",
+   "px": [
+    92,
+    140
+   ],
+   "size_tiles": [
+    0.72,
+    1.09
+   ],
+   "anchor": [
+    0.5,
+    0.96
+   ],
+   "anchor_px": [
+    46,
+    134
+   ],
+   "note": "friendly pastel unicorn sitting, faces right-ish; flip for left",
+   "tile_px": 128
+  },
+  {
+   "name": "bus_wall_windows",
+   "file": "bus/bus_wall_windows.webp",
+   "area": "bus",
+   "layer": "object",
+   "px": [
+    768,
+    246
+   ],
+   "size_tiles": [
+    6.0,
+    1.92
+   ],
+   "anchor": [
+    0.5,
+    0.95
+   ],
+   "anchor_px": [
+    384,
+    233
+   ],
+   "note": "long wall strip; window panes are TRANSPARENT - draw it over the view",
+   "tile_px": 128
+  },
+  {
+   "name": "cave_arch",
+   "file": "cave/cave_arch.webp",
+   "area": "cave",
+   "layer": "object",
+   "px": [
+    563,
+    458
+   ],
+   "size_tiles": [
+    4.4,
+    3.58
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    281,
+    421
+   ],
+   "note": "glowing entrance arch; walk-through opening is the centre",
+   "tile_px": 128
+  },
+  {
+   "name": "seaweed_a",
+   "file": "cave/seaweed_a.webp",
+   "area": "cave",
+   "layer": "object",
+   "px": [
+    140,
+    259
+   ],
+   "size_tiles": [
+    1.09,
+    2.02
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    70,
+    238
+   ],
+   "tile_px": 128
+  },
+  {
+   "name": "seaweed_b",
+   "file": "cave/seaweed_b.webp",
+   "area": "cave",
+   "layer": "object",
+   "px": [
+    140,
+    284
+   ],
+   "size_tiles": [
+    1.09,
+    2.22
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    70,
+    261
+   ],
+   "tile_px": 128
+  },
+  {
+   "name": "seaweed_c",
+   "file": "cave/seaweed_c.webp",
+   "area": "cave",
+   "layer": "object",
+   "px": [
+    140,
+    267
+   ],
+   "size_tiles": [
+    1.09,
+    2.09
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    70,
+    245
+   ],
+   "tile_px": 128
+  },
+  {
+   "name": "starfish_a",
+   "file": "cave/starfish_a.webp",
+   "area": "cave",
+   "layer": "decal",
+   "px": [
+    96,
+    85
+   ],
+   "size_tiles": [
+    0.75,
+    0.66
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "anchor_px": [
+    48,
+    42
+   ],
+   "tile_px": 128
+  },
+  {
+   "name": "starfish_b",
+   "file": "cave/starfish_b.webp",
+   "area": "cave",
+   "layer": "decal",
+   "px": [
+    96,
+    87
+   ],
+   "size_tiles": [
+    0.75,
+    0.68
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "anchor_px": [
+    48,
+    43
+   ],
+   "tile_px": 128
+  },
+  {
+   "name": "starfish_c",
+   "file": "cave/starfish_c.webp",
+   "area": "cave",
+   "layer": "decal",
+   "px": [
+    96,
+    87
+   ],
+   "size_tiles": [
+    0.75,
+    0.68
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "anchor_px": [
+    48,
+    43
+   ],
+   "tile_px": 128
+  },
+  {
+   "name": "mermaid_rock_seat",
+   "file": "cave/mermaid_rock_seat.webp",
+   "area": "cave",
+   "layer": "object",
+   "px": [
+    281,
+    278
+   ],
+   "size_tiles": [
+    2.2,
+    2.17
+   ],
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "anchor_px": [
+    140,
+    255
+   ],
+   "note": "rock seat with shells and seaweed, no treasure",
+   "tile_px": 128
+  },
+  {
+   "name": "mermaid",
+   "file": "characters/mermaid.webp",
+   "area": "characters",
+   "layer": "character",
+   "px": [
+    114,
+    192
+   ],
+   "size_tiles": [
+    0.89,
+    1.5
+   ],
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "anchor_px": [
+    57,
+    172
+   ],
+   "note": "kind mermaid, covered top; sits on tail, faces front",
+   "tile_px": 128
+  },
+  {
+   "name": "hall_cubby_wall",
+   "file": "school/hall_cubby_wall.webp",
+   "area": "school",
+   "layer": "object",
+   "px": [
+    896,
+    256
+   ],
+   "size_tiles": [
+    7.0,
+    2.0
+   ],
+   "anchor": [
+    0.5,
+    0.95
+   ],
+   "anchor_px": [
+    448,
+    243
+   ],
+   "note": "wall band with 6 cubbies, backpacks, jackets, lunchboxes; no labels",
+   "tile_px": 128
+  },
+  {
+   "name": "coat_hooks",
+   "file": "school/coat_hooks.webp",
+   "area": "school",
+   "layer": "object",
+   "px": [
+    256,
+    185
+   ],
+   "size_tiles": [
+    2.0,
+    1.45
+   ],
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "anchor_px": [
+    128,
+    166
+   ],
+   "note": "hook rail with backpack, raincoat, hat",
+   "tile_px": 128
+  },
+  {
+   "name": "cave_door",
+   "file": "school/cave_door.webp",
+   "area": "school",
+   "layer": "object",
+   "px": [
+    256,
+    312
+   ],
+   "size_tiles": [
+    2.0,
+    2.44
+   ],
+   "anchor": [
+    0.5,
+    0.95
+   ],
+   "anchor_px": [
+    128,
+    296
+   ],
+   "note": "arched door with seashell trim and soft glow; the door to the cave",
+   "tile_px": 128
+  },
+  {
+   "name": "rainbow_rug",
+   "file": "school/rainbow_rug.webp",
+   "area": "school",
+   "layer": "decal",
+   "px": [
+    460,
+    320
+   ],
+   "size_tiles": [
+    3.59,
+    2.5
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "anchor_px": [
+    230,
+    160
+   ],
+   "note": "rainbow rings and stars, no letters",
+   "tile_px": 128
+  },
+  {
+   "name": "teacher",
+   "file": "characters/teacher.webp",
+   "area": "characters",
+   "layer": "character",
+   "px": [
+    98,
+    217
+   ],
+   "size_tiles": [
+    0.77,
+    1.7
+   ],
+   "anchor": [
+    0.5,
+    0.96
+   ],
+   "anchor_px": [
+    49,
+    208
+   ],
+   "note": "kind teacher, front, waving",
+   "tile_px": 128
+  },
+  {
+   "name": "bus_floor_aisle",
+   "file": "tiles/bus_floor_aisle.webp",
+   "area": "bus",
+   "layer": "ground-tile",
+   "px": [
+    512,
+    512
+   ],
+   "size_tiles": [
+    4.0,
+    4.0
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "anchor_px": [
+    0,
+    0
+   ],
+   "note": "dark ridged rubber aisle (procedural, perfectly seamless); ridges run horizontally, rotate 90 for a vertical aisle. covers 4x4 tiles",
+   "tile_px": 128
+  },
+  {
+   "name": "bus_floor_side",
+   "file": "tiles/bus_floor_side.webp",
+   "area": "bus",
+   "layer": "ground-tile",
+   "px": [
+    512,
+    512
+   ],
+   "size_tiles": [
+    4.0,
+    4.0
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "anchor_px": [
+    0,
+    0
+   ],
+   "note": "warm tan-brown bus floor with wider soft ridges (procedural, seamless)",
+   "tile_px": 128
+  },
+  {
+   "name": "cave_floor_rich",
+   "file": "tiles/cave_floor_rich.webp",
+   "area": "cave",
+   "layer": "ground-tile",
+   "px": [
+    512,
+    512
+   ],
+   "size_tiles": [
+    4.0,
+    4.0
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "anchor_px": [
+    0,
+    0
+   ],
+   "note": "wet stone with sand patches, shells and teal light ripples. covers 4x4 tiles",
+   "tile_px": 128
+  },
+  {
+   "name": "cave_sand",
+   "file": "tiles/cave_sand.webp",
+   "area": "cave",
+   "layer": "ground-tile",
+   "px": [
+    512,
+    512
+   ],
+   "size_tiles": [
+    4.0,
+    4.0
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "anchor_px": [
+    0,
+    0
+   ],
+   "note": "soft damp golden cave sand. covers 4x4 tiles",
+   "tile_px": 128
+  },
+  {
+   "name": "shoreline_h",
+   "file": "tiles/shoreline_h.webp",
+   "area": "cave",
+   "layer": "ground-tile",
+   "px": [
+    512,
+    256
+   ],
+   "size_tiles": [
+    4.0,
+    2.0
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "anchor_px": [
+    0,
+    0
+   ],
+   "note": "water on top, foam edge, sand below; tiles horizontally (4x2 tiles). rotate 90/180/270 for other edges",
+   "tile_px": 128
+  },
+  {
+   "name": "hall_floor",
+   "file": "tiles/hall_floor.webp",
+   "area": "school",
+   "layer": "ground-tile",
+   "px": [
+    512,
+    512
+   ],
+   "size_tiles": [
+    4.0,
+    4.0
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "anchor_px": [
+    0,
+    0
+   ],
+   "note": "cream/sky-blue checker, each square = 1 world tile; covers 4x4 tiles",
+   "tile_px": 128
+  },
+  {
+   "name": "godrays",
+   "file": "cave/godrays.webp",
+   "area": "cave",
+   "layer": "overlay",
+   "px": [
+    512,
+    512
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "anchor_px": [
+    0,
+    0
+   ],
+   "note": "soft diagonal light rays, transparent; stretch to cover the screen, draw above everything at ~0.6-1.0 opacity, may drift very slowly (no flicker)",
+   "tile_px": 128
   }
  ]
 }

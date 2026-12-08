@@ -1766,4 +1766,75 @@ Yes on phone and tablet, same as pass 22. Collins stays on screen and at least 6
 
 Clean streak: 1. This pass is clean. The painted kit is in, and the seats are the code fill the kit left open.
 
+Pass 27 was reviewed again and it is not clean. The streak goes back to 0. Mia was standing inside the bus-stop sign. Five round buttons covered the blossom tree. The bus was a wood floor with stools. The cave was a lavender floor and a row of friends.
+
+### Pass 28 — 2026-12-08 — kit 2 on the bus, in the cave, and in the school hall
+
+Played the whole day at the five sizes (99 steps, no page error). Phone and tablet shots: `docs/screenshots/kit/`.
+
+#### Creator
+The morning yard keeps Mia out from behind the sign, and the corner is two buttons: More, and the break pillow. The bus has a ribbed aisle, green benches on both sides, a window wall with the world moving behind the glass, the driver seat, the door, and the bell rail. The unicorn sits by a bench. The cave has a sand path, the arch, pools, seaweed, starfish, godrays, and the mermaid on her rock. School is the hall: checker floor, sage wall, cubbies, coat hooks, the rainbow rug, the teacher, and the glowing cave door.
+- Findings: On a tablet, a few cave floor tiles still show as squares beside the sand. The unicorn sits at the front edge of the bench.
+- Verdict: notes
+
+#### Writer
+Two new lines, not recorded yet: the mermaid says "Hello, friend! The water is calm." and the teacher says "Hi, Collins! Come in." They are listed in `docs/voice-lines-needed.md`.
+- Findings: Those two lines still need a recording.
+- Verdict: notes
+
+#### Teacher
+The day still plays watch-then-your-turn. The hall door is how she goes on to the cave.
+- Findings: None in the lessons.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The new lines use new ids. Nothing recorded was renamed.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+More and break stay 64px. The other four tools open in a row from More. Show me again sits by the words when there is something to watch.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+She can still wander. The mermaid and the teacher are there to greet her. Nothing is timed.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The two new lines use the device voice until a file exists.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The bus looks like a bus. The cave looks like a glowing grotto. The hall looks like school.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`. `monkey ok in 186503ms`. No page errors. The scripted play was 99 steps.
+- Verdict: notes
+
+#### Parent
+I looked at the phone and the tablet. Mia is visible. The blossom tree is not under a stack of buttons. I would let her play this build.
+- Findings: The cave squares and the unicorn's seat are small next to the rest.
+- Verdict: notes
+
+#### Vibe Coder
+99 steps. The new pictures are in the manifest and load with their area. Standing spots are tested against prop sprites.
+- Findings: None that stop the day.
+- Verdict: pass
+
+#### Compliance
+No new network. The kit files stay on the device.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Yes on phone and tablet for visibility of Collins and the friends in these scenes. The break pillow stays on screen.
+
+#### Fixes made
+- Moved standing spots off tall props, and the test now checks sprite overlap.
+- Collapsed home, replay, show-me-again, and sound into More. The break pillow stays out.
+- Rebuilt the bus, the cave, and the school hall from kit 2.
+
+Clean streak: 0. The big holes from pass 27 are filled. The cave squares and the unicorn's exact seat are still worth a look, so this pass is not clean.
+
 

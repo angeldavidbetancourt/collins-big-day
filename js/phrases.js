@@ -46,6 +46,8 @@ export const LINES = {
   u_magic: { speaker: 'Unicorn', text: 'Magic time!' },
   c_cave: { speaker: 'Collins', text: 'A mermaid cave!' },
   d_hi: { speaker: 'Dolphin', text: 'Hello, friend!' },
+  m_hi: { speaker: 'Mermaid', text: 'Hello, friend! The water is calm.' },
+  t_hi: { speaker: 'Teacher', text: 'Hi, Collins! Come in.' },
   d_word: { speaker: 'Dolphin', text: 'I am a dolphin!' },
   c_dolphin: { speaker: 'Collins', text: 'Dolphin!' },
   e_math: { speaker: 'Elephant', text: 'One plus one?' },
