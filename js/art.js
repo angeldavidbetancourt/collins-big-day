@@ -140,7 +140,7 @@ function drawBusCows(ctx, w, h, t, reduced, cover, land) {
   clipRoundRect(ctx, x0, y0, vw, vh, Math.min(vw, vh) * 0.12);
   const ch = Math.max(22, Math.min(vh * 0.5, 70));
   const cw = ch * (cow.width / cow.height);
-  const ground = y1 - ch - Math.max(6, vh * 0.18);
+  const ground = y1 - ch - Math.max(5, vh * 0.16);
   const herd = [];
   for (let i = 0; i < 3; i++) {
     let x;

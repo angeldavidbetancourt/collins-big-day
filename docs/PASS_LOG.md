@@ -942,4 +942,73 @@ Collins and everyone she talks to stay fully on screen at phone, phone landscape
 
 Clean streak: 0. The bear is still easy to miss, and the puppy drops out of the short landscape meadow.
 
+### Pass 16 — 2026-12-08 — a bear you can see
+
+Played the whole day at 390×844, 844×390, 820×1180, 1180×820, and 1024×1366 (84 steps, no page error). Shots: `docs/screenshots/pass-16/`. The bear, the cat, and the puppy are drawn larger when the ground has room, and they still stay off the friends. On a tall screen the bear is about the height of Collins's torso, standing on the rug at night and in the garden in the morning. The cat and the puppy sit in the open grass in front of the meadow friends. The cows were lowered a little and still stop above the window frame.
+
+#### Creator
+The hug toy reads as a character now, not a speck on the quilt. The meadow animals are easy to find in the grass.
+- Findings: On a sideways phone the meadow is one short strip of four friends. A puppy at 64px does not fit without covering someone, so he is not there. The cat is, at the right edge.
+- Verdict: notes
+
+#### Writer
+Same lines. Bigger pictures, same words.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+Cat, puppy, and bear are big enough to be the thing she means to tap.
+- Findings: The sideways meadow still has no puppy, so "Let's share!" is not sitting in that picture. The sharing turn in the story is unchanged.
+- Verdict: notes
+
+#### Speech-Language Pathologist
+No new wording. The hug line is still "I need a hug."
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+The larger animals stay at least 64px and off the cast. On the short screen they stay at 64px rather than covering a friend.
+- Findings: None new.
+- Verdict: pass
+
+#### Child Psychologist
+The bear is a clear comfort toy in the bedroom and at home.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sounds.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The bear, cat, and puppy are obvious on a phone and on a tablet. Friends stay fully on screen.
+- Findings: Sideways meadow has the cat and not the puppy.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, phone, phone landscape, tablet, and tablet landscape, every scene. `monkey ok in 184098ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+She can see the toy she is tapping.
+- Findings: The missing puppy on one short layout is the only gap.
+- Verdict: notes
+
+#### Vibe Coder
+Playthrough passed at all five sizes. Unit tests passed.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No new network, ads, or links.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Collins and the friends stay fully visible. The larger taps do not cover a torso. Reduced motion is unchanged.
+
+#### Fixes made
+- Drew the bear, cat, and puppy larger where the ground allows, and kept the 64px size where a larger one would cover a friend.
+- Tried the side edges for the puppy. On the short landscape meadow he still does not fit.
+
+Clean streak: 0. The sideways meadow still cannot hold the puppy without covering a friend.
+
 
