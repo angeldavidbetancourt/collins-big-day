@@ -103,11 +103,17 @@ const params = { t: 0 };
 function reducedMotion() { return reduce; }
 
 function save() { saveState(state); }
+let swReloadPending = false;
+
 function setMode(m) {
   mode = m;
   document.body.dataset.mode = m;
   document.body.dataset.area = area;
   document.body.dataset.miss = missNote;
+  if (swReloadPending && m === 'title') {
+    swReloadPending = false;
+    location.reload();
+  }
 }
 
 function sleep(ms) {
@@ -773,7 +779,7 @@ const GREET = {
   elephant: ['hello_elephant', 's_help'],
   lion: ['l_hi', 'c_lion'],
   driver: ['d_gm', 'c_hidrv'],
-  teacher: ['t_hi', 'c_hi'],
+  teacher: ['teacher_hello', 'c_hi'],
 };
 
 let actorWait = null;
@@ -1468,6 +1474,8 @@ async function playBus(ok) {
 
 async function playSchool(ok) {
   cameraMode = 'follow';
+  await approach('teacher'); if (!ok()) return;
+  await say('teacher_hello'); if (!ok()) return;
   await approach('mia'); if (!ok()) return;
   await say('c_arrive'); if (!ok()) return;
   await say('s_name');
@@ -1494,6 +1502,7 @@ async function playCave(ok) {
   cameraMode = 'follow';
   await approach('dolphin'); if (!ok()) return;
   await say('c_cave'); if (!ok()) return;
+  await say('mermaid_hello'); if (!ok()) return;
   await say('d_hi');
   await modeledBreak('dolphin', ok); if (!ok()) return;
   await wordActivity('dolphin', 'd_word'); if (!ok()) return;
@@ -1838,20 +1847,29 @@ function paint(now) {
   window.__collinsStickers = state.placed.map((id) => id.replace('place-', ''));
   const calm = reducedMotion() || state.calm;
   if (mode === 'title') {
-    drawBackground(ctx, 'home', w, h, params.t, calm);
-    const s = Math.max(56, Math.min(100, h * 0.36, w / 4.4));
-    const feet = Math.min(h - 8, h * 0.7);
-    drawCharacter(ctx, 'collins', w * 0.18, feet, s, { mood: 'happy', t: params.t, reduced: calm });
-    drawCharacter(ctx, 'zebra', w * 0.82, feet, s * 0.92, { mood: 'happy', t: params.t, reduced: calm });
-    if (!calm) {
-      butterfly(ctx, w * 0.34, h * 0.22, params.t, false);
-      butterfly(ctx, w * 0.7, h * 0.16, params.t + 1, false);
-    }
+    const m = metricsFor('home', w, h);
+    const camX = Math.max(m.mapW <= w ? (m.mapW - w) / 2 : 0, Math.min(4.6 * m.tile - w * 0.42, Math.max(0, m.mapW - w)));
+    const camY = Math.max(m.mapH <= h ? (m.mapH - h) / 2 : 0, Math.min(2.4 * m.tile, Math.max(0, m.mapH - h)));
+    const pals = [
+      ['collins', 5.15, 8.65],
+      ['zebra', 6.55, 9.15],
+      ['mia', 3.45, 8.25],
+    ];
+    drawWorld(ctx, {
+      area: 'home', cam: { x: camX, y: camY }, metrics: m, t: params.t, calm,
+      flags: { doorOpen: true },
+      actors: pals.map(([kind, tx, ty]) => ({
+        y: ty * m.tile,
+        draw: () => drawCharacter(ctx, kind, tx * m.tile, ty * m.tile, m.tile * 1.35, {
+          mood: 'happy', t: params.t, reduced: calm, worldTile: m.tile, facing: 'front',
+        }),
+      })),
+    });
     return;
   }
   if (worldOn) {
     const drawActors = mode === 'shells' ? [] : actors.filter((a) => !a.away).map((a) => ({
-      y: a.wy,
+      y: a.seated ? a.wy + 70 : a.wy,
       draw: () => drawCharacter(ctx, a.kind, a.wx, a.wy, a.h, {
         mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
         facing: a.facing, step: a.step, worldTile: worldMetrics().tile,
@@ -2273,6 +2291,17 @@ setMode('title');
 audio.loadClips();
 preloadCore();
 if ('serviceWorker' in navigator) {
+  const hadWorker = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadWorker || reloading) return;
+    if (document.body.dataset.mode !== 'title') {
+      swReloadPending = true;
+      return;
+    }
+    reloading = true;
+    location.reload();
+  });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

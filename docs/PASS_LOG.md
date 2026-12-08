@@ -1837,4 +1837,76 @@ Yes on phone and tablet for visibility of Collins and the friends in these scene
 
 Clean streak: 0. The big holes from pass 27 are filled. The cave squares and the unicorn's exact seat are still worth a look, so this pass is not clean.
 
+### Pass 29 — 2026-12-08 — a real bus, a soft cave path, and a yard on the title
+
+Played the whole day at the five sizes (96 steps, no page error). Phone and tablet shots: `docs/screenshots/kit/`.
+
+#### Creator
+The bus is a bus: driver seat front-left, door and steps front-right, a center aisle, benches on both sides, and cows, trees, and houses moving in the window glass. The unicorn sits on the cushion. The cave path is one soft sand shape, the pools are round, and the floor is not a tile grid. The school door sits on the end wall, the rug is in the middle, and the teacher stands by the cubbies. The title is the cottage yard, with Collins, Mia, and the zebra, and a large Play button.
+- Findings: On a phone the dolphin stands between the pools, next to the crystals, because moving her onto the pool edge hides her or pushes a friend off the screen. The tablet hall still has a wide empty wall around the floor.
+- Verdict: notes
+
+#### Writer
+The mermaid's line and the teacher's line now play from the recordings. No new sentence.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She still watches, then takes her turn. The teacher greets her at the cubbies. The mermaid welcomes her in the cave.
+- Findings: None in the lessons.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+`m_hi` stays "Hello from the meadow!" The new recordings use `mermaid_hello` and `teacher_hello`, which had no file under another id.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+More and the break pillow stay 64px. Play on the title is a large round button. Targets in the day stay at least 64px.
+- Findings: None.
+- Verdict: pass
+
+#### Child Psychologist
+She can wander. Nothing is timed. The title reload waits until she is on the title, so a day in progress is not interrupted.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+The mermaid clip was a little hotter than the other voices, so it was lowered about 2 dB. It now sits with the teacher line and "I open the door!"
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The window shows the moving world. Both benches fit on the phone. The sand path reads as one path.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`. `monkey ok in 198645ms`. No page errors.
+- Verdict: notes
+
+#### Parent
+I looked at the phone and the tablet for every place. The yard is still the one that looked right. The bus, the cave, and the hall are clearer than the last build. I would let her play this, and I would still want the dolphin a step closer to the water.
+- Findings: Dolphin's spot, and the empty wall on the tablet hall.
+- Verdict: notes
+
+#### Vibe Coder
+96 steps. The offline cache name is a hash of the files it stores. The test fails if a stored file changes and the name does not. A new copy takes over with skipWaiting and claim, and the page reloads once, only from the title.
+- Findings: None that stop the day.
+- Verdict: pass
+
+#### Compliance
+No new network. The new recordings are local files in the offline cache.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Yes on phone and tablet for Collins and the friends staying on screen and at least 64px. The break pillow stays out.
+
+#### Fixes made
+- Laid the bus out with the driver front-left, the door front-right, a center aisle, and both benches on the phone. Drew the moving world inside the window glass. Sat the unicorn on the bench.
+- Drew the cave sand as one soft ribbon, softened the floor and the wall edge, and drew the light rays as one sheet.
+- Set the cave door into the end wall, with the rug in the middle and the teacher at the cubbies.
+- Installed `mermaid_hello` and `teacher_hello`.
+- Named the offline cache from the file hash, and reload once from the title when a new copy takes over.
+- Painted the title with the cottage yard and a large Play button.
+
+Clean streak: 0. The bus, the path, the hall door, the cache, and the title are in place. The dolphin is still not standing at the water, so this pass is not clean.
+
 

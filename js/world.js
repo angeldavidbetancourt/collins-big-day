@@ -58,31 +58,31 @@ const HOME_PROPS = [
 ];
 
 const BUS = [
-  'WWWWWWWWWW',
-  'WNNNNNNNNN',
-  'WNNNNNNNNN',
-  'W........W',
-  'WSo....oSW',
-  'W........W',
-  'WSo....oSW',
-  'W........W',
-  'WSo....oSW',
-  'W...DD...W',
-  'WWWWWWWWWW',
+  'WWWWWWWW',
+  'WNNNNNNW',
+  'WNNNNNNW',
+  'W......W',
+  'W......W',
+  'Woo..ooW',
+  'W......W',
+  'Woo..ooW',
+  'W......W',
+  'Woo..ooW',
+  'WWWWWWWW',
 ];
 
 const BUS_PROPS = [
-  { name: 'bus_wall_windows', x: 4.5, y: 2.15, footprint: { w: 5.2, h: 0.4 }, blocks: false, seat: true },
-  { name: 'bus_bench', x: 1.55, y: 4.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true },
-  { name: 'bus_bench', x: 7.55, y: 4.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true, flip: true },
-  { name: 'bus_bench', x: 1.55, y: 6.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true },
-  { name: 'bus_bench', x: 7.55, y: 6.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true, flip: true },
-  { name: 'bus_bench', x: 1.55, y: 8.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true },
-  { name: 'bus_bench', x: 7.55, y: 8.85, footprint: { w: 1.6, h: 0.45 }, blocks: false, seat: true, flip: true },
-  { name: 'bus_driver_seat', x: 4.5, y: 3.25, footprint: { w: 1.4, h: 0.5 }, blocks: false, seat: true },
-  { name: 'bus_door', x: 4.5, y: 9.55, footprint: { w: 1.1, h: 0.45 }, blocks: false, seat: true },
-  { name: 'bus_handrail_bell', x: 3.15, y: 8.7, footprint: { w: 0.35, h: 0.3 }, blocks: false, seat: true },
-  { name: 'bench', id: 'seat', x: 2.5, y: 6.75, footprint: { w: 0.5, h: 0.3 }, blocks: false, seat: true, line: 's_sit', label: 'Seat' },
+  { name: 'bus_wall_windows', x: 3.9, y: 2.15, footprint: { w: 5.4, h: 0.35 }, blocks: false, seat: true },
+  { name: 'bus_driver_seat', x: 1.85, y: 3.45, footprint: { w: 1.5, h: 0.55 }, blocks: false, seat: true },
+  { name: 'bus_door', x: 6.05, y: 3.55, footprint: { w: 1.15, h: 0.5 }, blocks: false, seat: true },
+  { name: 'bus_handrail_bell', x: 5.15, y: 4.15, footprint: { w: 0.35, h: 0.3 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 1.55, y: 5.85, footprint: { w: 1.5, h: 0.4 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 6.15, y: 5.85, footprint: { w: 1.5, h: 0.4 }, blocks: false, seat: true, flip: true },
+  { name: 'bus_bench', x: 1.55, y: 7.85, footprint: { w: 1.5, h: 0.4 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 6.15, y: 7.85, footprint: { w: 1.5, h: 0.4 }, blocks: false, seat: true, flip: true },
+  { name: 'bus_bench', x: 1.55, y: 9.85, footprint: { w: 1.5, h: 0.4 }, blocks: false, seat: true },
+  { name: 'bus_bench', x: 6.15, y: 9.85, footprint: { w: 1.5, h: 0.4 }, blocks: false, seat: true, flip: true },
+  { name: 'bench', id: 'seat', x: 1.5, y: 7.45, footprint: { w: 0.5, h: 0.3 }, blocks: false, seat: true, line: 's_sit', label: 'Seat' },
 ];
 
 const SCHOOL = [
@@ -93,16 +93,15 @@ const SCHOOL = [
   '........',
   '........',
   '........',
-  '...DD...',
-  '........',
+  'WWWDDWWW',
   'WWWWWWWW',
 ];
 
 const SCHOOL_PROPS = [
-  { name: 'hall_cubby_wall', x: 3.7, y: 1.15, footprint: { w: 6.2, h: 0.35 }, blocks: false, seat: true },
-  { name: 'coat_hooks', x: 1.6, y: 1.35, footprint: { w: 1.4, h: 0.3 }, blocks: false, seat: true },
-  { name: 'rainbow_rug', x: 3.8, y: 4.6, footprint: { w: 2.4, h: 1.2 }, blocks: false, decal: true },
-  { name: 'cave_door', id: 'cave-door', x: 3.8, y: 7.7, footprint: { w: 1.2, h: 0.45 }, blocks: false, seat: true, glow: true, line: 'u_magic', label: 'Magic door' },
+  { name: 'hall_cubby_wall', x: 3.9, y: 1.2, footprint: { w: 6.2, h: 0.35 }, blocks: false, seat: true },
+  { name: 'coat_hooks', x: 1.7, y: 1.4, footprint: { w: 1.4, h: 0.3 }, blocks: false, seat: true },
+  { name: 'rainbow_rug', x: 3.9, y: 4.05, footprint: { w: 2.2, h: 1.1 }, blocks: false, decal: true },
+  { name: 'cave_door', id: 'cave-door', x: 3.9, y: 8.35, footprint: { w: 1.3, h: 0.45 }, blocks: false, seat: true, glow: true, line: 'u_magic', label: 'Magic door' },
 ];
 
 const CAVE = [
@@ -138,7 +137,7 @@ const CAVE_PROPS = [
   { name: 'crystal', x: 12.4, y: 9.6, footprint: { w: 0.4, h: 0.35 }, blocks: false },
   { name: 'shell', x: 6.6, y: 9.8, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'find_shell', label: 'Shell', id: 'shell' },
   { name: 'mermaid_rock_seat', x: 9.6, y: 10.35, footprint: { w: 1.4, h: 0.6 }, blocks: true },
-  { name: 'mermaid', id: 'mermaid', x: 9.6, y: 10.55, footprint: { w: 0.6, h: 0.4 }, blocks: false, line: 'm_hi', label: 'Mermaid' },
+  { name: 'mermaid', id: 'mermaid', x: 9.6, y: 10.55, footprint: { w: 0.6, h: 0.4 }, blocks: false, line: 'mermaid_hello', label: 'Mermaid' },
 ];
 
 const MEADOW = [
@@ -170,7 +169,6 @@ const MEADOW_PROPS = [
   { name: 'rug', x: 5.2, y: 5.6, footprint: { w: 1.6, h: 1.0 }, blocks: false },
   { name: 'table', x: 5.2, y: 5.2, footprint: { w: 0.8, h: 0.55 }, blocks: true },
   { name: 'bench', x: 5.2, y: 6.3, footprint: { w: 0.9, h: 0.35 }, blocks: true },
-  { name: 'path_stone', x: 8.5, y: 6.4, footprint: { w: 0.35, h: 0.25 }, blocks: false },
   { name: 'rock', x: 15.2, y: 5.6, footprint: { w: 0.5, h: 0.35 }, blocks: true },
 ];
 
@@ -194,14 +192,13 @@ const PLAY = [
 const PLAY_PROPS = [
   { name: 'tree_round', x: 1.6, y: 2.2, footprint: { w: 0.8, h: 0.45 }, blocks: true },
   { name: 'tree_round', x: 17.8, y: 2.4, footprint: { w: 0.85, h: 0.5 }, blocks: true },
-  { name: 'swing', x: 5.4, y: 4.8, footprint: { w: 1.1, h: 0.7 }, blocks: true, line: 's_play', label: 'Swing', id: 'swing' },
-  { name: 'swing', x: 5.4, y: 6.5, footprint: { w: 1.1, h: 0.7 }, blocks: true },
-  { name: 'slide', x: 12.2, y: 4.6, footprint: { w: 1.2, h: 1.3 }, blocks: true },
-  { name: 'sandbox', x: 12.4, y: 6.6, footprint: { w: 1.5, h: 1.0 }, blocks: true },
-  { name: 'bench', x: 10.6, y: 6.2, footprint: { w: 1.0, h: 0.4 }, blocks: true },
+  { name: 'swing', x: 6.1, y: 4.6, footprint: { w: 1.1, h: 0.7 }, blocks: true, line: 's_play', label: 'Swing', id: 'swing' },
+  { name: 'swing', x: 6.1, y: 6.4, footprint: { w: 1.1, h: 0.7 }, blocks: true },
+  { name: 'slide', x: 9.5, y: 4.3, footprint: { w: 1.4, h: 1.1 }, blocks: true },
+  { name: 'sandbox', x: 9.7, y: 6.7, footprint: { w: 1.5, h: 1.0 }, blocks: true },
   { name: 'flower_bed', x: 6.2, y: 9.5, footprint: { w: 0.7, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower', id: 'flower' },
   { name: 'rock', x: 10.4, y: 10.6, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'find_ball', label: 'Ball', id: 'ball' },
-  { name: 'path_stone', x: 8.5, y: 4.4, footprint: { w: 0.35, h: 0.25 }, blocks: false },
+  { name: 'path_stone', x: 7.4, y: 8.2, footprint: { w: 0.35, h: 0.25 }, blocks: false },
   { name: 'bush', x: 18.2, y: 8.4, footprint: { w: 0.6, h: 0.35 }, blocks: true },
 ];
 
@@ -246,8 +243,8 @@ export const ACTOR_TILES = 1.2;
 export const MAPS = {
   home: { rows: HOME, props: HOME_PROPS, plaza: { c: 6, r: 8 }, skin: 'day' },
   night: { rows: HOME, props: NIGHT_YARD, plaza: { c: 6, r: 8 }, skin: 'night' },
-  bus: { rows: BUS, props: BUS_PROPS, plaza: { c: 4, r: 7 }, skin: 'bus' },
-  school: { rows: SCHOOL, props: SCHOOL_PROPS, plaza: { c: 3, r: 5 }, skin: 'school' },
+  bus: { rows: BUS, props: BUS_PROPS, plaza: { c: 3, r: 8 }, skin: 'bus' },
+  school: { rows: SCHOOL, props: SCHOOL_PROPS, plaza: { c: 3, r: 4 }, skin: 'school' },
   cave: { rows: CAVE, props: CAVE_PROPS, plaza: { c: 9, r: 8 }, skin: 'cave' },
   meadow: { rows: MEADOW, props: MEADOW_PROPS, plaza: { c: 8, r: 8 }, skin: 'meadow' },
   play: { rows: PLAY, props: PLAY_PROPS, plaza: { c: 8, r: 8 }, skin: 'play' },
@@ -265,7 +262,7 @@ const MARKERS = {
     bus: { c: 10, r: 10 },
     yard: { c: 12, r: 8 },
   },
-  bus: { exit: { c: 4, r: 9 } },
+  bus: { exit: { c: 6, r: 3 } },
   school: { exit: { c: 3, r: 7 } },
   cave: { exit: { c: 9, r: 11 } },
   meadow: { exit: { c: 8, r: 11 } },
@@ -350,22 +347,22 @@ const SPREAD = {
     { x: 3.15, y: 8.05 },
   ],
   bus: [
-    { x: 4.6, y: 7.6 },
-    { x: 4.6, y: 4.15 },
-    { x: 2.5, y: 7.25 },
+    { x: 3.6, y: 8.45 },
+    { x: 1.9, y: 4.05 },
+    { x: 1.5, y: 7.42 },
   ],
   school: [
-    { x: 3.4, y: 5.3 },
-    { x: 5.5, y: 4.5 },
-    { x: 1.8, y: 6.15 },
-    { x: 5.7, y: 6.2 },
-    { x: 2.1, y: 4.15 },
+    { x: 3.9, y: 4.55 },
+    { x: 5.7, y: 3.7 },
+    { x: 2.15, y: 5.15 },
+    { x: 5.55, y: 5.35 },
+    { x: 2.05, y: 2.45 },
   ],
   cave: [
     { x: 7.2, y: 8.7 },
-    { x: 6.3, y: 6.05 },
+    { x: 5.95, y: 4.85 },
     { x: 8.7, y: 7.15 },
-    { x: 11.5, y: 6.15 },
+    { x: 8.15, y: 5.55 },
     { x: 11.6, y: 8.55 },
   ],
   meadow: [
@@ -817,6 +814,7 @@ function drawMapProp(ctx, prop, m, t, calm, area) {
   const y = prop.y * m.tile;
   const s = m.tile * 0.95;
   const name = prop.name === 'tree' ? 'tree_round' : prop.name === 'fence' ? 'fence_straight' : prop.name === 'flowers' ? 'flower_bed' : prop.name;
+  if (name === 'bus_wall_windows') drawBusGlass(ctx, m, t, calm);
   if (drawKit(ctx, name, x, y, m.tile, area, { flip: !!prop.flip })) {
     if (prop.glow) {
       const pulse = calm ? 0.35 : 0.28 + 0.12 * Math.sin(t * 2);
@@ -1313,63 +1311,58 @@ function drawGodrays(ctx, m, calm) {
   if (!kitHas('godrays')) return;
   const img = propVisual('godrays');
   ctx.save();
-  ctx.globalAlpha = calm ? 0.65 : 0.75;
-  const w = (img ? img.w : 4) * m.tile;
-  const h = (img ? img.h : 4) * m.tile;
-  for (let y = 0; y < m.mapH; y += h * 0.85) {
-    for (let x = 0; x < m.mapW; x += w * 0.85) {
-      if (!drawKit(ctx, 'godrays', x, y, m.tile, 'cave')) break;
-    }
-  }
+  ctx.globalAlpha = calm ? 0.62 : 0.72;
+  const span = Math.max(m.cols, m.rows);
+  drawKit(ctx, 'godrays', 0, 0, m.tile * (span / (img ? img.w : 4)), 'cave');
   ctx.restore();
 }
 
-function drawBusWindow(ctx, m, t, calm) {
-  const rows = MAPS.bus.rows;
-  let r0 = -1;
-  let r1 = -1;
-  for (let r = 0; r < rows.length; r++) {
-    if (rows[r].includes('N')) {
-      if (r0 < 0) r0 = r;
-      r1 = r;
-    }
-  }
-  if (r0 < 0) return;
-  const x = m.tile * 0.15;
-  const y = r0 * m.tile;
-  const w = m.mapW - m.tile * 0.3;
-  const h = (r1 - r0 + 1) * m.tile;
+function drawBusGlass(ctx, m, t, calm) {
+  const prop = propsFor('bus').find((p) => p.name === 'bus_wall_windows');
+  const vis = propVisual('bus_wall_windows', 'bus');
+  if (!prop || !vis) return;
+  const footX = prop.x * m.tile;
+  const footY = prop.y * m.tile;
+  const w = vis.w * m.tile;
+  const h = vis.h * m.tile;
+  const left = footX - w * vis.ax;
+  const top = footY - h * vis.ay;
+  const gx = left + w * 0.035;
+  const gy = top + h * 0.15;
+  const gw = w * 0.93;
+  const gh = h * 0.48;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x, y, w, h);
+  ctx.rect(gx, gy, gw, gh);
   ctx.clip();
-  const scroll = calm ? 40 : t * 28;
+  const scroll = calm ? 24 : t * 34;
   ctx.fillStyle = '#8ec8ef';
-  ctx.fillRect(x, y, w, h * 0.42);
-  ctx.fillStyle = '#7dce6b';
-  ctx.fillRect(x, y + h * 0.42, w, h * 0.58);
-  ctx.fillStyle = '#5d6778';
-  ctx.fillRect(x, y + h * 0.62, w, h * 0.12);
-  for (let i = 0; i < 5; i++) {
-    const px = x + ((i * w * 0.55 - scroll) % (w + 80)) - 20;
+  ctx.fillRect(gx - 2, gy - 2, gw + 4, gh + 4);
+  ctx.fillStyle = '#8fd07a';
+  ctx.fillRect(gx, gy + gh * 0.52, gw, gh * 0.5);
+  ctx.fillStyle = '#6a7482';
+  ctx.fillRect(gx, gy + gh * 0.7, gw, gh * 0.11);
+  const span = gw + 90;
+  for (let i = 0; i < 6; i++) {
+    const px = gx + ((i * gw * 0.32 - scroll) % span);
     ctx.fillStyle = '#2f8f4e';
     ctx.beginPath();
-    ctx.moveTo(px, y + h * 0.62);
-    ctx.lineTo(px + 18, y + h * 0.28);
-    ctx.lineTo(px + 36, y + h * 0.62);
+    ctx.moveTo(px, gy + gh * 0.78);
+    ctx.lineTo(px + gh * 0.16, gy + gh * 0.22);
+    ctx.lineTo(px + gh * 0.32, gy + gh * 0.78);
     ctx.fill();
-    ctx.fillStyle = '#e7d3a4';
-    ctx.fillRect(px + 46, y + h * 0.4, 28, h * 0.22);
+    ctx.fillStyle = '#f0d7a8';
+    ctx.fillRect(px + gh * 0.4, gy + gh * 0.46, gh * 0.34, gh * 0.32);
     ctx.fillStyle = '#d4654a';
     ctx.beginPath();
-    ctx.moveTo(px + 42, y + h * 0.42);
-    ctx.lineTo(px + 60, y + h * 0.28);
-    ctx.lineTo(px + 78, y + h * 0.42);
+    ctx.moveTo(px + gh * 0.34, gy + gh * 0.48);
+    ctx.lineTo(px + gh * 0.56, gy + gh * 0.24);
+    ctx.lineTo(px + gh * 0.8, gy + gh * 0.48);
     ctx.fill();
   }
   for (let i = 0; i < 3; i++) {
-    const px = x + ((i * w * 0.7 - scroll * 1.3) % (w + 90));
-    drawCharacter(ctx, 'cow', px, y + h * 0.78, Math.min(m.tile * 0.9, h * 0.55), { t, reduced: calm, mood: 'happy' });
+    const px = gx + ((i * gw * 0.42 - scroll * 1.2) % (gw + 70));
+    drawCharacter(ctx, 'cow', px, gy + gh * 0.98, gh * 0.72, { t, reduced: calm, mood: 'happy' });
   }
   ctx.restore();
 }
@@ -1411,7 +1404,7 @@ function drawCaveLife(ctx, area, m, t, calm) {
 export function drawWorld(ctx, spec) {
   const { area, cam, metrics: m, t, calm, flags, actors, guide } = spec;
   const skin = skinOf(area);
-  const lawn = skin === 'night' ? '#1c4d3c' : skin === 'cave' ? '#f6e3c4' : skin === 'school' || skin === 'bus' ? '#f3ddb8' : '#7dce6b';
+  const lawn = skin === 'night' ? '#1c4d3c' : skin === 'cave' ? '#f6e3c4' : skin === 'school' ? '#cbb892' : skin === 'bus' ? '#f3ddb8' : '#7dce6b';
   ctx.fillStyle = lawn;
   ctx.fillRect(0, 0, m.vw, m.vh);
   ctx.save();
@@ -1430,7 +1423,7 @@ export function drawWorld(ctx, spec) {
   }
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, m.mapW, m.mapH);
-  if (!calm && skin !== 'night' && skin !== 'bus') {
+  if (!calm && (skin === 'home' || skin === 'meadow' || skin === 'play')) {
     ctx.fillStyle = 'rgba(255,255,255,.8)';
     for (let i = 0; i < 3; i++) {
       const x = ((i * 220 + t * 10) % (m.mapW + 80)) - 40;
@@ -1450,7 +1443,12 @@ export function drawWorld(ctx, spec) {
   drawGround(ctx, area, m, t, calm);
   if (area === 'school' && kitHas('hall_floor')) {
     ctx.fillStyle = '#c9d7b4';
-    ctx.fillRect(0, 0, m.mapW, m.tile * 0.95);
+    ctx.fillRect(0, 0, m.mapW, m.tile * 0.55);
+    const end = m.tile * 5.85;
+    ctx.fillStyle = '#cbb892';
+    ctx.fillRect(0, end, m.mapW, m.mapH - end + m.tile);
+    ctx.fillStyle = '#b7c99a';
+    ctx.fillRect(0, end, m.mapW, m.tile * 0.32);
   }
   drawWalk(ctx, area, m);
   const props = drawTreeProps(area, m, t, calm);
@@ -1469,12 +1467,6 @@ export function drawWorld(ctx, spec) {
     props.push({
       sort: prop.y * m.tile,
       draw: (c) => drawMapProp(c, prop, m, t, calm, area),
-    });
-  }
-  if (skin === 'bus') {
-    props.push({
-      sort: m.tile * 0.2,
-      draw: (ctx2) => drawBusWindow(ctx2, m, t, calm),
     });
   }
   const rows = MAPS[area].rows;

@@ -26,10 +26,10 @@ Progress stays on this device only. The game writes it in the browser's local st
 
 **Hold to start fresh** on the Grown-up page clears that save. A different browser, or a private window, starts empty.
 
-The game can also keep its pictures and recordings on the device after the first visit, so a later open can work without a new download. Those files are the game itself, not an account.
+The game can also keep its pictures and recordings on the device after the first visit, so a later open can work without a new download. Those files are the game itself, not an account. When a newer copy is ready, the title screen reloads once. A day she has already started is left alone until she comes back to the title.
 
 ## What's left
 
-The morning lines are recorded: "Backpack on!", "I open the door!", "I walk down the path!", and "I wait behind the line!" Every other line, including "A for apple.", "D for dog.", "E for egg.", "F for fish.", and "H for hat.", already has a file too. The apple recording is spoken "A. For apple." and the egg recording is spoken "Ee for egg." The words on screen stay "A for apple." and "E for egg."
+The morning lines are recorded: "Backpack on!", "I open the door!", "I walk down the path!", and "I wait behind the line!" The mermaid says "Hello, friend! The water is calm." The teacher says "Hi, Collins! Come in." Every other line, including "A for apple.", "D for dog.", "E for egg.", "F for fish.", and "H for hat.", already has a file too. The apple recording is spoken "A. For apple." and the egg recording is spoken "Ee for egg." The words on screen stay "A for apple." and "E for egg."
 
 If you add a new sentence later, put it in `docs/voice-lines-needed.md` before a recording exists, and keep the same words every time.
