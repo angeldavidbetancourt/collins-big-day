@@ -1,9 +1,9 @@
 import { DAYS, FEELINGS, LINES, NUM_IDS, SCRIPTS, WORD_LINES, lineText } from './phrases.js';
 import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
-import { layoutCast, occlusionList, placeFinds, placeProps, torsoPoint } from './layout.js';
+import { boxesOverlap, layoutCast, occlusionList, placeFinds, placeProps, rectInside, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
-import { butterfly, drawBackground, drawCharacter, drawProp } from './art.js';
+import { butterfly, drawBackground, drawCharacter, drawProp, drawWorldFind } from './art.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -181,14 +181,46 @@ function jumpTo(next) {
   });
 }
 
+const SCENIC = {
+  home: [[0.18, 0.82], [0.5, 0.62], [0.82, 0.76]],
+  bus: [[0.2, 0.78], [0.5, 0.66], [0.8, 0.76]],
+  school: [[0.14, 0.8], [0.38, 0.62], [0.62, 0.8], [0.86, 0.64]],
+  cave: [[0.1, 0.82], [0.3, 0.62], [0.5, 0.8], [0.7, 0.6], [0.9, 0.76]],
+  meadow: [[0.14, 0.8], [0.38, 0.62], [0.62, 0.8], [0.86, 0.66]],
+  play: [[0.14, 0.82], [0.4, 0.62], [0.64, 0.8], [0.88, 0.66]],
+  night: [[0.28, 0.74], [0.62, 0.58]],
+};
+
+function scenicSlots(count, lay, w, h) {
+  const spec = SCENIC[area];
+  if (!spec || h < 430 || spec.length < count) return lay.slots;
+  const sprite = lay.sprite;
+  const slots = [];
+  for (let i = 0; i < count; i++) {
+    let x = spec[i][0] * w;
+    let y = spec[i][1] * h;
+    x = Math.max(sprite / 2 + 4, Math.min(w - sprite / 2 - 4, x));
+    y = Math.max(sprite + 4, Math.min(h - 6, y));
+    slots.push({ x, y, w: sprite, h: sprite, i });
+  }
+  for (let i = 0; i < slots.length; i++) {
+    if (!rectInside(slots[i], w, h, 0)) return lay.slots;
+    for (let j = i + 1; j < slots.length; j++) {
+      if (boxesOverlap(slots[i], slots[j])) return lay.slots;
+    }
+  }
+  return slots;
+}
+
 function layout() {
   const w = stage.clientWidth || 300;
   const h = stage.clientHeight || 200;
   const cast = CAST[area] || CAST.home;
   const lay = layoutCast(cast.length, w, h);
+  const placed = scenicSlots(cast.length, lay, w, h);
   const next = [];
   cast.forEach(([id, kind], i) => {
-    const sl = lay.slots[i];
+    const sl = placed[i];
     const prev = actors.find((a) => a.id === id);
     next.push({
       id, kind,
@@ -270,7 +302,6 @@ function placeHotspots() {
     b.style.width = f.w + 'px';
     b.style.height = f.h + 'px';
     b.setAttribute('aria-label', f.label);
-    b.textContent = FIND_FACE[f.id] || '✦';
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       say(f.line);
@@ -278,10 +309,6 @@ function placeHotspots() {
     hotspots.appendChild(b);
   }
 }
-
-const FIND_FACE = {
-  flower: '🌸', mail: '✉️', cow: '🐄', shell: '🐚', cat: '🐱', ball: '⚽', moon: '🌙',
-};
 
 const WORD_ICON = {
   school: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 L24 8 L42 22 V40 H6Z" fill="#f6d7a8" stroke="#241433" stroke-width="2"/><path d="M4 22 L24 6 L44 22" fill="#e07a4a" stroke="#241433" stroke-width="2"/><rect x="20" y="28" width="8" height="12" fill="#8a5a3c"/></svg>',
@@ -1116,6 +1143,7 @@ function paint(now) {
   }
   drawBackground(ctx, area, w, h, params.t, calm);
   for (const p of props) drawProp(ctx, p);
+  for (const f of finds) drawWorldFind(ctx, f);
   if (!calm && (area === 'meadow' || area === 'home')) {
     butterfly(ctx, w * 0.3, h * 0.22, params.t, false);
     butterfly(ctx, w * 0.72, h * 0.16, params.t + 1, false);

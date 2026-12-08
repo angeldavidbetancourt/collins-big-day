@@ -1188,6 +1188,75 @@ export function drawBackground(ctx, area, w, h, t, reduced) {
 
 export function drawProp() { /* Scenery lives in drawBackground so it can fill the sky. Characters paint on top. */ }
 
+/** Painted thing that lives in the world. The invisible tap target sits on this same rectangle. */
+export function drawWorldFind(ctx, find) {
+  const x = find.x;
+  const y = find.y;
+  const w = find.w;
+  const h = find.h;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(40, 24, 20, .12)';
+  ctx.beginPath();
+  ctx.ellipse(cx, y + h - 6, w * 0.28, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (find.id === 'flower') {
+    flower(ctx, cx, cy + 4, '#ff7aa2', 16);
+    flower(ctx, cx - 14, cy + 10, '#ffd166', 9);
+    flower(ctx, cx + 14, cy + 8, '#fff', 8);
+  } else if (find.id === 'mail') {
+    box(ctx, cx - 22, cy - 12, 44, 28, 4, '#fff8ee', 1.4);
+    ctx.strokeStyle = '#c4473a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, cy - 8);
+    ctx.lineTo(cx, cy + 4);
+    ctx.lineTo(cx + 18, cy - 8);
+    ctx.stroke();
+    ellipse(ctx, cx, cy - 2, 4, 4, '#e25b4a', 1);
+  } else if (find.id === 'cow') {
+    cow(ctx, cx - 6, cy + 4, 1.7);
+  } else if (find.id === 'shell') {
+    ellipse(ctx, cx, cy + 2, 22, 16, '#f6e2c4', 1.4);
+    ctx.strokeStyle = '#e0b48a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 8, 12, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy + 6, 7, Math.PI, 0);
+    ctx.stroke();
+  } else if (find.id === 'cat') {
+    ctx.translate(cx, cy + h * 0.42);
+    drawCat(ctx, { s: Math.min(56, h * 0.9), mood: 'happy', blink: false, lw: 1.5 });
+  } else if (find.id === 'ball') {
+    ellipse(ctx, cx, cy, 20, 20, '#e25b4a', 1.4);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12, 0.4, 2.2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12, 3.6, 5.4);
+    ctx.stroke();
+  } else if (find.id === 'moon') {
+    const g = ctx.createRadialGradient(cx - 4, cy - 4, 4, cx, cy, 20);
+    g.addColorStop(0, '#fff8d8');
+    g.addColorStop(1, '#f0e2a0');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(80, 70, 40, .18)';
+    ctx.beginPath();
+    ctx.arc(cx + 6, cy - 2, 4, 0, 7);
+    ctx.arc(cx - 4, cy + 6, 3, 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function butterfly(ctx, x, y, t, reduced) {
   const wing = reduced ? 0.55 : 0.3 + Math.abs(Math.sin(t * 5)) * 0.7;
   ctx.save();

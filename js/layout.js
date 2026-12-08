@@ -181,13 +181,10 @@ export function placeFinds(area, stageW, stageH, slots) {
     h: sl.h + 16,
   }));
   for (const spec of FINDS[area] || []) {
-    const tries = [
-      [spec.fx, spec.fy],
-      [spec.fx, 0.86],
-      [0.06, 0.84],
-      [0.84, 0.84],
-      [spec.fx, 0.06],
-    ];
+    const high = spec.fy < 0.35;
+    const tries = high
+      ? [[spec.fx, spec.fy], [0.2, 0.06], [0.72, 0.08], [spec.fx, 0.12]]
+      : [[spec.fx, spec.fy], [spec.fx, 0.9], [0.08, 0.88], [0.9, 0.88], [0.5, 0.92], [0.28, 0.86]];
     for (const [fx, fy] of tries) {
       const x = Math.round(Math.max(4, Math.min(stageW - size - 4, fx * Math.max(0, stageW - size))));
       const y = Math.round(Math.max(4, Math.min(stageH - size - 4, fy * Math.max(0, stageH - size))));

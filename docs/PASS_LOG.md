@@ -592,6 +592,79 @@ Same as pass 09. Characters stay fully visible at phone and at 1024×1366. Ambie
 
 Clean streak: 0.
 
+### Pass 11 — 2026-12-08 — walk between them, tap the thing itself
+
+Played the whole day at the five sizes (84 steps, no page error). Shots: `docs/screenshots/pass-11/`. On a tall screen the friends stand at different depths, so the ground between them is open. Tapping the ground still walks her there. On a short landscape screen they stay in one row so nobody is pushed off.
+
+The flower, letter, shell, cat, ball, and moon are drawn in the world. The tap target is invisible and sits on that drawing, still at least 64px. The cow to tap is a cow in the bus window. The shell is in the sand. The letter lies on the path. The ball sits in the grass. The moon sits in the bedroom window. Ground things are not pushed up into the sky.
+
+#### Creator
+She can walk up the path to Zebra, then over to Mia. The things she taps look like things.
+- Findings: The cow in the window is a bit stiff, and the bedroom shows two moons (the window's moon and the one she taps). The art is still simple shapes with shading, not a rich painted world.
+- Verdict: notes
+
+#### Writer
+The lines did not change. The letter still says "A letter for you!" The cow still says "I see a cow!"
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She can walk to a friend and tap a real object. The word pictures are unchanged.
+- Findings: None new.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Tapping still speaks the same line. No new ids.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Targets stay at least 64px and off the friends. Walking is the same pad plus a tap on the ground.
+- Findings: On a phone turned sideways there is not enough height to stagger the friends, so that screen stays a row.
+- Verdict: notes
+
+#### Child Psychologist
+Nothing new to fail. Walking away is allowed.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new audio.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+The letter on the path and the shell in the sand read as things to touch. The ball is red and on the grass.
+- Findings: Two moons at bedtime is a little odd. The bus cow does not walk with the other cows.
+- Monkey: `MONKEY_SEED=2696` `MONKEY_MS=180000`, five viewports, every scene. `monkey ok in 183934ms`. No page errors, stuck screens, or hidden characters. Report: `docs/screenshots/m1/monkey-report.json`.
+- Verdict: notes
+
+#### Parent
+Worth letting her wander the path. The picture is clearer about what is a thing and what is a person.
+- Findings: Still not a lush storybook.
+- Verdict: notes
+
+#### Vibe Coder
+If a staggered layout would overlap or leave the screen, the game keeps the safe row. Playthrough and unit tests passed.
+- Findings: None that block play.
+- Verdict: pass
+
+#### Compliance
+No new outbound behavior.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+Same checks. Staggered friends stay fully visible. Tap targets stay at least 64px. Ground finds stay on the ground. The cow and the moon stay up where the window is.
+
+#### Fixes made
+- Friends stand at different depths when the stage is tall enough.
+- Taps are painted into the scene. The frosted emoji chips are gone.
+- A ground find that does not fit stays off the sky.
+
+Clean streak: 0.
+
+
 
 
 
