@@ -1096,439 +1096,439 @@
       "id": "goal_seat",
       "speaker": "Collins",
       "text": "Let's find a seat!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_sit",
       "speaker": "Collins",
       "text": "Let's sit down!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_line",
       "speaker": "Collins",
       "text": "Let's line up!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_swing",
       "speaker": "Collins",
       "text": "Let's take a turn!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_moon",
       "speaker": "Collins",
       "text": "Let's find the moon!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_shells",
       "speaker": "Dolphin",
       "text": "Let's count the shells!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_star",
       "speaker": "Mermaid",
       "text": "Let's find the starfish!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_b",
       "speaker": "Zebra",
       "text": "Let's find B!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_hook",
       "speaker": "Teacher",
       "text": "Let's hang up the backpack!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_share",
       "speaker": "Mia",
       "text": "Let's share!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "try_this",
       "speaker": "Collins",
       "text": "Let's try this one.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "i_did_it",
       "speaker": "Collins",
       "text": "I did it!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "b_says_b",
       "speaker": "Collins",
       "text": "B says /b/.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "c_says_k",
       "speaker": "Collins",
       "text": "C says /k/.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "s_says_s",
       "speaker": "Collins",
       "text": "S says /s/.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "letter_b",
       "speaker": "Collins",
       "text": "B.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "letter_c",
       "speaker": "Collins",
       "text": "C.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "letter_s",
       "speaker": "Collins",
       "text": "S.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "word_ball",
       "speaker": "Collins",
       "text": "Ball.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "word_bear",
       "speaker": "Collins",
       "text": "Bear.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "word_bucket",
       "speaker": "Collins",
       "text": "Bucket.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "word_shell",
       "speaker": "Collins",
       "text": "Shell.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "word_star",
       "speaker": "Collins",
       "text": "Starfish.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "d_splash",
       "speaker": "Dolphin",
       "text": "Splash!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_1",
       "speaker": "Dolphin",
       "text": "One!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_2",
       "speaker": "Dolphin",
       "text": "Two!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_3",
       "speaker": "Dolphin",
       "text": "Three!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_4",
       "speaker": "Dolphin",
       "text": "Four!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_5",
       "speaker": "Dolphin",
       "text": "Five!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_6",
       "speaker": "Dolphin",
       "text": "Six!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_7",
       "speaker": "Dolphin",
       "text": "Seven!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_8",
       "speaker": "Dolphin",
       "text": "Eight!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_9",
       "speaker": "Dolphin",
       "text": "Nine!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "dolphin_10",
       "speaker": "Dolphin",
       "text": "Ten!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_morning",
       "speaker": "Collins",
       "text": "Let's say good morning!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_pack",
       "speaker": "Collins",
       "text": "Let's put the backpack on!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_door",
       "speaker": "Collins",
       "text": "Let's open the door!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_path",
       "speaker": "Collins",
       "text": "Let's walk down the path!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_help",
       "speaker": "Collins",
       "text": "Let's help the zebra!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "goal_behind",
       "speaker": "Collins",
       "text": "Let's wait behind the line!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "today_song",
       "speaker": "Collins",
       "text": "A song today!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "today_cow",
       "speaker": "Collins",
       "text": "A cow today!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "d_newseat",
       "speaker": "Driver",
       "text": "New seat today!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "mia_sit",
       "speaker": "Mia",
       "text": "Sit by me!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "c_newseat",
       "speaker": "Collins",
       "text": "New seat. That's okay!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "try_again_lets",
       "speaker": "Collins",
       "text": "Let's try again!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "u_word_lets",
       "speaker": "Unicorn",
       "text": "Let's find the word school!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "u_cat_lets",
       "speaker": "Unicorn",
       "text": "Let's find the word cat!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "u_word2_lets",
       "speaker": "Unicorn",
       "text": "Let's find the word unicorn!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "e_word_lets",
       "speaker": "Elephant",
       "text": "Let's find the word elephant!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "u_portal_lets",
       "speaker": "Unicorn",
       "text": "Let's touch the sparkly door!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "e_sum_2",
       "speaker": "Elephant",
       "text": "One plus one is ... two!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "e_sum_3",
       "speaker": "Elephant",
       "text": "Two plus one is ... three!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "e_sum_12",
       "speaker": "Unicorn",
       "text": "One plus two is ... three!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "e_sum_32",
       "speaker": "Elephant",
       "text": "Three plus two is ... five!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "e_sum_43",
       "speaker": "Elephant",
       "text": "Four plus three is ... seven!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "g_my_turn",
       "speaker": "Collins",
       "text": "My turn!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "g_turns_lets",
       "speaker": "Mia",
       "text": "Let's take turns!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "hello_sam_lets",
       "speaker": "Sam",
       "text": "Hi! Let's play!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "hello_elephant_lets",
       "speaker": "Elephant",
       "text": "Hello, friend! I need help, please.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "s_body_mine",
       "speaker": "Unicorn",
       "text": "My body is mine.",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "find_letter_me",
       "speaker": "Collins",
       "text": "A letter!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_care_i",
       "speaker": "Collins",
       "text": "I took care of myself!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_feel_i",
       "speaker": "Collins",
       "text": "I named that feeling!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_count_i",
       "speaker": "Collins",
       "text": "I counted!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_letters_i",
       "speaker": "Collins",
       "text": "I know my letters!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_brave_i",
       "speaker": "Collins",
       "text": "I was brave!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_word_i",
       "speaker": "Collins",
       "text": "I found the word!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_share_i",
       "speaker": "Collins",
       "text": "I shared!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_turns_i",
       "speaker": "Collins",
       "text": "I took turns!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_kind_i",
       "speaker": "Collins",
       "text": "I was kind!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_shells_i",
       "speaker": "Collins",
       "text": "I counted the shells!",
-      "recorded": false
+      "recorded": true
     },
     {
       "id": "p_help_i",
       "speaker": "Collins",
       "text": "I helped!",
-      "recorded": false
+      "recorded": true
     }
   ],
   "scripts": [
