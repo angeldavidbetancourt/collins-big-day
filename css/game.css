@@ -324,6 +324,32 @@ body[data-mode="shells"] #joy { visibility: hidden; }
 .choice:nth-child(3) { background: #ffd0e6; }
 .choice:nth-child(4) { background: #c8f5d4; }
 .choice:nth-child(5) { background: #ffe0b8; }
+.choice.card {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  flex: 1 1 88px;
+  max-width: 148px;
+  min-width: 84px;
+  min-height: 104px;
+  padding: 8px 10px;
+  background: #fff8ee;
+  border: 3px solid #241433;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #e2b04a;
+}
+.choice.card img,
+.choice.card svg { width: 56px; height: 56px; object-fit: contain; }
+.choice.card .pic-row { display: flex; gap: 2px; justify-content: center; align-items: center; }
+.choice.card .pic-row img { width: 32px; height: 32px; }
+.choice.card strong { font-size: 16px; line-height: 1.1; }
+@media (max-height: 520px) {
+  .choice.card { min-width: 76px; min-height: 84px; padding: 4px 6px; }
+  .choice.card img, .choice.card svg { width: 40px; height: 40px; }
+  .choice.card .pic-row img { width: 26px; height: 26px; }
+  .choice.card strong { font-size: 14px; }
+}
 
 .overlay {
   position: absolute;

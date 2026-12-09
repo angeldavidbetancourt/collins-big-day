@@ -3,7 +3,7 @@ import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
 import { boxesOverlap, layoutCast, occlusionList, placeFinds, placeProps, rectInside, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
-import { butterfly, busCowSpot, drawBackground, drawCharacter, drawLoosePack, drawProp, drawWorldFind, nightMoonSpot, setSchoolPackImage, setSprite } from './art.js';
+import { butterfly, busCowSpot, drawBackground, drawCharacter, drawLoosePack, drawProp, drawPropPicture, drawWorldFind, nightMoonSpot, setSchoolPackImage, setSprite } from './art.js';
 import {
   critterSpots, drawSwimPool, drawWorld, feetBlocked, findPath, followCam, hasWorld, marker, metricsFor,
   planParty, propSpots, screenToWorld, slide,
@@ -312,6 +312,47 @@ function rememberParks() {
   }
 }
 
+let frameMoon = false;
+let gift = null;
+
+function clampCam(x, y, m) {
+  const minX = m.mapW <= m.vw ? (m.mapW - m.vw) / 2 : 0;
+  const maxX = m.mapW <= m.vw ? minX : m.mapW - m.vw;
+  const minY = m.mapH <= m.vh ? (m.mapH - m.vh) / 2 : 0;
+  const maxY = m.mapH <= m.vh ? minY : m.mapH - m.vh;
+  return {
+    x: Math.max(minX, Math.min(maxX, x)),
+    y: Math.max(minY, Math.min(maxY, y)),
+  };
+}
+
+const MOON_ZOOM = 0.72;
+
+function moonZoomOn(m) {
+  return frameMoon && m.vh < 520;
+}
+
+function worldToScreen(wx, wy) {
+  const m = worldMetrics();
+  let sx = wx - cam.x;
+  let sy = wy - cam.y;
+  if (moonZoomOn(m)) {
+    const ox = m.vw * 0.5;
+    const oy = m.vh * 0.4;
+    sx = ox + (sx - ox) * MOON_ZOOM;
+    sy = oy + (sy - oy) * MOON_ZOOM;
+  }
+  return { x: sx, y: sy };
+}
+
+/** On a short landscape, shrink the view so Collins and the moon share the middle. */
+function moonFrame(a, g, m) {
+  const focusX = (a.wx + g.x) / 2;
+  const top = Math.min(g.y, a.wy - a.h);
+  const focusY = top * 0.78 + a.wy * 0.22;
+  return clampCam(focusX - m.vw * 0.5, focusY - m.vh * 0.4, m);
+}
+
 function fitCam(x, y, m) {
   const minX = m.mapW <= m.vw ? (m.mapW - m.vw) / 2 : 0;
   const maxX = m.mapW <= m.vw ? minX : m.mapW - m.vw;
@@ -342,7 +383,9 @@ function updateCamera() {
     const a = actor('collins');
     if (!a) return;
     const g = (morning && morning.guide) || guideSpot;
-    const next = followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look);
+    const next = frameMoon && m.vh < 520 && g
+      ? moonFrame(a, g, m)
+      : followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look);
     const snap = reducedMotion() || state.calm || fast;
     if (snap) {
       cam.x = next.x;
@@ -387,6 +430,8 @@ function layoutWorld() {
       look: old && old.look ? old.look : { x: 0, y: 0 },
       mood: old ? old.mood : 'happy',
       glow: false,
+      hold: old ? old.hold : null,
+      holdN: old ? old.holdN || 0 : 0,
       away: away.has(id),
       park: old ? old.park : null,
     };
@@ -764,8 +809,9 @@ function syncGuide() {
   const size = 72;
   const sw = stage.clientWidth;
   const sh = stage.clientHeight;
-  const sx = g.screen ? g.x : g.x - cam.x;
-  const sy = g.screen ? g.y : g.y - cam.y;
+  const at = g.screen ? { x: g.x, y: g.y } : worldToScreen(g.x, g.y);
+  const sx = at.x;
+  const sy = at.y;
   const onScreen = sx > size && sy > size && sx < sw - size && sy < sh - size;
   let x = sx - size / 2;
   let y = sy - size / 2;
@@ -893,10 +939,10 @@ async function learnCount(ok, n, pointAt, hint, voice) {
     if (ok && !ok()) return;
     showMark(String(i));
     await waitGuide('count-' + area + '-' + i, String(i), pointAt(i), { hint });
-    hideMark();
-    if (i === n && n > 1) await sleep(1400);
+    if (i === n && n > 1) await sleep(fast ? 40 : 1500);
     await say(voice === 'dolphin' ? 'dolphin_' + i : NUM_IDS[i]);
     if (voice === 'dolphin') await say('d_splash');
+    hideMark();
   }
   await say(voice === 'dolphin' ? 'p_shells_i' : 'i_did_it');
 }
@@ -1044,7 +1090,92 @@ const WORD_ICON = {
 };
 
 function wordHtml(word) {
-  return `<span class="word-pic">${WORD_ICON[word] || ''}<strong>${word}</strong></span>`;
+  return `<span class="pic-card">${WORD_ICON[word] || ''}<strong>${word}</strong></span>`;
+}
+
+const HEART_CARD = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 C8 36 6 22 16 14 C24 8 32 16 32 16 C32 16 40 8 48 14 C58 22 56 36 32 54Z" fill="#e25b4a" stroke="#241433" stroke-width="3"/></svg>';
+
+const CRAYON_CARD = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="26" y="16" width="12" height="32" rx="3" fill="#f2c14e" stroke="#241433" stroke-width="3"/><path d="M26 16 L32 6 L38 16Z" fill="#e25b4a" stroke="#241433" stroke-width="3"/><rect x="26" y="30" width="12" height="7" fill="#fff6e4" stroke="#241433" stroke-width="3"/></svg>';
+
+function stickerCard(name) {
+  if (name === 'heart') return `<span class="pic-card">${HEART_CARD}<strong>heart</strong></span>`;
+  if (name === 'crayon') return `<span class="pic-card">${CRAYON_CARD}<strong>crayon</strong></span>`;
+  const file = name === 'star' ? 'star_sticker' : name;
+  const pic = WORD_ICON[name] || propIcon(file);
+  return `<span class="pic-card">${pic}<strong>${name}</strong></span>`;
+}
+
+function countCard(n) {
+  const apples = Array.from({ length: Math.min(n, 7) }, () => propIcon('apple')).join('');
+  return `<span class="pic-card"><span class="pic-row">${apples}</span><strong>${n}</strong></span>`;
+}
+
+function drawCrayon(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.45);
+  ctx.fillStyle = '#f2c14e';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-5, -14, 10, 24, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e25b4a';
+  ctx.beginPath();
+  ctx.moveTo(-5, -14);
+  ctx.lineTo(5, -14);
+  ctx.lineTo(0, -22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff6e4';
+  ctx.fillRect(-5, -2, 10, 6);
+  ctx.strokeRect(-5, -2, 10, 6);
+  ctx.restore();
+}
+
+function drawShareThing(ctx, x, y, kind, n) {
+  const count = Math.max(1, Math.min(3, n || 1));
+  for (let i = 0; i < count; i++) {
+    const ox = (i - (count - 1) / 2) * 14;
+    const oy = -i * 8;
+    if (kind === 'crayon') drawCrayon(ctx, x + ox, y + oy);
+    else if (!drawPropPicture(ctx, kind === 'star' ? 'star_sticker' : kind, x + ox, y + oy, 36)) {
+      drawCrayon(ctx, x + ox, y + oy);
+    }
+  }
+}
+
+function paintHold(ctx, a) {
+  if (!a.hold) return;
+  drawShareThing(ctx, a.wx + 16, a.wy - a.h * 0.42, a.hold, a.holdN);
+}
+
+async function passItem(toId, kind) {
+  const from = actor('collins');
+  const to = actor(toId);
+  if (!to) return;
+  if (from) { from.hold = kind; from.holdN = 1; }
+  const frames = (reducedMotion() || state.calm) ? 1 : (fast ? 6 : 12);
+  const x0 = from ? from.wx + 16 : to.wx;
+  const y0 = from ? from.wy - from.h * 0.42 : to.wy - to.h * 0.42;
+  const x1 = to.wx + 16;
+  const y1 = to.wy - to.h * 0.42;
+  for (let i = 1; i <= frames; i++) {
+    const t = i / frames;
+    gift = {
+      kind,
+      n: 1,
+      x: x0 + (x1 - x0) * t,
+      y: y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 34,
+    };
+    await sleep(36);
+  }
+  gift = null;
+  if (from && from.hold === kind) { from.hold = null; from.holdN = 0; }
+  if (to.hold === kind) to.holdN = (to.holdN || 1) + 1;
+  else { to.hold = kind; to.holdN = 1; }
 }
 
 const GREET = {
@@ -1141,7 +1272,7 @@ function askButtons(items) {
     for (const item of items) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'choice' + (item.glow ? ' glow' : '');
+      b.className = 'choice' + (item.card ? ' card' : '') + (item.glow ? ' glow' : '');
       b.dataset.hit = '';
       b.dataset.hitId = item.id;
       if (item.wrong) b.dataset.wrong = '1';
@@ -1237,7 +1368,7 @@ async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
     for (const item of hinted.filter((it) => it.glow)) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'choice glow';
+      b.className = 'choice' + (item.card ? ' card' : '') + ' glow';
       b.dataset.hit = '';
       b.dataset.hitId = item.id;
       b.setAttribute('aria-label', item.label);
@@ -1327,7 +1458,8 @@ async function addingActivity() {
   caption.textContent = dots + '  ' + lineText(spec.q);
   const opts = numberChoices(spec.sum).map((o) => ({
     ...o,
-    html: `<span>${'●'.repeat(Number(o.label))}</span> <strong>${o.label}</strong>`,
+    html: countCard(Number(o.label)),
+    card: true,
   }));
   await practiceChoice('adding', opts, [spec.q, spec.say], 'i_did_it', 'star');
 }
@@ -1393,6 +1525,7 @@ async function wordActivity(focus, promptLine) {
     id: 'word-' + word,
     label: word,
     html: wordHtml(word),
+    card: true,
     correct: word === row.focus,
     wrong: word !== row.focus,
   }));
@@ -1412,16 +1545,18 @@ async function shareChoice(friendName) {
   return pick;
 }
 
-async function giveItems(label, count, sticker) {
+async function giveItems(label, count, sticker, friends, kind) {
   for (let i = 0; i < count; i++) {
     const item = await askButtons([{
       id: 'give-' + i,
       label: label,
-      html: label,
+      html: kind ? stickerCard(kind) : label,
+      card: !!kind,
       correct: true,
       wait: true,
     }]);
     if (!item) return;
+    if (kind && friends && friends.length) await passItem(friends[i % friends.length], kind);
     if (i % 2 === 0) await say('s_oneeach');
   }
   await say('p_share_i');
@@ -1454,7 +1589,9 @@ async function offerLeave(ok, next, label) {
     const footY = (exit.r + 0.72) * tile;
     const shortBus = area === 'bus' && worldMetrics().vh < 520;
     const point = area === 'bus'
-      ? { x: (shortBus ? 5.15 : 6.05) * tile, y: (shortBus ? 4.35 : 3.15) * tile }
+      ? (shortBus
+        ? { x: 1.55 * tile, y: 9.5 * tile }
+        : { x: 6.05 * tile, y: 3.15 * tile })
       : area === 'school'
         ? { x: 3.9 * tile, y: 7.15 * tile }
       : area === 'meadow'
@@ -1832,14 +1969,16 @@ async function playSchool(ok) {
   await say('goal_share');
   await waitGuide('share-mia', 'Mia', tileXY(2.15, 5.15), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('mia', 'crayon');
   await say('s_oneeach');
   await say('n1');
   await waitGuide('share-sam', 'Sam', tileXY(5.55, 5.35), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('sam', 'crayon');
   await say('s_oneeach');
   await say('n2');
   await say('i_did_it');
-  await giveItems('🖍️', 2, 'star');
+  await giveItems('🖍️', 2, 'star', ['mia', 'sam'], 'crayon');
   await say('c_door2');
   await say('u_magic');
   await say('c_sparkle');
@@ -1867,7 +2006,7 @@ async function playCave(ok) {
   await say('word_star');
   hideMark();
   await say('i_did_it');
-  await giveItems('🪨', 2, 'star');
+  await giveItems('🪨', 2, 'star', ['dolphin', 'lion'], 'shell');
   await say('c_portal');
   await say('u_portal_lets');
   await offerLeave(ok, 'meadow', 'Magic door');
@@ -1884,17 +2023,19 @@ async function playMeadow(ok) {
   showMark('1');
   await waitGuide('share-jo', 'Jo', tileXY(5.6, 7.4), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('jo', 'apple');
   await say('s_oneeach');
   await say('n1');
   showMark('2');
   await waitGuide('share-rio', 'Rio', tileXY(11.2, 9.2), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('rio', 'apple');
   await say('s_oneeach');
   await say('n2');
   hideMark();
   revealPuppy();
   await say('i_did_it');
-  await giveItems('🍎', 6, 'apple');
+  await giveItems('🍎', 6, 'apple', ['jo', 'rio'], 'apple');
   await say('day_play');
   await offerLeave(ok, 'play', 'Playground');
 }
@@ -1924,7 +2065,7 @@ async function playGround(ok) {
   await modeledBreak('mia', ok); if (!ok()) return;
   await say('s_fair');
   await say('s_share');
-  await giveItems('⚽', 2, 'star');
+  await giveItems('⚽', 2, 'star', ['mia', 'sam'], 'ball');
   if (!ok()) return;
   await addingActivity();
   await say('c_done');
@@ -1935,7 +2076,10 @@ async function playNight(ok) {
   cameraMode = 'follow';
   await say('goal_moon');
   armStep('goal_moon');
+  if (worldMetrics().vh < 520) await walkTo('collins', tileXY(4.0, 6.5));
+  frameMoon = worldMetrics().vh < 520;
   await waitGuide('moon', 'Moon', tileXY(2.4, 1.5), { hint: 'goal_moon' });
+  frameMoon = false;
   if (!ok()) return;
   await say('find_moon');
   await say('i_did_it');
@@ -1951,7 +2095,8 @@ async function playNight(ok) {
     const items = state.stickers.map((id, i) => ({
       id: 'place-' + id,
       label: 'Place ' + id,
-      html: id,
+      html: stickerCard(id),
+      card: true,
       correct: true,
       wait: i === 0,
     }));
@@ -2607,11 +2752,26 @@ function paint(now) {
           seated: !!a.seated,
           swim: swimming,
         });
+        paintHold(ctx, a);
         if (swimming) drawSwimPool(ctx, a.wx, a.wy, tile, params.t, calm, { front: true, snug });
       },
     }));
+    if (gift) {
+      drawActors.push({
+        y: gift.y + 40,
+        draw: () => drawShareThing(ctx, gift.x, gift.y, gift.kind, gift.n),
+      });
+    }
     const g = (morning && morning.guide) || guideSpot;
     const me = actor('collins');
+    const zoom = moonZoomOn(worldMetrics());
+    if (zoom) {
+      const box = worldMetrics();
+      ctx.save();
+      ctx.translate(box.vw * 0.5, box.vh * 0.4);
+      ctx.scale(MOON_ZOOM, MOON_ZOOM);
+      ctx.translate(-box.vw * 0.5, -box.vh * 0.4);
+    }
     drawWorld(ctx, {
       area, cam, metrics: worldMetrics(), t: params.t, calm, flags: worldFlags(),
       actors: drawActors,
@@ -2620,6 +2780,7 @@ function paint(now) {
         fromX: me ? me.wx : g.x, fromY: me ? me.wy : g.y,
       } : null,
     });
+    if (zoom) ctx.restore();
     drawPortrait();
     drawBreakPal();
     return;
@@ -2643,6 +2804,7 @@ function paint(now) {
         packAmt: a.packAmt == null ? 1 : a.packAmt,
         pose: a.pose || '',
       });
+      paintHold(ctx, a);
     }
   }
   drawPortrait();
@@ -2876,8 +3038,10 @@ const ACTIVITIES = {
   share: async (ok) => {
     await say('goal_share');
     await waitGuide('share-jo', 'Jo', tileXY(5.6, 7.4), { hint: 'goal_share' });
+    await passItem('jo', 'apple');
     await say('s_oneeach');
     await waitGuide('share-rio', 'Rio', tileXY(11.2, 9.2), { hint: 'goal_share' });
+    await passItem('rio', 'apple');
     await say('s_oneeach');
     await say('i_did_it');
   },

@@ -9,6 +9,13 @@ function sprite(name) {
   return img && img.complete && img.naturalWidth ? img : null;
 }
 
+export function drawPropPicture(ctx, name, x, y, size) {
+  const img = sprite('prop:' + name);
+  if (!img) return false;
+  ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+  return true;
+}
+
 const BG_FILE = {
   home: 'home', bus: 'bus', school: 'school', cave: 'cave',
   meadow: 'field', play: 'playground', night: 'night',
