@@ -39,7 +39,7 @@
     </div>
     <div id="tools">
       <div id="more-row" hidden>
-        <button class="tool" id="btn-home" type="button" data-hit data-hit-id="home" aria-label="Home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 14 L16 6 L26 14 V26 H20 V18 H12 V26 H6Z" fill="#ffcf3f" stroke="#241433" stroke-width="2"/></svg></button>
+        <button class="tool" id="btn-home" type="button" data-hit data-hit-id="home" aria-label="Hold for home"><svg class="hold-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#ffcf3f" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88"/></svg><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 14 L16 6 L26 14 V26 H20 V18 H12 V26 H6Z" fill="#ffcf3f" stroke="#241433" stroke-width="2"/></svg></button>
         <button class="tool" id="btn-replay" type="button" data-hit data-hit-id="replay" aria-label="Hear that again"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16 A8 8 0 1 1 16 24" fill="none" stroke="#241433" stroke-width="3"/><path d="M8 10 V16 H14" fill="none" stroke="#241433" stroke-width="3"/></svg></button>
         <button class="tool" id="btn-show" type="button" data-hit data-hit-id="show-again" aria-label="Show me again"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="6" fill="#fff" stroke="#241433" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#2f7ed0"/></svg></button>
         <button class="tool" id="btn-sound" type="button" data-hit data-hit-id="sound" aria-pressed="true" aria-label="Sound is on"><svg class="on" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12 H12 L20 7 V25 L12 20 H6Z" fill="#241433"/><path d="M23 12 Q27 16 23 20" fill="none" stroke="#241433" stroke-width="2"/></svg><svg class="off" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12 H12 L20 7 V25 L12 20 H6Z" fill="#241433"/><path d="M23 12 L29 20 M29 12 L23 20" stroke="#e25b4a" stroke-width="2"/></svg></button>
@@ -87,7 +87,12 @@
       <div class="row">
         <button class="big" id="btn-calm" type="button" data-hit data-hit-id="calm" aria-pressed="false">Calm colors</button>
         <button class="big" id="open-card" type="button" data-hit data-hit-id="open-card" aria-label="Phrase card">Phrase card</button>
-        <button class="big" id="btn-reset" type="button" data-hit data-hit-id="reset" aria-label="Hold to start fresh">Hold to start fresh</button>
+        <button class="big" id="btn-reset" type="button" data-hit data-hit-id="reset" aria-label="Start fresh">Start fresh</button>
+        <div id="reset-ask" hidden>
+          <p>Start fresh on this device?</p>
+          <button class="big" id="reset-yes" type="button" data-hit data-hit-id="reset-yes" aria-label="Yes, start fresh">Yes, start fresh</button>
+          <button class="big" id="reset-no" type="button" data-hit data-hit-id="reset-no" aria-label="Not now">Not now</button>
+        </div>
         <button class="big" id="settings-close" type="button" data-hit data-hit-id="settings-close" aria-label="Close grown-up settings">Close</button>
       </div>
     </section>
@@ -104,7 +109,7 @@
       <h2>All done</h2>
       <p id="done-line">What a magical day!</p>
       <div class="row" id="done-replay"></div>
-      <button class="big" id="done-home" type="button" data-hit data-hit-id="done-home" aria-label="Back to the start">Home</button>
+      <button class="big" id="done-home" type="button" data-hit data-hit-id="done-home" aria-label="Hold for home"><svg class="hold-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#ffcf3f" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88"/></svg>Home</button>
     </section>
     <div id="praise" hidden aria-live="polite"></div>
   </div>

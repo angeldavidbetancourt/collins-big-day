@@ -20,7 +20,7 @@ python3 -m http.server 8765
 
 Then open `http://127.0.0.1:8765/`.
 
-The top strip is the day, in pictures. A change of place is spoken first ("Next stop: the bus!") and fades in slowly. The eye shows the demonstration again. The arrow hears the last line. The pillow is always "I need a break." **My words** plays a phrase when she taps the card. **Grown-up** has voice, music, and sound levels, calm colors, skill levels, and a phrase card you can print. Hold **Hold to start fresh** to erase progress on this device.
+The top strip is the day, in pictures. A change of place is spoken first ("Next stop: the bus!") and fades in slowly. The eye shows the demonstration again. The arrow hears the last line. The pillow is always "I need a break." **My words** plays a phrase when she taps the card. **Grown-up** has voice, music, and sound levels, calm colors, skill levels, and a phrase card you can print. **Start fresh** on the Grown-up page asks once, then erases progress on this device. Home, during the day, is a short hold.
 
 ## Checks
 

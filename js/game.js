@@ -1665,7 +1665,7 @@ async function playHome(ok) {
     await say(NUM_IDS[i]);
     await walkTo('collins', stand);
   }
-  await say('c_rail');
+  await say('c_rail_safe');
   await say('d_gm');
   await say('c_hidrv');
   await say('s_sit');
@@ -1690,7 +1690,7 @@ async function playBus(ok) {
     fromOpening = false;
   } else {
     await say('d_gm'); if (!ok()) return;
-    await say('c_rail');
+    await say('c_rail_safe');
     await say('c_myturn');
     for (let i = 1; i <= 3; i++) {
       await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟', correct: true, wait: true }]);
@@ -1729,7 +1729,7 @@ async function playBus(ok) {
     await say('s_thanks');
   }
   await say('c_bump');
-  await say('c_rail');
+  await say('c_rail_safe');
   await modeledBreak('unicorn', ok); if (!ok()) return;
   await say('c_bye2');
   await say('f_happy'); if (!ok()) return;
@@ -2505,7 +2505,8 @@ window.__collins = {
 };
 
 $('go').addEventListener('click', () => { audio.unlock(); enter(state.lastArea || 'home'); });
-$('btn-home').addEventListener('click', () => {
+
+function goHome() {
   activeEpoch++;
   breakGen++;
   if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); }
@@ -2520,7 +2521,50 @@ $('btn-home').addEventListener('click', () => {
   $('break').hidden = true;
   choices.innerHTML = '';
   buildDaypath();
-});
+}
+
+const HOME_HOLD_MS = 1000;
+const HOME_RING = 88;
+function bindHold(button, onDone) {
+  const ring = button.querySelector('.hold-ring circle');
+  let timer = 0;
+  let raf = 0;
+  let start = 0;
+  let armed = false;
+  const paint = (p) => { if (ring) ring.style.strokeDashoffset = String(HOME_RING * (1 - p)); };
+  const stop = () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(raf);
+    armed = false;
+    button.classList.remove('holding');
+    paint(0);
+  };
+  button.addEventListener('pointerdown', (e) => {
+    if (e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    try { button.setPointerCapture(e.pointerId); } catch (err) { /* a mouse tap still fills the ring */ }
+    armed = true;
+    start = performance.now();
+    button.classList.add('holding');
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - start) / HOME_HOLD_MS);
+      paint(p);
+      if (armed && p < 1) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!armed) return;
+      stop();
+      onDone();
+    }, HOME_HOLD_MS);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+    button.addEventListener(ev, () => { if (armed) stop(); });
+  });
+}
+bindHold($('btn-home'), goHome);
+bindHold($('done-home'), goHome);
 $('btn-replay').addEventListener('click', () => {
   audio.unlock();
   const last = audio.lastSpoken();
@@ -2553,18 +2597,13 @@ $('vol-voice').addEventListener('input', (e) => setLevel('voice', Number(e.targe
 $('vol-music').addEventListener('input', (e) => setLevel('music', Number(e.target.value) / 100));
 $('vol-effects').addEventListener('input', (e) => setLevel('effects', Number(e.target.value) / 100));
 $('btn-calm').addEventListener('click', () => { state.calm = !state.calm; save(); applyLook(); showSettings(); });
-$('done-home').addEventListener('click', () => $('btn-home').click());
-
-let resetTimer = 0;
-$('btn-reset').addEventListener('pointerdown', () => {
-  resetTimer = setTimeout(() => {
-    state = resetState();
-    syncSound();
-    $('skill-list').textContent = 'Fresh start';
-  }, 900);
-});
-['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
-  $('btn-reset').addEventListener(ev, () => clearTimeout(resetTimer));
+$('btn-reset').addEventListener('click', () => { $('reset-ask').hidden = false; });
+$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; });
+$('reset-yes').addEventListener('click', () => {
+  state = resetState();
+  syncSound();
+  $('skill-list').textContent = 'Fresh start';
+  $('reset-ask').hidden = true;
 });
 
 const joyEl = $('joy');

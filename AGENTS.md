@@ -24,7 +24,7 @@ A calm offline day for Collins. She walks from her front door to the bus, school
 - `legacy/index-3d.html` is the old 3D page. The game she plays is `index.html`.
 - `voice.json` is an old embedded clip bundle. Live recordings are the mp3 files in `assets/audio/`.
 
-The caption under the picture shows the line that was just spoken. The morning chips show the words Morning, Backpack, Door, Path, Road, Wait, Bus, and Steps. The day strip shows place names. The Home button is one tap. In the grown-up settings, Hold to start fresh is a hold that erases this device.
+The caption under the picture shows the line that was just spoken. The morning chips show the words Morning, Backpack, Door, Path, Road, Wait, Bus, and Steps. The day strip shows place names. Home is a press-and-hold of about one second, with a fill ring, and it is the only hold. A short tap on Home stays put. In the grown-up settings, Start fresh is a tap, then Yes or Not now.
 
 ## Line ids and recordings
 
@@ -35,6 +35,20 @@ A changed line gets a new id and a new recording. Never overwrite an id, and nev
 Collins is ElevenLabs Jessica. The friends are Unicorn Bella, Dolphin Sarah, Zebra Will, Elephant George, Lion Liam, Driver Brian, Mia Lily, Jo River, and Sam Chris. Teacher and Mermaid do not have a named voice yet.
 
 Keeper lines are the `KEEPERS` list in `js/phrases.js`. They stay the same words, said at the same moment, on every play. Change a keeper only when Angel says yes.
+
+## Keeper lines
+
+These nine lines are locked. Do not reword them, and do not reuse their ids for different words, without Angel's yes.
+
+- Time for school! Collins says it at the backpack. `c_school`
+- Here comes the bus! Collins says it when the bus pulls up. `c_bus`
+- Let's wait back here! Collins says it after she helps the zebra step back. `c_wait`
+- The bus stopped. My turn! Collins says it after she taps the stopped bus. `c_myturn`
+- I hold the rail. Nice and safe! Collins says it after the three steps onto the bus. `c_rail_safe`
+- Hello, bus driver! Collins says it to the driver, right after the rail. `c_hidrv`
+- Let's go inside! Collins says it at school, before the cave. `c_door2`
+- We did it! Collins says it at bedtime, before good night. `c_yay`
+- New seat. That's okay! Collins says it on new-seat plays only, after she picks a seat. `c_newseat`
 
 ## Done checks
 
@@ -68,3 +82,9 @@ Parents are the buyers. The store version must work for other children like her.
 9. Praise is in her voice, and at the big moments it names what she did ("I waited for the bus!"). Learning opens the next place, friend, or job.
 10. Calm screens: no flashing, no sudden loud sounds, big targets, single taps. The hold-to-go-Home button stays as the only hold.
 Before the store, not in this build: a parent page behind a grown-up gate (keeper lines to listen for, sound settings); the 3D library and fonts shipped inside the game so it plays offline; no accounts, ads, or analytics, ever.
+
+## Decisions from Angel
+
+1. Words on the screen are still an open question. Angel has not answered. The morning chips, the day strip, the caption, and My Words still show words. They stay for now.
+2. The rail keeper is "I hold the rail. Nice and safe!" The game says `c_rail_safe`. The older line `c_rail` stays in the bank and is not spoken.
+3. Home is a press-and-hold of about one second. That is the only hold. Erasing the day is a tap on Start fresh, then Yes or Not now.

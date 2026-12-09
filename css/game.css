@@ -110,6 +110,15 @@ body[data-mode="shells"] #joy { visibility: hidden; }
   place-items: center;
   box-shadow: 0 2px 0 rgba(36, 20, 51, .12);
 }
+#btn-home, #done-home { position: relative; }
+.hold-ring {
+  position: absolute;
+  inset: 3px;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+#done-home .hold-ring { width: 36px; height: 36px; left: 8px; top: 50%; transform: translateY(-50%); }
 .tool[aria-pressed="false"] .on { display: none; }
 .tool[aria-pressed="true"] .off { display: none; }
 

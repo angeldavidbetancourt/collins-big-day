@@ -1,4 +1,6 @@
 {
-  "note": "Every line that was waiting now has an mp3 in assets/audio and a name in clips.json. Add a row here only when a new line has no recording yet.",
-  "lines": []
+  "note": "See docs/voice-lines-needed.md. Drop assets/audio/{id}.mp3 and list it in clips.json. Keeper lines that already have a recording are not listed. A changed keeper gets a new id here.",
+  "lines": [
+    {"id": "c_rail_safe", "speaker": "Collins", "text": "I hold the rail. Nice and safe!", "filename": "c_rail_safe.mp3"}
+  ]
 }

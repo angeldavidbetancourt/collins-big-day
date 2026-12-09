@@ -16,6 +16,7 @@ export const LINES = {
   c_myturn: { speaker: 'Collins', text: 'The bus stopped. My turn!' },
   d_gm: { speaker: 'Driver', text: 'Good morning! Hop on!' },
   c_rail: { speaker: 'Collins', text: 'I hold the rail!' },
+  c_rail_safe: { speaker: 'Collins', text: 'I hold the rail. Nice and safe!' },
   n1: { speaker: 'Collins', text: 'One.' },
   n2: { speaker: 'Collins', text: 'Two.' },
   n3: { speaker: 'Collins', text: 'Three.' },
@@ -264,8 +265,18 @@ export const LINES = {
   p_help_i: { speaker: 'Collins', text: 'I helped!' },
 };
 
-/** Keeper lines. Same id, same words, every play. Change one only when Angel says yes. */
-export const KEEPERS = ['c_school', 'c_bus', 'c_wait', 'c_myturn', 'c_rail', 'c_hidrv', 'c_door2', 'c_yay'];
+/** Locked. Same words every time. Change one only when Angel says yes. c_newseat is said on new-seat plays only. */
+export const KEEPERS = [
+  'c_school',
+  'c_bus',
+  'c_wait',
+  'c_myturn',
+  'c_rail_safe',
+  'c_hidrv',
+  'c_door2',
+  'c_yay',
+  'c_newseat',
+];
 
 export const NUM_IDS = {
   1: 'n1', 2: 'n2', 3: 'n3', 4: 'n4', 5: 'n5', 6: 'n6', 7: 'n7', 8: 'n8', 9: 'n9', 10: 'n10',
