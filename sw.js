@@ -1,4 +1,4 @@
-const CACHE = 'collins-big-day-6b7288d2dd74';
+const CACHE = 'collins-big-day-221b5fc5599b';
 const CORE = [
   './',
   './index.html',

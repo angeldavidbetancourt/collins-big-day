@@ -211,6 +211,10 @@ body[data-mode="shells"] #joy { visibility: hidden; }
   border: 3px solid rgba(36, 20, 51, .72);
   touch-action: none;
 }
+body.walk-locked #joy { visibility: hidden; pointer-events: none; }
+body.walk-locked #steps { margin-left: 8px; width: calc(100% - 16px); }
+body.walk-locked #say-row,
+body.walk-locked #choices { padding-left: 8px; }
 #knob {
   width: 40px;
   height: 40px;

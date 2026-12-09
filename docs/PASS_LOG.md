@@ -2159,6 +2159,76 @@ Guided day to bedtime. No page error.
 
 Clean streak after pass 7: 5 (passes 3, 4, 5, 6, 7). Stopped. Still open: which words stay on the morning chips, the day strip, the caption, and the choice cards. Angel has not decided, so the words stayed.
 
+### Pass 8 — 2026-12-09 — the bus is a guided ride
+
+Angel played `9433084` and could walk the aisle with no clear job. This pass locks walking on the bus and gives each beat one target.
+
+Played the whole day at 390×844, 844×390, and 1024×1366. `tools/playtest.sh`: 23 tests, play-through 114 steps, no page error. On the bus, aisle taps and a joystick drag left Collins where she was. Each bus beat had one 72px target the finger actually hits: Climb and Off on the stairs, Seat on one empty cushion. The ride shows 1, then 2, then 3, with no extra wait.
+
+#### Creator
+Walking the aisle was the activity, and the line did not match a seat.
+- Findings: The bus is now climb, one seat, the ride, then off. The joystick is hidden for that whole scene.
+- Verdict: notes
+
+#### Writer
+The spoken lines are the ones already recorded. The cards say Climb, Seat, Ride, Off.
+- Findings: No new spoken line.
+- Verdict: pass
+
+#### Teacher
+A new-seat day still says the new-seat lines, and she still sits in one place. The ride still counts 1, 2, 3.
+- Findings: One seat, including the new-seat day. The count has no empty beat before 3.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+Each tap still hears the line for that step. The eye button is still there.
+- Findings: Climb uses "The bus stopped. My turn!" Off uses "Next stop: school!" The seat uses "Let's find a seat!"
+- Verdict: pass
+
+#### Occupational Therapist
+The joystick invited roaming. The targets are 72px and uncovered.
+- Findings: Joystick hidden while she is on the bus. One glowing hand at a time.
+- Verdict: notes
+
+#### Child Psychologist
+Several empty seats plus a walk stick made the job unclear.
+- Findings: One seat. She sits on it, then the hand moves to the stairs so getting off is the next job.
+- Verdict: notes
+
+#### Sound and Music Director
+The song, the cow, or the wheels song still plays by the day. No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Tapped the aisle and dragged where the joystick had been. She did not move. The hand stayed on the stairs and the line stayed "The bus stopped. My turn!" Then the day was played through to bedtime at all three sizes.
+- Findings: The bus no longer lets her wander. The other rooms still have a hand for each job, so the joystick stayed there.
+- Verdict: pass
+
+#### Parent
+She can see the four cards and hear what this moment is for.
+- Findings: The words on the cards stayed.
+- Verdict: pass
+
+#### Game Editor
+Checked climb, seat, and off at 390×844, 844×390, and 1024×1366. The hand is on the stairs for climb and off, and on one empty seat for the seat. She is on that seat when the off line plays. The ride's result is the big 1, 2, 3. The yard, school, cave, meadow, playground, and night still point at one thing; the longest stretch with the joystick and no hand was the exit line just before that hand appears. That is not a room to wander, so those rooms stayed walkable.
+- Findings: Bus fixed. Nothing else needed the same lock.
+- Verdict: notes
+
+#### Vibe Coder
+Walking is ignored in the step loop, and the joystick does not take the pointer, until she leaves the bus.
+- Findings: Home and the next room both unlock walking. `tools/playtest.sh` passed.
+- Verdict: pass
+
+#### Compliance
+No ads, accounts, links, or trackers. Home is still the only hold.
+- Findings: None.
+- Verdict: pass
+
+Fixed: free walking and the joystick are off on the bus. One seat. Picture cards for Climb, Seat, Ride, and Off. The leave hand is the stairs. No new spoken line.
+
+Still open: which words stay on the morning chips, the day strip, the caption, and the choice cards.
+
 
 
 

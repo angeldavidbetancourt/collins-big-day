@@ -89,6 +89,7 @@ let worldOn = false;
 let cameraMode = 'fit';
 const cam = { x: 0, y: 0 };
 let route = [];
+let walkLocked = false;
 let fromOpening = false;
 let props = [];
 let finds = [];
@@ -342,7 +343,7 @@ function worldToScreen(wx, wy) {
   let sy = wy - cam.y;
   if (moonZoomOn(m)) {
     const ox = m.vw * 0.5;
-    const oy = m.vh * 0.4;
+    const oy = m.vh * 0.42;
     sx = ox + (sx - ox) * MOON_ZOOM;
     sy = oy + (sy - oy) * MOON_ZOOM;
   }
@@ -1029,12 +1030,25 @@ async function walkTo(id, point) {
   if (morning) morning.walkingId = '';
 }
 
+function setWalkLocked(on) {
+  walkLocked = !!on;
+  document.body.classList.toggle('walk-locked', walkLocked);
+  if (!walkLocked) return;
+  route = [];
+  joy.dx = 0;
+  joy.dy = 0;
+  joy.pid = null;
+  const knob = $('knob');
+  if (knob) { knob.style.left = '19px'; knob.style.top = '19px'; }
+}
+
 function stepWorld(dt) {
   const a = actor('collins');
   if (!a || mode === 'shells' || mode === 'title' || mode === 'break') return;
   const m = worldMetrics();
-  let vx = joy.dx;
-  let vy = joy.dy;
+  if (walkLocked) { route = []; joy.dx = 0; joy.dy = 0; }
+  let vx = walkLocked ? 0 : joy.dx;
+  let vy = walkLocked ? 0 : joy.dy;
   const speed = (fast ? 640 : 165) * ((reducedMotion() || state.calm) ? 1.15 : 1);
   let moved = false;
   if (vx || vy) {
@@ -1043,7 +1057,7 @@ function stepWorld(dt) {
     vx /= len;
     vy /= len;
     moved = true;
-  } else if (route.length) {
+  } else if (!walkLocked && route.length) {
     const p = route[0];
     const dx = p.x - a.wx;
     const dy = p.y - a.wy;
@@ -1595,11 +1609,8 @@ async function offerLeave(ok, next, label) {
   if (exit && worldOn) {
     const tile = worldMetrics().tile;
     const footY = (exit.r + 0.72) * tile;
-    const shortBus = area === 'bus' && worldMetrics().vh < 520;
     const point = area === 'bus'
-      ? (shortBus
-        ? { x: 1.55 * tile, y: 9.5 * tile }
-        : { x: 6.05 * tile, y: 3.15 * tile })
+      ? { x: 6.05 * tile, y: (worldMetrics().vh < 520 ? 4.15 : 3.35) * tile }
       : area === 'school'
         ? { x: 3.9 * tile, y: 7.15 * tile }
       : area === 'meadow'
@@ -1607,7 +1618,7 @@ async function offerLeave(ok, next, label) {
         : area === 'play'
           ? { x: (exit.c + 0.5) * tile, y: footY - tile * 0.3 }
           : { x: (exit.c + 0.5) * tile, y: footY - tile * 0.15 };
-    await waitGuide('go-' + next, label, point, { hint: line });
+    await waitGuide('go-' + next, label, point, { hint: line, tapOnly: walkLocked });
   }
   if (!ok()) return;
   if (!state.visited.includes(area)) {
@@ -1634,17 +1645,24 @@ const MORNING_STEPS = [
   { id: 'steps', label: 'Steps', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26 H14 V20 H22 V14 H28" fill="none" stroke="#241433" stroke-width="3" stroke-linejoin="round"/></svg>' },
 ];
 
-function showMorningSteps(id) {
+const BUS_STEPS = [
+  { id: 'climb', label: 'Climb', icon: MORNING_STEPS.find((s) => s.id === 'steps').icon },
+  { id: 'seat', label: 'Seat', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12 H26 V22 H6Z" fill="#3aa06a" stroke="#241433" stroke-width="2"/><path d="M8 12 V8 H24 V12" fill="none" stroke="#241433" stroke-width="2"/></svg>' },
+  { id: 'ride', label: 'Ride', icon: DAY_ICON.bus },
+  { id: 'off', label: 'Off', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16 H22 M16 10 L24 16 L16 22" fill="none" stroke="#241433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+];
+
+function showStepCards(steps, id) {
   const list = $('steps');
   if (!list) return;
   list.hidden = false;
-  const idx = Math.max(0, MORNING_STEPS.findIndex((step) => step.id === id));
+  const idx = Math.max(0, steps.findIndex((step) => step.id === id));
   const paint = (radius) => {
     const start = Math.max(0, idx - radius);
-    const end = Math.min(MORNING_STEPS.length, idx + radius + 1);
+    const end = Math.min(steps.length, idx + radius + 1);
     list.replaceChildren();
     for (let i = start; i < end; i++) {
-      const step = MORNING_STEPS[i];
+      const step = steps[i];
       const li = document.createElement('li');
       if (i < idx) li.className = 'done';
       else if (i === idx) li.className = 'on';
@@ -1653,12 +1671,20 @@ function showMorningSteps(id) {
       list.appendChild(li);
     }
   };
-  let radius = MORNING_STEPS.length;
+  let radius = steps.length;
   paint(radius);
   while (radius > 0 && list.clientWidth > 0 && list.scrollWidth > list.clientWidth + 1) {
     radius -= 1;
     paint(radius);
   }
+}
+
+function showMorningSteps(id) {
+  showStepCards(MORNING_STEPS, id);
+}
+
+function showBusSteps(id) {
+  showStepCards(BUS_STEPS, id);
 }
 
 function hideMorningSteps() {
@@ -1694,7 +1720,9 @@ async function sitCollins(point) {
 }
 
 async function chooseSeat(ok) {
-  if (newSeatToday()) {
+  const fresh = newSeatToday();
+  const seat = fresh ? tileXY(1.55, 7.55) : tileXY(6.15, 7.55);
+  if (fresh) {
     seatShift = true;
     const tile = worldMetrics().tile;
     const uni = actor('unicorn');
@@ -1705,28 +1733,16 @@ async function chooseSeat(ok) {
     }
     await say('d_newseat');
     await say('mia_sit');
-    const open = [
-      { x: 1.55, y: 5.85 },
-      { x: 1.55, y: 7.85 },
-      { x: 1.55, y: 9.85 },
-      { x: 6.15, y: 5.85 },
-      { x: 6.15, y: 9.85 },
-    ].map((p, i) => ({ id: 'open-seat-' + i, label: 'Seat', ...tileXY(p.x, p.y) }));
-    const first = open[0];
-    extraGoals = open.slice(1);
-    await waitGuide(first.id, 'Seat', first, { hint: 'c_newseat' });
-    extraGoals = [];
-    if (ok && !ok()) return;
-    await say('c_newseat');
-    seatShift = false;
-    return;
-  }
-  seatShift = false;
+  } else seatShift = false;
   await say('goal_seat');
   setDemo(async () => { await say('goal_seat'); });
-  await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
-  if (ok && !ok()) return;
-  await say('goal_sit');
+  await waitGuide('goal-seat', 'Seat', seat, { hint: fresh ? 'c_newseat' : 'goal_seat', tapOnly: true });
+  if (ok && !ok()) return null;
+  if (fresh) {
+    await say('c_newseat');
+    seatShift = false;
+  } else await say('goal_sit');
+  return seat;
 }
 
 async function playHome(ok) {
@@ -1925,41 +1941,67 @@ async function playHome(ok) {
 }
 
 async function playBus(ok) {
-  if (fromOpening) {
-    fromOpening = false;
-  } else {
-    await say('c_bus'); if (!ok()) return;
-    await say('c_myturn');
-    await askButtons([{ id: 'step-up', label: 'Steps', html: '👟', correct: true, wait: true }]);
-    await say('c_rail_safe');
-    await say('d_gm');
-    await say('c_hidrv');
-  }
+  setWalkLocked(true);
+  clearGuide();
   cameraMode = 'follow';
-  const seatPoint = newSeatToday() ? tileXY(1.55, 7.55) : tileXY(6.15, 7.55);
-  await chooseSeat(ok);
-  if (!ok()) return;
-  await sitCollins(seatPoint);
-  if (dayKind() === 'song') {
-    await say('today_song');
-    await say('song_star');
-  } else if (dayKind() === 'cow') {
-    await say('today_cow');
-    await say('d_moo');
-    await say('song_wheels');
-  } else {
-    await say('song_wheels');
+  try {
+    if (fromOpening) {
+      fromOpening = false;
+      showBusSteps('seat');
+    } else {
+      showBusSteps('climb');
+      await say('c_myturn');
+      if (!ok()) return;
+      const steps = tileXY(6.05, worldMetrics().vh < 520 ? 4.15 : 3.35);
+      await waitGuide('bus-climb', 'Steps', steps, { hint: 'c_myturn', tapOnly: true });
+      if (!ok()) return;
+      const climber = actor('collins');
+      if (climber) {
+        climber.pose = 'step';
+        const x0 = climber.wx;
+        const y0 = climber.wy;
+        await showChange((p) => {
+          climber.wx = x0 + (steps.x - x0) * p * 0.45;
+          climber.wy = y0 + (steps.y - y0) * p * 0.45;
+        });
+        climber.pose = 'rail';
+      }
+      await say('c_rail_safe');
+      await say('d_gm');
+      await say('c_hidrv');
+      if (climber) climber.pose = '';
+      if (!ok()) return;
+      showBusSteps('seat');
+    }
+    const seatPoint = await chooseSeat(ok);
+    if (!seatPoint || !ok()) return;
+    await sitCollins(seatPoint);
+    showBusSteps('ride');
+    if (dayKind() === 'song') {
+      await say('today_song');
+      await say('song_star');
+    } else if (dayKind() === 'cow') {
+      await say('today_cow');
+      await say('d_moo');
+      await say('song_wheels');
+    } else {
+      await say('song_wheels');
+    }
+    if (!ok()) return;
+    showMark('1');
+    await say('n1');
+    showMark('2');
+    await say('n2');
+    showMark('3');
+    await say('n3');
+    hideMark();
+    await say('c_arrive');
+    if (!ok()) return;
+    showBusSteps('off');
+    await offerLeave(ok, 'school', 'School');
+  } finally {
+    if (!ok()) setWalkLocked(false);
   }
-  showMark('1');
-  await say('n1');
-  showMark('2');
-  await say('n2');
-  showMark('3');
-  await sleep(1400);
-  await say('n3');
-  hideMark();
-  await say('c_arrive');
-  await offerLeave(ok, 'school', 'School');
 }
 
 async function playSchool(ok) {
@@ -2138,6 +2180,7 @@ function enter(next, quiet) {
   openMore(false);
   setDemo(null);
   route = [];
+  setWalkLocked(false);
   cameraMode = 'fit';
   hideMorningSteps();
   area = CAST[next] ? next : 'home';
@@ -2777,9 +2820,9 @@ function paint(now) {
     if (zoom || lift) ctx.save();
     if (zoom) {
       const box = worldMetrics();
-      ctx.translate(box.vw * 0.5, box.vh * 0.4);
+      ctx.translate(box.vw * 0.5, box.vh * 0.42);
       ctx.scale(MOON_ZOOM, MOON_ZOOM);
-      ctx.translate(-box.vw * 0.5, -box.vh * 0.4);
+      ctx.translate(-box.vw * 0.5, -box.vh * 0.42);
     } else if (lift) ctx.translate(0, -64);
     drawWorld(ctx, {
       area, cam, metrics: worldMetrics(), t: params.t, calm, flags: worldFlags(),
@@ -3145,6 +3188,7 @@ window.__collins = {
 $('go').addEventListener('click', () => { audio.unlock(); enter(state.lastArea || 'home'); });
 
 function goHome() {
+  setWalkLocked(false);
   activeEpoch++;
   breakGen++;
   if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); }
@@ -3265,6 +3309,7 @@ function joyEnd() {
   knob.style.left = '19px'; knob.style.top = '19px';
 }
 joyEl.addEventListener('pointerdown', (e) => {
+  if (walkLocked) return;
   audio.unlock();
   joy.pid = e.pointerId;
   joyEl.setPointerCapture(e.pointerId);
@@ -3276,7 +3321,7 @@ joyEl.addEventListener('pointercancel', joyEnd);
 
 view.addEventListener('pointerdown', (e) => {
   audio.unlock();
-  if (mode === 'shells' || mode === 'title') return;
+  if (walkLocked || mode === 'shells' || mode === 'title') return;
   const r = view.getBoundingClientRect();
   const sx = e.clientX - r.left;
   const sy = e.clientY - r.top;
