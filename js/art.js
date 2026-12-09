@@ -358,6 +358,50 @@ function hairBack(ctx, s, color) {
   ctx.fill();
 }
 
+export function drawLoosePack(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  drawSchoolPack(ctx, size, size * 1.25, size, 1);
+  ctx.restore();
+}
+
+function drawSchoolPack(ctx, dw, dh, s, amt) {
+  const scale = Math.max(0.15, amt);
+  const bw = Math.max(36, dw * 0.5) * scale;
+  const bh = Math.max(42, dh * 0.38) * scale;
+  const bx = -bw * 0.15;
+  const by = -dh * 0.72;
+  ctx.save();
+  ctx.strokeStyle = '#1d4eae';
+  ctx.lineWidth = Math.max(5, s * 0.05);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(bx + bw * 0.2, by + 6);
+  ctx.lineTo(-dw * 0.28, by + bh * 0.72);
+  ctx.moveTo(bx + bw * 0.8, by + 6);
+  ctx.lineTo(dw * 0.28, by + bh * 0.72);
+  ctx.stroke();
+  ctx.fillStyle = '#2f62d6';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#244eab';
+  ctx.beginPath();
+  ctx.roundRect(bx + 2, by, bw - 4, bh * 0.38, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = '#d7e4ff';
+  ctx.strokeRect(bx + bw * 0.18, by + bh * 0.5, bw * 0.64, bh * 0.28);
+  ctx.fillStyle = '#ffcf3f';
+  ctx.fillRect(bx + bw * 0.38, by + bh * 0.3, bw * 0.24, bh * 0.14);
+  ctx.strokeStyle = '#241433';
+  ctx.strokeRect(bx + bw * 0.38, by + bh * 0.3, bw * 0.24, bh * 0.14);
+  ctx.restore();
+}
+
 export function drawCharacter(ctx, kind, x, y, s, opt) {
   const o = opt || {};
   const mood = o.mood || 'happy';
@@ -414,10 +458,7 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.rotate(Math.sin(t * 8) * 0.05);
       if (!posed) ctx.translate((frame ? 1 : -1) * Math.min(3, s * 0.03), 0);
     }
-    if (o.pose === 'bed') {
-      ctx.rotate(-0.7);
-      ctx.translate(s * 0.05, s * 0.12);
-    }
+    if (o.pose === 'bed') ctx.translate(0, s * 0.06);
     ctx.drawImage(photo, -dw / 2, -dh, dw, dh);
     if (o.pose === 'wave') {
       ctx.strokeStyle = '#e7b08a';
@@ -441,26 +482,7 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.lineTo(dw * 0.42, -dh * 0.62);
       ctx.stroke();
     }
-    if (o.pack) {
-      const amt = o.packAmt == null ? 1 : Math.max(0.2, o.packAmt);
-      const bw = Math.max(28, dw * 0.42) * amt;
-      const bh = Math.max(22, s * 0.32) * amt;
-      ctx.fillStyle = '#2f62d6';
-      ctx.strokeStyle = '#241433';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-bw * 0.15, -dh * 0.62, bw, bh, 8);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = '#ffd45a';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-bw * 0.05, -dh * 0.62);
-      ctx.lineTo(-bw * 0.2, -dh * 0.9);
-      ctx.moveTo(bw * 0.7, -dh * 0.62);
-      ctx.lineTo(bw * 0.85, -dh * 0.9);
-      ctx.stroke();
-    }
+    if (o.pack) drawSchoolPack(ctx, dw, dh, s, o.packAmt == null ? 1 : o.packAmt);
     ctx.restore();
     return;
   }

@@ -136,10 +136,8 @@ const CAVE_PROPS = [
   { name: 'starfish_b', x: 12.2, y: 8.8, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
   { name: 'toy_star', id: 'star', x: 5.2, y: 9.2, footprint: { w: 0.8, h: 0.6 }, blocks: false, label: 'Starfish', find: true },
   { name: 'toy_shell', id: 'count-shell-1', x: 7.2, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
-  { name: 'toy_shell', id: 'count-shell-2', x: 7.75, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
-  { name: 'toy_shell', id: 'count-shell-3', x: 8.3, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
-  { name: 'toy_shell', id: 'count-shell-4', x: 8.85, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
-  { name: 'toy_shell', id: 'count-shell-5', x: 9.4, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
+  { name: 'toy_shell', id: 'count-shell-2', x: 7.9, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
+  { name: 'toy_shell', id: 'count-shell-3', x: 8.6, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
   { name: 'coral', x: 6.4, y: 7.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
   { name: 'coral', x: 12.6, y: 6.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
   { name: 'crystal', x: 7.2, y: 5.6, footprint: { w: 0.4, h: 0.35 }, blocks: true, line: 'c_sparkle', label: 'Crystal', id: 'crystal' },
@@ -874,19 +872,27 @@ function drawToy(ctx, name, x, y, tile) {
   ctx.ellipse(0, 4, s * 0.28, 6, 0, 0, 7);
   ctx.fill();
   if (name === 'toy_ball') {
+    const r = s * 0.34;
+    const cy = -r - 6;
+    ctx.fillStyle = '#f7f4ee';
+    ctx.beginPath();
+    ctx.arc(0, cy, r, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#e23d4a';
     ctx.beginPath();
-    ctx.arc(0, -s * 0.32, s * 0.32, 0, 7);
+    ctx.ellipse(0, cy, r * 0.98, r * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = '#2f62d6';
     ctx.beginPath();
-    ctx.arc(0, -s * 0.32, s * 0.32, 0.4, 2.2);
-    ctx.stroke();
+    ctx.ellipse(0, cy, r * 0.22, r * 0.98, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.strokeStyle = '#241433';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(0, -s * 0.32, s * 0.32, 0, 7);
+    ctx.arc(0, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, cy, r * 0.55, r, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (name === 'toy_bucket') {
     ctx.fillStyle = '#3b6fd6';
