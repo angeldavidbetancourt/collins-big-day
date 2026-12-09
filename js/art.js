@@ -414,14 +414,51 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.rotate(Math.sin(t * 8) * 0.05);
       if (!posed) ctx.translate((frame ? 1 : -1) * Math.min(3, s * 0.03), 0);
     }
+    if (o.pose === 'bed') {
+      ctx.rotate(-0.7);
+      ctx.translate(s * 0.05, s * 0.12);
+    }
     ctx.drawImage(photo, -dw / 2, -dh, dw, dh);
+    if (o.pose === 'wave') {
+      ctx.strokeStyle = '#e7b08a';
+      ctx.lineWidth = Math.max(4, s * 0.06);
+      ctx.beginPath();
+      ctx.moveTo(dw * 0.2, -dh * 0.55);
+      ctx.quadraticCurveTo(dw * 0.55, -dh * 0.95, dw * 0.15, -dh * 1.05);
+      ctx.stroke();
+    }
+    if (o.pose === 'rail') {
+      ctx.strokeStyle = '#ffcf3f';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(dw * 0.42, -dh * 0.15);
+      ctx.lineTo(dw * 0.42, -dh * 0.85);
+      ctx.stroke();
+      ctx.strokeStyle = '#e7b08a';
+      ctx.lineWidth = Math.max(4, s * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(dw * 0.05, -dh * 0.5);
+      ctx.lineTo(dw * 0.42, -dh * 0.62);
+      ctx.stroke();
+    }
     if (o.pack) {
-      ctx.fillStyle = '#3b6fd6';
+      const amt = o.packAmt == null ? 1 : Math.max(0.2, o.packAmt);
+      const bw = Math.max(28, dw * 0.42) * amt;
+      const bh = Math.max(22, s * 0.32) * amt;
+      ctx.fillStyle = '#2f62d6';
       ctx.strokeStyle = '#241433';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-dw * 0.2, -s * 0.58, dw * 0.42, s * 0.26, 8);
+      ctx.roundRect(-bw * 0.15, -dh * 0.62, bw, bh, 8);
       ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd45a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-bw * 0.05, -dh * 0.62);
+      ctx.lineTo(-bw * 0.2, -dh * 0.9);
+      ctx.moveTo(bw * 0.7, -dh * 0.62);
+      ctx.lineTo(bw * 0.85, -dh * 0.9);
       ctx.stroke();
     }
     ctx.restore();

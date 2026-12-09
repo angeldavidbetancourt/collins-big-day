@@ -32,6 +32,8 @@ Every spoken line has a stable id in `js/phrases.js` and the same id in `docs/ph
 
 A changed line gets a new id and a new recording. Never overwrite an id, and never replace an mp3 that id already uses.
 
+Never play a lead-in line that is not tied to something she can see. `g_watch` ("Watch with me!") stays in the phrase bank and is not spoken. The eye button says the step's own line again and shows the hand and the glow. A line is said once, the hand comes in after about 4 seconds, the line is said once more after about 10, and then it stays quiet.
+
 Collins is ElevenLabs Jessica. The friends are Unicorn Bella, Dolphin Sarah, Zebra Will, Elephant George, Lion Liam, Driver Brian, Mia Lily, Jo River, and Sam Chris. Teacher and Mermaid do not have a named voice yet.
 
 Keeper lines are the `KEEPERS` list in `js/phrases.js`. They stay the same words, said at the same moment, on every play. Change a keeper only when Angel says yes.
@@ -61,6 +63,18 @@ A change is done when all of these pass:
 - The monkey test: `npm run monkey`
 - Someone has looked at the saved screenshots
 - The cache-version test, which is part of `npm test`
+- The Professional Game Editor has played the whole day and signed off
+
+The Professional Game Editor is the 12th reviewer. She is a veteran editor of shipped games. Before a build is handed back, she plays it from the title to bedtime at phone size (390×844) and tablet size (1024×1366). She checks:
+
+- Every tap shows a visible result.
+- Every object that is named or pointed at is actually drawn where the hand points.
+- Characters are never hidden or clipped behind scenery.
+- No line repeats or nags beyond the rule 1 pattern: the line once, the hand after about 4 seconds, the line once more after about 10, then quiet.
+- There is no lead-in line without a visible target.
+- Pacing is tight. There is no dead or slow stretch.
+- The camera shows what is happening. The bus is seen pulling up to her house.
+- Anything that would confuse a first-time player is fixed before the hand-back.
 
 ## Who it is for
 Collins, kindergarten age, who may be autistic. She has some speech and picks up language as whole lines from TV. The game is meant to grow that.

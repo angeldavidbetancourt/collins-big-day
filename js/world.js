@@ -54,7 +54,10 @@ const HOME_PROPS = [
   { name: 'mailbox', id: 'mail', x: 7.4, y: 6.4, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter_me', label: 'Mailbox' },
   { name: 'cat', id: 'cat', x: 8.6, y: 6.7, footprint: { w: 0.55, h: 0.35 }, blocks: true, line: 'w_cat', label: 'Cat' },
   { name: 'flower_bed', id: 'flower', x: 3.4, y: 9.45, footprint: { w: 0.7, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower' },
-  { name: 'bear', id: 'bear', x: 3.3, y: 7.75, footprint: { w: 0.5, h: 0.35 }, blocks: false, line: 'f_hug', label: 'Bear' },
+  { name: 'bear', id: 'bear', x: 3.3, y: 7.75, footprint: { w: 0.7, h: 0.45 }, blocks: false, line: 'word_bear', label: 'Bear', find: true },
+  { name: 'toy_ball', id: 'ball', x: 6.6, y: 8.55, footprint: { w: 0.7, h: 0.5 }, blocks: false, line: 'word_ball', label: 'Ball', find: true },
+  { name: 'toy_bucket', id: 'bucket', x: 2.4, y: 9.5, footprint: { w: 0.7, h: 0.5 }, blocks: false, line: 'word_bucket', label: 'Bucket', find: true },
+  { name: 'toy_flower', id: 'decoy-flower', x: 8.4, y: 9.6, footprint: { w: 0.6, h: 0.4 }, blocks: false, label: 'Flower', find: true },
 ];
 
 const BUS = [
@@ -100,6 +103,7 @@ const SCHOOL = [
 const SCHOOL_PROPS = [
   { name: 'hall_cubby_wall', x: 3.9, y: 1.2, footprint: { w: 6.2, h: 0.35 }, blocks: false, seat: true },
   { name: 'coat_hooks', x: 1.7, y: 1.4, footprint: { w: 1.4, h: 0.3 }, blocks: false, seat: true },
+  { name: 'toy_pack', id: 'hookpack', x: 6.4, y: 1.25, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Backpack', find: true },
   { name: 'rainbow_rug', x: 3.9, y: 4.05, footprint: { w: 2.2, h: 1.1 }, blocks: false, decal: true },
   { name: 'cave_door', id: 'cave-door', x: 3.9, y: 8.35, footprint: { w: 1.3, h: 0.45 }, blocks: false, seat: true, glow: true, line: 'u_magic', label: 'Magic door' },
 ];
@@ -130,7 +134,12 @@ const CAVE_PROPS = [
   { name: 'seaweed_c', x: 14.6, y: 8.4, footprint: { w: 0.5, h: 0.35 }, blocks: false },
   { name: 'starfish_a', x: 6.8, y: 5.2, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
   { name: 'starfish_b', x: 12.2, y: 8.8, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
-  { name: 'starfish_c', x: 5.2, y: 9.2, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
+  { name: 'toy_star', id: 'star', x: 5.2, y: 9.2, footprint: { w: 0.8, h: 0.6 }, blocks: false, label: 'Starfish', find: true },
+  { name: 'toy_shell', id: 'count-shell-1', x: 7.2, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
+  { name: 'toy_shell', id: 'count-shell-2', x: 7.75, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
+  { name: 'toy_shell', id: 'count-shell-3', x: 8.3, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
+  { name: 'toy_shell', id: 'count-shell-4', x: 8.85, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
+  { name: 'toy_shell', id: 'count-shell-5', x: 9.4, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
   { name: 'coral', x: 6.4, y: 7.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
   { name: 'coral', x: 12.6, y: 6.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
   { name: 'crystal', x: 7.2, y: 5.6, footprint: { w: 0.4, h: 0.35 }, blocks: true, line: 'c_sparkle', label: 'Crystal', id: 'crystal' },
@@ -568,6 +577,21 @@ export function followCam(wx, wy, spriteW, spriteH, m, guide, look) {
   if (bot > m.vh - 4) cam.y += bot - (m.vh - 4);
   cam.x = clamp(cam.x, rx.min, rx.max);
   cam.y = clamp(cam.y, ry.min, ry.max);
+  if (guide) {
+    const reach = 42;
+    const safeL = 16;
+    const safeR = m.vw - 80;
+    const safeT = 72;
+    const safeB = m.vh - 112;
+    const sx = guide.x - cam.x;
+    const sy = guide.y - cam.y;
+    if (sx < safeL + reach) cam.x -= (safeL + reach) - sx;
+    if (sx > safeR - reach) cam.x += sx - (safeR - reach);
+    if (sy < safeT + reach) cam.y -= (safeT + reach) - sy;
+    if (sy > safeB - reach) cam.y += sy - (safeB - reach);
+    cam.x = clamp(cam.x, rx.min, rx.max);
+    cam.y = clamp(cam.y, ry.min, ry.max);
+  }
   return cam;
 }
 
@@ -841,14 +865,120 @@ function drawBush(ctx, x, y, s) {
   ctx.fill();
 }
 
-function drawMapProp(ctx, prop, m, t, calm, area) {
+function drawToy(ctx, name, x, y, tile) {
+  const s = Math.max(64, tile * 1.15);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(40, 28, 20, .2)';
+  ctx.beginPath();
+  ctx.ellipse(0, 4, s * 0.28, 6, 0, 0, 7);
+  ctx.fill();
+  if (name === 'toy_ball') {
+    ctx.fillStyle = '#e23d4a';
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.32, s * 0.32, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.32, s * 0.32, 0.4, 2.2);
+    ctx.stroke();
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.32, s * 0.32, 0, 7);
+    ctx.stroke();
+  } else if (name === 'toy_bucket') {
+    ctx.fillStyle = '#3b6fd6';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.28, -s * 0.55);
+    ctx.lineTo(s * 0.28, -s * 0.55);
+    ctx.lineTo(s * 0.2, -s * 0.05);
+    ctx.lineTo(-s * 0.2, -s * 0.05);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.55, s * 0.16, Math.PI, 0);
+    ctx.stroke();
+  } else if (name === 'toy_flower') {
+    ctx.fillStyle = '#3e9a45';
+    ctx.fillRect(-3, -s * 0.45, 6, s * 0.45);
+    ctx.fillStyle = '#e25b4a';
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * s * 0.16, -s * 0.5 + Math.sin(a) * s * 0.12, s * 0.12, s * 0.09, a, 0, 7);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffcf3f';
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.5, s * 0.08, 0, 7);
+    ctx.fill();
+  } else if (name === 'toy_shell') {
+    ctx.fillStyle = '#f4d7a1';
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.22, s * 0.28, s * 0.2, -0.4, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else if (name === 'toy_star') {
+    ctx.fillStyle = '#f0a43a';
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      const r = i % 2 === 0 ? s * 0.34 : s * 0.34;
+      ctx.lineTo(Math.cos(a) * r, -s * 0.28 + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else if (name === 'toy_pack') {
+    ctx.fillStyle = '#2f62d6';
+    round(ctx, -s * 0.22, -s * 0.62, s * 0.44, s * 0.4, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#241433';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffd45a';
+    ctx.fillRect(-s * 0.08, -s * 0.5, s * 0.16, s * 0.12);
+  }
+  ctx.restore();
+}
+
+function propGlows(prop, m, flags) {
+  if (!flags || !flags.guide || !prop.find) return false;
+  const x = prop.x * m.tile;
+  const y = prop.y * m.tile;
+  return Math.hypot(flags.guide.x - x, flags.guide.y - y) < m.tile * 0.85;
+}
+
+function drawMapProp(ctx, prop, m, t, calm, area, flags) {
   const x = prop.x * m.tile;
   const y = prop.y * m.tile;
   const s = m.tile * 0.95;
+  if (prop.find && String(prop.name).startsWith('toy_')) {
+    drawToy(ctx, prop.name, x, y, m.tile);
+    if (propGlows(prop, m, flags)) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 208, 70, .95)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(x, y - 28, 36, 30, 0, 0, 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
   const name = prop.name === 'tree' ? 'tree_round' : prop.name === 'fence' ? 'fence_straight' : prop.name === 'flowers' ? 'flower_bed' : prop.name;
   if (name === 'bus_wall_windows') drawBusGlass(ctx, m, t, calm);
   if (drawKit(ctx, name, x, y, m.tile, area, { flip: !!prop.flip })) {
-    if (prop.glow) {
+    if (prop.glow || propGlows(prop, m, flags)) {
       const pulse = calm ? 0.35 : 0.28 + 0.12 * Math.sin(t * 2);
       ctx.save();
       ctx.globalAlpha = pulse;
@@ -1173,6 +1303,26 @@ function drawSign(ctx, x, y, s) {
   ctx.fillStyle = '#3a2a22';
   ctx.font = '700 12px sans-serif';
   ctx.fillText('BUS', x - 14, y - s - 4);
+}
+
+function drawFrontDoor(ctx, m, amt) {
+  const door = marker('home', 'door');
+  if (!door) return;
+  const open = Math.max(0, Math.min(1, amt));
+  const x = door.c * m.tile + m.tile * 0.18;
+  const y = door.r * m.tile + 2;
+  const w = m.tile * 0.7;
+  const h = m.tile * 0.92;
+  ctx.save();
+  ctx.fillStyle = '#fff6e4';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#e7b84a';
+  const dw = Math.max(6, w * (1 - open * 0.75));
+  ctx.fillRect(x + w * open * 0.7, y, dw, h);
+  ctx.strokeStyle = '#3a2a22';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+  ctx.restore();
 }
 
 function drawBusBody(ctx, x, y, w, h, t, calm, open) {
@@ -1691,9 +1841,10 @@ export function drawWorld(ctx, spec) {
     props.push({ sort: spot.y, draw: (c) => drawPropArt(c, spot, t, calm) });
   }
   for (const prop of propsFor(area)) {
+    const seat = /bench|seat|bus_driver|bus_door|bus_handrail/.test(prop.name);
     props.push({
-      sort: prop.y * m.tile,
-      draw: (c) => drawMapProp(c, prop, m, t, calm, area),
+      sort: prop.y * m.tile - (seat ? m.tile * 2.4 : 0),
+      draw: (c) => drawMapProp(c, prop, m, t, calm, area, flags),
     });
   }
   const rows = MAPS[area].rows;
@@ -1722,13 +1873,26 @@ export function drawWorld(ctx, spec) {
         const footX = (stop.c + 0.5) * m.tile + (flags.busX || 0);
         const footY = (stop.r + 1.45) * m.tile;
         if (!drawKit(c, 'school_bus', footX, footY, m.tile, 'home')) drawBusBody(c, x, y, w, h, t, calm, !!flags.doorOpenBus);
+        else if (flags.doorOpenBus) {
+          c.fillStyle = '#5c4632';
+          c.fillRect(footX + m.tile * 0.85, footY - m.tile * 1.45, m.tile * 0.42, m.tile * 0.95);
+        }
       },
     });
   }
   for (const spot of critterSpots(area, m, t, calm)) {
     props.push({ sort: spot.y, draw: (c) => drawCritter(c, spot, t, calm) });
   }
-  for (const a of actors || []) props.push({ sort: a.y, draw: a.draw });
+  for (const a of actors || []) props.push({ sort: a.y + 2, draw: a.draw });
+  if (flags && flags.doorAmt > 0 && (area === 'home' || area === 'night')) {
+    const door = marker('home', 'door');
+    if (door) {
+      props.push({
+        sort: (door.r + 1.2) * m.tile,
+        draw: (c) => drawFrontDoor(c, m, flags.doorAmt),
+      });
+    }
+  }
   props.sort((p, q) => p.sort - q.sort);
   for (const p of props) p.draw(ctx);
   if (skin === 'cave') drawGodrays(ctx, m, calm);

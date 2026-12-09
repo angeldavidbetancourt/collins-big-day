@@ -81,6 +81,7 @@ let mode = 'title';
 let actors = [];
 const away = new Set();
 let morning = null;
+let wearingPack = false;
 let guideSpot = null;
 let extraGoals = [];
 let seatShift = false;
@@ -143,6 +144,36 @@ function setDemo(fn) {
   currentDemo = fn || null;
   const b = $('btn-activity-show');
   if (b) b.hidden = !currentDemo;
+}
+
+function armStep(id) {
+  setDemo(async () => {
+    await say(id);
+    const g = currentGuide();
+    if (g) {
+      g.hand = true;
+      g.trail = true;
+    }
+  });
+}
+
+function motionMs() {
+  return (reducedMotion() || state.calm || fast) ? 0 : 600;
+}
+
+async function showChange(apply) {
+  const ms = motionMs();
+  if (!ms) { apply(1); return; }
+  const t0 = performance.now();
+  await new Promise((resolve) => {
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - t0) / ms);
+      apply(p);
+      if (p < 1) requestAnimationFrame(tick);
+      else resolve();
+    };
+    tick();
+  });
 }
 
 function openMore(on) {
@@ -251,7 +282,12 @@ function scenicSlots(count, lay, w, h) {
 function worldFlags() {
   return {
     doorOpen: area !== 'home' || !morning || !!morning.doorOpen,
+    doorAmt: morning ? morning.doorAmt || 0 : 0,
     doorOpenBus: !!(morning && morning.doorOpenBus),
+    guide: (() => {
+      const g = (morning && morning.guide) || guideSpot;
+      return g ? { x: g.x, y: g.y } : null;
+    })(),
     carX: morning ? morning.carX : null,
     busX: morning ? morning.busX : null,
     puppy: area === 'meadow' && away.has('rio'),
@@ -276,9 +312,32 @@ function rememberParks() {
   }
 }
 
+function fitCam(x, y, m) {
+  const minX = m.mapW <= m.vw ? (m.mapW - m.vw) / 2 : 0;
+  const maxX = m.mapW <= m.vw ? minX : m.mapW - m.vw;
+  const minY = m.mapH <= m.vh ? (m.mapH - m.vh) / 2 : 0;
+  const maxY = m.mapH <= m.vh ? minY : m.mapH - m.vh;
+  return {
+    x: Math.max(minX, Math.min(maxX, x - m.vw / 2)),
+    y: Math.max(minY, Math.min(maxY, y - m.vh / 2)),
+  };
+}
+
 function updateCamera() {
   if (!worldOn) return;
   const m = worldMetrics();
+  if (cameraMode === 'arrival') {
+    const door = marker('home', 'door');
+    const stop = marker('home', 'bus');
+    if (door && stop) {
+      const cx = ((door.c + stop.c) * 0.5 + 0.6) * m.tile;
+      const cy = (door.r * 0.42 + stop.r * 0.58 + 0.3) * m.tile;
+      const next = fitCam(cx, cy, m);
+      cam.x = next.x;
+      cam.y = next.y;
+      return;
+    }
+  }
   if (cameraMode === 'follow') {
     const a = actor('collins');
     if (!a) return;
@@ -828,6 +887,7 @@ function clearDecoy() {
 }
 
 async function learnCount(ok, n, pointAt, hint, voice) {
+  cameraMode = 'follow';
   for (let i = 1; i <= n; i++) {
     if (ok && !ok()) return;
     showMark(String(i));
@@ -841,13 +901,18 @@ async function learnCount(ok, n, pointAt, hint, voice) {
 }
 
 async function learnLetters(ok, spec) {
-  await say(spec.hint);
+  cameraMode = 'follow';
   showMark(spec.mark);
-  if (spec.name) await say(spec.name);
-  await say(spec.sound);
-  setDemo(async () => { await say(spec.hint); });
   if (spec.decoy) showDecoy(tileXY(spec.decoy.x, spec.decoy.y));
-  for (const step of spec.steps) {
+  const first = waitGuide('letter-' + spec.steps[0].line, spec.mark, tileXY(spec.steps[0].x, spec.steps[0].y), { hint: spec.hint });
+  await say(spec.hint);
+  armStep(spec.hint);
+  await first;
+  if (ok && !ok()) return;
+  await say(spec.steps[0].line);
+  if (spec.sound) await say(spec.sound);
+  for (let i = 1; i < spec.steps.length; i++) {
+    const step = spec.steps[i];
     if (ok && !ok()) return;
     await waitGuide('letter-' + step.line, spec.mark, tileXY(step.x, step.y), { hint: spec.hint });
     await say(step.line);
@@ -1109,16 +1174,11 @@ function faceButton(f) {
 }
 
 async function feelingsCheck(friend) {
-  setDemo(async () => {
-    await say('g_watch');
-    glow(friend, true);
-    const a = actor(friend); if (a) a.mood = 'happy';
-    await say('f_happy', NAMES[friend] ? friendSpeaker(friend) : 'Zebra');
-    glow(friend, false);
-  });
-  await runDemo();
+  glow(friend, true);
+  const a = actor(friend); if (a) a.mood = 'happy';
+  await say('f_happy', NAMES[friend] ? friendSpeaker(friend) : 'Zebra');
+  glow(friend, false);
   await say('g_how');
-  await say('g_my_turn');
   const items = FEELINGS.map((f, i) => ({
     id: 'feel-' + f.id,
     label: lineText(f.line),
@@ -1155,14 +1215,11 @@ function friendSpeaker(id) {
 }
 
 async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
-  setDemo(async () => {
-    await say('g_watch');
-    for (const id of modelLines) await say(id);
-  });
-  await runDemo();
-  await say('g_my_turn');
+  armStep(modelLines[0]);
   for (let n = 0; n < 3; n++) {
-    const pick = await askButtons(items);
+    const pending = askButtons(items);
+    await say(modelLines[0]);
+    const pick = await pending;
     if (pick.correct) {
       const r = recordAnswer(state.skills, skill, true);
       state.skills = r.skills; save();
@@ -1225,24 +1282,8 @@ async function countActivity(n, praise, sticker, glyph) {
   const slots = countSlots(shellTray.clientWidth || 200, shellTray.clientHeight || 160, 80);
   const groups = packCount(Math.min(20, n), Math.max(1, slots));
   renderShellButtons(groups, -1, glyph);
-  const buttons = () => [...shellTray.querySelectorAll('button')];
-  setDemo(async () => {
-    await say('g_count');
-    await say('d_count');
-    let run = 0;
-    for (let i = 0; i < groups.length; i++) {
-      buttons().forEach((b, idx) => b.classList.toggle('glow', idx === i));
-      run += groups[i];
-      const id = NUM_IDS[run];
-      if (id) await say(id);
-      else await sleep(200);
-    }
-    buttons().forEach((b) => b.classList.remove('glow'));
-    const id = NUM_IDS[run];
-    if (id) await say(id);
-  });
-  await runDemo();
-  await say('g_my_turn');
+  armStep('g_count');
+  await say('g_count');
   let run = 0;
   for (let i = 0; i < groups.length; i++) {
     renderShellButtons(groups, i, glyph);
@@ -1281,12 +1322,6 @@ async function addingActivity() {
   const level = state.skills.adding.level;
   const spec = ADD[Math.min(level, ADD.length - 1)];
   const r = rung('adding', level);
-  setDemo(async () => {
-    await say('g_watch');
-    await say(spec.q);
-    await say(spec.say);
-  });
-  await runDemo();
   const dots = '●'.repeat(r.a) + ' + ' + '●'.repeat(r.b);
   caption.textContent = dots + '  ' + lineText(spec.q);
   const opts = numberChoices(spec.sum).map((o) => ({ ...o, html: `<span>${dots}</span> <strong>${o.label}</strong>` }));
@@ -1362,21 +1397,15 @@ async function wordActivity(focus, promptLine) {
 }
 
 async function shareChoice(friendName) {
-  setDemo(async () => {
-    await say('g_watch');
-    glow(friendName, true);
-    await say('s_shareask');
-    await say('s_oneeach');
-    await say('s_share');
-    await say('s_using');
-    glow(friendName, false);
-  });
-  await runDemo();
-  await say('g_my_turn');
-  return askButtons([
+  glow(friendName, true);
+  const pending = askButtons([
     { id: 'share-yes', label: "Let's share!", html: '🍎 Let\'s share!', correct: true, wait: true },
     { id: 'share-later', label: "I'm still using it. You can have it next.", html: '🧸 Next turn', correct: true },
   ]);
+  await say('s_share');
+  const pick = await pending;
+  glow(friendName, false);
+  return pick;
 }
 
 async function giveItems(label, count, sticker) {
@@ -1401,15 +1430,10 @@ function inviteBreak(on) {
 
 async function modeledBreak(friend, ok) {
   inviteBreak(true);
-  setDemo(async () => {
-    await say('g_watch');
-    const a = actor(friend);
-    if (a) a.mood = 'sad';
-    await say('f_notgood', friendSpeaker(friend));
-    await say('s_break', friendSpeaker(friend));
-  });
-  await runDemo();
-  if (ok && !ok()) { inviteBreak(false); return; }
+  const a0 = actor(friend);
+  if (a0) a0.mood = 'sad';
+  glow(friend, true);
+  if (ok && !ok()) { inviteBreak(false); glow(friend, false); return; }
   await openBreak(true, friend);
   inviteBreak(false);
   const a = actor(friend);
@@ -1493,6 +1517,22 @@ function newSeatToday() {
   return dayKind() === 'seat';
 }
 
+async function sitCollins(point) {
+  const me = actor('collins');
+  if (!me || !point) return;
+  const x0 = me.wx;
+  const y0 = me.wy;
+  me.facing = 'front';
+  me.pose = '';
+  await showChange((p) => {
+    me.wx = x0 + (point.x - x0) * p;
+    me.wy = y0 + (point.y - y0) * p;
+  });
+  me.wx = point.x;
+  me.wy = point.y;
+  me.seated = true;
+}
+
 async function chooseSeat(ok) {
   if (newSeatToday()) {
     seatShift = true;
@@ -1545,21 +1585,26 @@ async function playHome(ok) {
     if (a) { a.wx = p.x; a.wy = p.y; }
   };
   morning = {
-    guide: null, pack: false, doorOpen: false, doorOpenBus: false,
+    guide: null, pack: false, doorOpen: false, doorAmt: 0, doorOpenBus: false,
     carX: null, busX: null, sparkles: [], walkingId: '',
   };
   clearGuide();
   const still = () => ok() && morning;
-  put('collins', 'wake');
+  put('collins', 'out');
   put('zebra', 'yard');
   updateCamera();
   showMorningSteps('wake');
-
-  setDemo(async () => { await say('g_watch'); await say('c_gm'); });
-  await runDemo(); if (!ok()) return;
-  await say('goal_morning');
-  await waitGuide('step-wake', 'Say good morning', at('wake'), { tapOnly: true, hint: 'goal_morning' }); if (!ok()) return;
+  wearingPack = false;
+  const me0 = actor('collins');
+  if (me0) me0.pose = 'bed';
+  const bed = me0 ? { x: me0.wx, y: me0.wy } : at('out');
+  const wakeTap = waitGuide('step-wake', 'Good morning', bed, { tapOnly: true, hint: 'c_gm' });
   await say('c_gm');
+  armStep('c_gm');
+  await wakeTap; if (!ok()) return;
+  if (me0) me0.pose = 'wave';
+  await showChange(() => {});
+  if (me0) me0.pose = '';
   await learnLetters(still, {
     hint: 'goal_b',
     mark: 'B',
@@ -1567,7 +1612,7 @@ async function playHome(ok) {
     sound: 'b_says_b',
     steps: [
       { x: 3.3, y: 7.75, line: 'word_bear' },
-      { x: 12.2, y: 9.4, line: 'word_ball' },
+      { x: 6.6, y: 8.55, line: 'word_ball' },
       { x: 2.4, y: 9.5, line: 'word_bucket' },
     ],
     decoy: { x: 8.4, y: 9.6 },
@@ -1575,31 +1620,37 @@ async function playHome(ok) {
   if (!still()) return;
   showMorningSteps('pack');
 
+  const packTap = waitGuide('step-pack', 'Put the backpack on', at('pack'), { hint: 'c_school' });
   await say('c_school');
-  setDemo(async () => { await say('g_watch'); await say('c_school'); await say('c_pack'); });
-  await runDemo(); if (!ok()) return;
-  await say('goal_pack');
-  await waitGuide('step-pack', 'Put the backpack on', at('pack'), { hint: 'goal_pack' }); if (!ok()) return;
+  armStep('c_school');
+  await packTap; if (!ok()) return;
   await walkTo('collins', at('pack'));
   if (!still()) return;
   morning.pack = true;
+  wearingPack = true;
+  const packed = actor('collins');
+  if (packed) packed.packAmt = 0;
+  await showChange((p) => { if (packed) packed.packAmt = p; });
+  if (packed) packed.packAmt = 1;
   await say('c_pack');
   showMorningSteps('door');
 
-  setDemo(async () => { await say('g_watch'); await say('c_door'); });
-  await runDemo(); if (!ok()) return;
+  const doorTap = waitGuide('step-door', 'Open the door', at('door'), { hint: 'goal_door' });
   await say('goal_door');
-  await waitGuide('step-door', 'Open the door', at('door'), { hint: 'goal_door' }); if (!still()) return;
+  armStep('goal_door');
+  await doorTap; if (!still()) return;
   morning.doorOpen = true;
+  morning.doorAmt = 0;
+  await showChange((p) => { morning.doorAmt = p; });
   await walkTo('collins', at('out'));
   await say('c_door');
   await say('c_hi');
   showMorningSteps('path');
 
-  setDemo(async () => { await say('g_watch'); await say('c_path'); });
-  await runDemo(); if (!ok()) return;
+  const pathTap = waitGuide('step-path', 'Walk down the path', at('path'), { hint: 'goal_path' });
   await say('goal_path');
-  await waitGuide('step-path', 'Walk down the path', at('path'), { hint: 'goal_path' }); if (!ok()) return;
+  armStep('goal_path');
+  await pathTap; if (!ok()) return;
   await walkTo('collins', at('path'));
   await say('c_path');
   showMorningSteps('road');
@@ -1617,10 +1668,10 @@ async function playHome(ok) {
   morning.carX = null;
   await say('z_gm');
   await say('c_gm');
-  setDemo(async () => { await say('g_watch'); await say('c_close'); await say('c_wait'); await say('z_ok'); });
-  await runDemo(); if (!ok()) return;
+  const roadTap = waitGuide('step-road', 'Help the zebra step back', at('road'), { hint: 'goal_help' });
   await say('goal_help');
-  await waitGuide('step-road', 'Help the zebra step back', at('road'), { hint: 'goal_help' }); if (!ok()) return;
+  armStep('goal_help');
+  await roadTap; if (!ok()) return;
   await say('c_close');
   await say('c_wait');
   await walkTo('zebra', at('yard'));
@@ -1628,48 +1679,61 @@ async function playHome(ok) {
   await say('p_help_i');
   showMorningSteps('wait');
 
-  setDemo(async () => { await say('g_watch'); await say('c_line'); });
-  await runDemo(); if (!ok()) return;
+  const lineTap = waitGuide('step-line', 'Wait behind the line', at('line'), { hint: 'goal_behind' });
   await say('goal_behind');
-  await waitGuide('step-line', 'Wait behind the line', at('line'), { hint: 'goal_behind' }); if (!ok()) return;
+  armStep('goal_behind');
+  await lineTap; if (!ok()) return;
   await walkTo('collins', at('line'));
   await say('c_line');
   showMorningSteps('bus');
 
-  setDemo(async () => { await say('g_watch'); await say('c_bus'); });
-  await runDemo(); if (!still()) return;
-  morning.busX = worldMetrics().mapW;
-  const arrive = (reducedMotion() || state.calm || fast) ? 1 : 12;
+  cameraMode = 'arrival';
+  updateCamera();
+  morning.doorOpenBus = false;
+  const m = worldMetrics();
+  const startX = m.tile * 5.2;
+  morning.busX = startX;
+  await say('c_bus');
+  armStep('c_bus');
+  const arrive = (reducedMotion() || state.calm || fast) ? 1 : 18;
   for (let i = 0; i < arrive; i++) {
     if (!still()) return;
-    morning.busX = worldMetrics().mapW * (1 - (i + 1) / arrive);
+    const t = (i + 1) / arrive;
+    const ease = 1 - (1 - t) * (1 - t) * (1 - t);
+    morning.busX = startX * (1 - ease);
     await sleep(fast ? 16 : 70);
   }
   if (!still()) return;
   morning.busX = 0;
   morning.doorOpenBus = true;
+  await sleep(fast ? 20 : 500);
   if (!(reducedMotion() || state.calm) && state.sound) audio.lullaby(true);
-  await say('c_bus');
-  await waitGuide('step-bus', 'The bus stopped. My turn', at('bus'), { hint: 'c_bus' }); if (!ok()) return;
-  await walkTo('collins', at('bus'));
+  const driveTap = waitGuide('step-bus', 'The bus stopped. My turn', at('bus'), { hint: 'c_myturn' });
   await say('c_myturn');
-  showMorningSteps('steps');
-
-  await say('goal_line');
-  setDemo(async () => { await say('goal_line'); });
-  await runDemo(); if (!ok()) return;
+  armStep('c_myturn');
+  await driveTap; if (!ok()) return;
+  cameraMode = 'follow';
+  const climber = actor('collins');
+  const base = at('bus');
   for (let i = 1; i <= 3; i++) {
-    const stand = { x: at('bus').x + i * 10, y: at('bus').y - i * 6 };
-    await waitGuide('step-up-' + i, 'Step ' + i, stand, { tapOnly: true, hint: 'goal_line' }); if (!ok()) return;
+    const stand = { x: base.x - 6, y: base.y - i * 26 };
+    if (climber) {
+      const x0 = climber.wx;
+      const y0 = climber.wy;
+      climber.pose = 'step';
+      await showChange((p) => {
+        climber.wx = x0 + (stand.x - x0) * p;
+        climber.wy = y0 + (stand.y - y0) * p;
+      });
+    }
     if (i === 3) await sleep(1400);
     await say(NUM_IDS[i]);
-    await walkTo('collins', stand);
   }
+  if (climber) climber.pose = 'rail';
   await say('c_rail_safe');
   await say('d_gm');
   await say('c_hidrv');
-  await say('s_sit');
-  await say('s_thanks');
+  if (climber) climber.pose = '';
   audio.lullaby(false);
   hideMorningSteps();
   morning = null;
@@ -1689,50 +1753,36 @@ async function playBus(ok) {
   if (fromOpening) {
     fromOpening = false;
   } else {
-    await say('d_gm'); if (!ok()) return;
-    await say('c_rail_safe');
+    await say('c_bus'); if (!ok()) return;
     await say('c_myturn');
-    for (let i = 1; i <= 3; i++) {
-      await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟', correct: true, wait: true }]);
-      if (i === 3) await sleep(1400);
-      await say(NUM_IDS[i]);
-    }
+    await askButtons([{ id: 'step-up', label: 'Steps', html: '👟', correct: true, wait: true }]);
+    await say('c_rail_safe');
+    await say('d_gm');
     await say('c_hidrv');
-    await say('s_sit');
-    await say('s_thanks');
   }
   cameraMode = 'follow';
+  const seatPoint = newSeatToday() ? tileXY(1.55, 7.55) : tileXY(6.15, 7.55);
   await chooseSeat(ok);
   if (!ok()) return;
+  await sitCollins(seatPoint);
   if (dayKind() === 'song') {
     await say('today_song');
     await say('song_star');
+  } else if (dayKind() === 'cow') {
+    await say('today_cow');
+    await say('d_moo');
+    await say('song_wheels');
   } else {
     await say('song_wheels');
   }
-  if (dayKind() === 'cow') {
-    await say('today_cow');
-    await waitGuide('cow-today', 'Cow', tileXY(4.2, 6.2), { hint: 'today_cow' });
-    if (!ok()) return;
-    await say('d_moo');
-  }
-  await say('g_count');
-  {
-    const n = learnN();
-    await learnCount(ok, n, (i) => tileXY(3.3, 5.4 + ((i - 1) % 5) * 0.65), 'goal_seat');
-  }
-  if (!ok()) return;
-  if (!newSeatToday()) {
-    await approach('unicorn'); if (!ok()) return;
-    await say('u_sit');
-    await say('s_sit');
-    await say('s_thanks');
-  }
-  await say('c_bump');
-  await say('c_rail_safe');
-  await modeledBreak('unicorn', ok); if (!ok()) return;
-  await say('c_bye2');
-  await say('f_happy'); if (!ok()) return;
+  showMark('1');
+  await say('n1');
+  showMark('2');
+  await say('n2');
+  showMark('3');
+  await sleep(1400);
+  await say('n3');
+  hideMark();
   await say('c_arrive');
   await offerLeave(ok, 'school', 'School');
 }
@@ -1742,7 +1792,7 @@ async function playSchool(ok) {
   await approach('teacher'); if (!ok()) return;
   await say('teacher_hello'); if (!ok()) return;
   await say('goal_hook');
-  setDemo(async () => { await say('goal_hook'); });
+  armStep('goal_hook');
   showMark('C');
   await say('letter_c');
   await waitGuide('hook', 'Hook', tileXY(6.4, 1.25), { hint: 'goal_hook' });
@@ -1772,7 +1822,7 @@ async function playCave(ok) {
   await say('c_cave'); if (!ok()) return;
   await say('mermaid_hello'); if (!ok()) return;
   await say('goal_shells');
-  setDemo(async () => { await say('goal_shells'); });
+  armStep('goal_shells');
   {
     const n = learnN();
     await learnCount(ok, n, (i) => tileXY(7.2 + ((i - 1) % 5) * 0.55, 8.4), 'goal_shells', 'dolphin');
@@ -1800,7 +1850,7 @@ async function playMeadow(ok) {
   await say('u_welcome');
   await say('c_fairies');
   await say('goal_share');
-  setDemo(async () => { await say('goal_share'); });
+  armStep('goal_share');
   showMark('1');
   await waitGuide('share-jo', 'Jo', tileXY(5.6, 7.4), { hint: 'goal_share' });
   if (!ok()) return;
@@ -1822,7 +1872,7 @@ async function playMeadow(ok) {
 async function playGround(ok) {
   cameraMode = 'follow';
   await say('goal_swing');
-  setDemo(async () => { await say('goal_swing'); });
+  armStep('goal_swing');
   await waitGuide('swing', 'Swing', tileXY(6.1, 4.6), { hint: 'goal_swing' });
   if (!ok()) return;
   await say('s_myturn');
@@ -1833,16 +1883,8 @@ async function playGround(ok) {
   await say('p_turns_i');
   celebrate('p_turns_i', 'flower');
   if (!ok()) return;
-  setDemo(async () => {
-    await say('g_watch');
-    const s = actor('sam'); if (s) s.mood = 'mad';
-    await say('s_stop');
-    await say('g_willstop', 'Sam');
-    await say('s_okay');
-    if (s) s.mood = 'happy';
-    await say('f_happy');
-  });
-  await runDemo();
+  const sam = actor('sam');
+  if (sam) sam.mood = 'mad';
   await approach('sam'); if (!ok()) return;
   await say('s_stop');
   await say('p_brave_i');
@@ -1861,7 +1903,7 @@ async function playGround(ok) {
 async function playNight(ok) {
   cameraMode = 'follow';
   await say('goal_moon');
-  setDemo(async () => { await say('goal_moon'); });
+  armStep('goal_moon');
   await waitGuide('moon', 'Moon', tileXY(2.4, 1.5), { hint: 'goal_moon' });
   if (!ok()) return;
   await say('find_moon');
@@ -2140,7 +2182,9 @@ function paint(now) {
           facing: a.facing, step: a.step, worldTile: tile,
           moving: (a.id === 'collins' && (joy.dx || joy.dy || route.length || (morning && morning.walkingId === 'collins')))
             || (morning && morning.walkingId === a.id),
-          pack: a.id === 'collins' && !!(morning && morning.pack),
+          pack: a.id === 'collins' && (wearingPack || !!(morning && morning.pack)),
+          packAmt: a.packAmt == null ? 1 : a.packAmt,
+          pose: a.pose || '',
           seated: !!a.seated,
           swim: swimming,
         });
@@ -2176,7 +2220,9 @@ function paint(now) {
         mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
         facing: a.facing, step: a.step,
         moving: (a.id === 'collins' && (joy.dx || joy.dy || walk || (morning && morning.walking))) || (morning && morning.walkingId === a.id),
-        pack: a.id === 'collins' && morning && morning.pack,
+        pack: a.id === 'collins' && (wearingPack || (morning && morning.pack)),
+        packAmt: a.packAmt == null ? 1 : a.packAmt,
+        pose: a.pose || '',
       });
     }
   }
@@ -2379,7 +2425,7 @@ const ACTIVITIES = {
     hint: 'goal_b', mark: 'B', name: 'letter_b', sound: 'b_says_b',
     steps: [
       { x: 3.3, y: 7.75, line: 'word_bear' },
-      { x: 12.2, y: 9.4, line: 'word_ball' },
+      { x: 6.6, y: 8.55, line: 'word_ball' },
       { x: 2.4, y: 9.5, line: 'word_bucket' },
     ],
     decoy: { x: 8.4, y: 9.6 },
