@@ -1,6 +1,6 @@
 /** Top-down toy world. One connected map per place, camera, collision, and y-sorted props. */
 
-import { drawCharacter } from './art.js';
+import { drawCharacter, drawLoosePack } from './art.js';
 import { drawKit, drawKitGround, kitHas, propVisual } from './kit.js';
 
 const HOME = [
@@ -134,13 +134,13 @@ const CAVE_PROPS = [
   { name: 'seaweed_c', x: 14.6, y: 8.4, footprint: { w: 0.5, h: 0.35 }, blocks: false },
   { name: 'starfish_a', x: 6.8, y: 5.2, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
   { name: 'starfish_b', x: 12.2, y: 8.8, footprint: { w: 0.4, h: 0.3 }, blocks: false, decal: true },
-  { name: 'toy_star', id: 'star', x: 5.2, y: 9.2, footprint: { w: 0.8, h: 0.6 }, blocks: false, label: 'Starfish', find: true },
+  { name: 'starfish_c', id: 'star', x: 5.2, y: 9.2, footprint: { w: 0.8, h: 0.6 }, blocks: false, label: 'Starfish', find: true },
   { name: 'toy_shell', id: 'count-shell-1', x: 7.2, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
   { name: 'toy_shell', id: 'count-shell-2', x: 7.9, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
   { name: 'toy_shell', id: 'count-shell-3', x: 8.6, y: 8.4, footprint: { w: 0.7, h: 0.5 }, blocks: false, label: 'Shell', find: true },
   { name: 'coral', x: 6.4, y: 7.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
   { name: 'coral', x: 12.6, y: 6.6, footprint: { w: 0.6, h: 0.4 }, blocks: true },
-  { name: 'crystal', x: 7.2, y: 5.6, footprint: { w: 0.4, h: 0.35 }, blocks: true, line: 'c_sparkle', label: 'Crystal', id: 'crystal' },
+  { name: 'crystal', x: 15.4, y: 7.2, footprint: { w: 0.4, h: 0.35 }, blocks: true, line: 'c_sparkle', label: 'Crystal', id: 'crystal' },
   { name: 'crystal', x: 12.4, y: 9.6, footprint: { w: 0.4, h: 0.35 }, blocks: false },
   { name: 'shell', x: 6.6, y: 9.8, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'find_shell', label: 'Shell', id: 'shell' },
   { name: 'mermaid_rock_seat', x: 9.6, y: 10.35, footprint: { w: 1.4, h: 0.6 }, blocks: true },
@@ -271,9 +271,9 @@ const MARKERS = {
   },
   bus: { exit: { c: 6, r: 3 } },
   school: { exit: { c: 3, r: 7 } },
-  cave: { exit: { c: 9, r: 11 } },
-  meadow: { exit: { c: 8, r: 11 } },
-  play: { exit: { c: 8, r: 11 } },
+  cave: { exit: { c: 13, r: 6 } },
+  meadow: { exit: { c: 4, r: 9 } },
+  play: { exit: { c: 7, r: 8 } },
   night: { bed: { c: 5, r: 2 }, window: { c: 14, r: 1 } },
 };
 
@@ -370,7 +370,7 @@ const SPREAD = {
     { x: 2.05, y: 2.45 },
   ],
   cave: [
-    { x: 6.2, y: 9.2 },
+    { x: 6.0, y: 8.55 },
     { x: 9.0, y: 7.0 },
     { x: 11.15, y: 8.7 },
     { x: 11.7, y: 5.7 },
@@ -576,11 +576,12 @@ export function followCam(wx, wy, spriteW, spriteH, m, guide, look) {
   cam.x = clamp(cam.x, rx.min, rx.max);
   cam.y = clamp(cam.y, ry.min, ry.max);
   if (guide) {
-    const reach = 42;
+    const short = m.vh < 520;
+    const reach = short ? 20 : 42;
     const safeL = 16;
-    const safeR = m.vw - 80;
-    const safeT = 72;
-    const safeB = m.vh - 112;
+    const safeR = m.vw - (short ? 56 : 80);
+    const safeT = short ? 48 : 72;
+    const safeB = m.vh - (short ? 84 : 112);
     const sx = guide.x - cam.x;
     const sy = guide.y - cam.y;
     if (sx < safeL + reach) cam.x -= (safeL + reach) - sx;
@@ -968,6 +969,32 @@ function drawMapProp(ctx, prop, m, t, calm, area, flags) {
   const x = prop.x * m.tile;
   const y = prop.y * m.tile;
   const s = m.tile * 0.95;
+  if (prop.name === 'toy_shell') {
+    if (!drawKit(ctx, 'coral_shell', x, y, m.tile, area, { scale: 0.4 })) drawToy(ctx, prop.name, x, y, m.tile);
+    if (propGlows(prop, m, flags)) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 208, 70, .95)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(x, y - m.tile * 0.2, m.tile * 0.32, m.tile * 0.28, 0, 0, 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
+  if (prop.name === 'toy_pack') {
+    drawLoosePack(ctx, x, y, m.tile * 0.72);
+    if (propGlows(prop, m, flags)) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 208, 70, .95)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(x, y - m.tile * 0.35, m.tile * 0.42, m.tile * 0.48, 0, 0, 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
   if (prop.find && String(prop.name).startsWith('toy_')) {
     drawToy(ctx, prop.name, x, y, m.tile);
     if (propGlows(prop, m, flags)) {
@@ -1784,6 +1811,17 @@ function drawHallWings(ctx, m, cam) {
   ctx.restore();
 }
 
+function drawWayGate(ctx, x, y, tile, kind) {
+  if (kind === 'cave') {
+    drawKit(ctx, 'glow_teal', x, y - tile * 0.15, tile, 'cave');
+    drawKit(ctx, 'starfish_c', x, y + tile * 0.15, tile, 'cave');
+  } else if (kind === 'meadow') {
+    drawKit(ctx, 'sunflowers', x, y, tile, 'meadow');
+  } else {
+    drawKit(ctx, 'flowerbed', x, y, tile, 'play');
+  }
+}
+
 export function drawWorld(ctx, spec) {
   const { area, cam, metrics: m, t, calm, flags, actors, guide } = spec;
   const skin = skinOf(area);
@@ -1893,6 +1931,12 @@ export function drawWorld(ctx, spec) {
         }
       },
     });
+  }
+  const exitMark = marker(area, 'exit');
+  if (exitMark && (area === 'cave' || area === 'meadow' || area === 'play')) {
+    const gx = (exitMark.c + 0.5) * m.tile;
+    const gy = (exitMark.r + 0.72) * m.tile;
+    props.push({ sort: gy + 8, draw: (c) => drawWayGate(c, gx, gy, m.tile, area) });
   }
   for (const spot of critterSpots(area, m, t, calm)) {
     props.push({ sort: spot.y, draw: (c) => drawCritter(c, spot, t, calm) });

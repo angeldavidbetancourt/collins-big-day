@@ -1325,7 +1325,10 @@ async function addingActivity() {
   const r = rung('adding', level);
   const dots = '●'.repeat(r.a) + ' + ' + '●'.repeat(r.b);
   caption.textContent = dots + '  ' + lineText(spec.q);
-  const opts = numberChoices(spec.sum).map((o) => ({ ...o, html: `<span>${dots}</span> <strong>${o.label}</strong>` }));
+  const opts = numberChoices(spec.sum).map((o) => ({
+    ...o,
+    html: `<span>${'●'.repeat(Number(o.label))}</span> <strong>${o.label}</strong>`,
+  }));
   await practiceChoice('adding', opts, [spec.q, spec.say], 'i_did_it', 'star');
 }
 
@@ -1448,7 +1451,18 @@ async function offerLeave(ok, next, label) {
   if (line) await say(line);
   if (exit && worldOn) {
     const tile = worldMetrics().tile;
-    await waitGuide('go-' + next, label, { x: (exit.c + 0.5) * tile, y: (exit.r + 0.72) * tile }, { hint: line });
+    const footY = (exit.r + 0.72) * tile;
+    const shortBus = area === 'bus' && worldMetrics().vh < 520;
+    const point = area === 'bus'
+      ? { x: (shortBus ? 5.15 : 6.05) * tile, y: (shortBus ? 4.35 : 3.15) * tile }
+      : area === 'school'
+        ? { x: 3.9 * tile, y: 7.15 * tile }
+      : area === 'meadow'
+        ? { x: (exit.c + 0.5) * tile, y: footY - tile * 0.7 }
+        : area === 'play'
+          ? { x: (exit.c + 0.5) * tile, y: footY - tile * 0.3 }
+          : { x: (exit.c + 0.5) * tile, y: footY - tile * 0.15 };
+    await waitGuide('go-' + next, label, point, { hint: line });
   }
   if (!ok()) return;
   if (!state.visited.includes(area)) {
@@ -1839,8 +1853,8 @@ async function playCave(ok) {
   await say('mermaid_hello'); if (!ok()) return;
   await say('goal_shells');
   armStep('goal_shells');
+  await walkTo('collins', tileXY(6.0, 8.7));
   {
-    const n = learnN();
     await learnCount(ok, 3, (i) => tileXY(7.2 + (i - 1) * 0.7, 8.4), 'goal_shells', 'dolphin');
   }
   if (!ok()) return;
@@ -1894,6 +1908,7 @@ async function playGround(ok) {
   await say('s_myturn');
   await waitGuide('turn-mia', 'Mia', tileXY(5.6, 8.3), { hint: 'goal_swing' });
   if (!ok()) return;
+  await walkTo('collins', tileXY(6.1, 5.5));
   await say('s_turnyou');
   await say('s_turns');
   await say('p_turns_i');
