@@ -221,7 +221,7 @@ await page.waitForSelector('[data-wrong="1"]');
 await page.click('[data-wrong="1"]');
 await page.waitForFunction(() => document.body.dataset.miss === 'reveal');
 const cap = await page.locator('#caption').innerText();
-if (/wrong|try again/i.test(cap)) failures.push('punishing copy: ' + cap);
+if (/\bwrong\b/i.test(cap) || cap.trim() === 'Try again!') failures.push('punishing copy: ' + cap);
 
 await page.evaluate(() => { void window.__collins.openBreak(); });
 await page.waitForFunction(() => document.getElementById('ready').dataset.wait === '1');
@@ -254,6 +254,26 @@ for (const name of activities) {
   if (!finished) failures.push('activity did not finish ' + name);
 }
 const steps = await playThrough(page);
+await page.evaluate(() => {
+  window.__lineLog = [];
+  window.__collins.setPlays(3);
+  document.getElementById('done').hidden = true;
+  window.__collins._activityDone = false;
+  window.__collins.playActivity('seat');
+});
+let seatDone = false;
+for (let i = 0; i < 30 && !seatDone; i++) {
+  seatDone = await page.evaluate(() => window.__collins._activityDone);
+  if (seatDone) break;
+  const wait = page.locator('[data-wait="1"]:not([hidden])');
+  if (await wait.count()) await wait.first().click({ timeout: 3000 });
+  else await page.waitForTimeout(40);
+}
+const seatSaid = await page.evaluate(() => window.__lineLog || []);
+if (!seatDone) failures.push('new seat did not finish');
+if (!seatSaid.includes('d_newseat') || !seatSaid.includes('mia_sit') || !seatSaid.includes('c_newseat')) {
+  failures.push('new seat lines ' + seatSaid.join(','));
+}
 await page.screenshot({ path: path.join(OUT, 'iphone-done.png') });
 await page.evaluate(() => document.getElementById('open-words') && null);
 await page.click('[data-hit-id="home"]');

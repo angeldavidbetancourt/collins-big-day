@@ -49,4 +49,50 @@ Collins already says the numbers One through Ten (`n1`–`n10`). The dolphin lin
 
 35 lines.
 
+These lines are new. The old ids stay in the bank so their recordings are not overwritten.
+
+| id | speaker | exact text | filename |
+| --- | --- | --- | --- |
+| goal_morning | Collins | Let's say good morning! | goal_morning.mp3 |
+| goal_pack | Collins | Let's put the backpack on! | goal_pack.mp3 |
+| goal_door | Collins | Let's open the door! | goal_door.mp3 |
+| goal_path | Collins | Let's walk down the path! | goal_path.mp3 |
+| goal_help | Collins | Let's help the zebra! | goal_help.mp3 |
+| goal_behind | Collins | Let's wait behind the line! | goal_behind.mp3 |
+| today_song | Collins | A song today! | today_song.mp3 |
+| today_cow | Collins | A cow today! | today_cow.mp3 |
+| d_newseat | Driver | New seat today! | d_newseat.mp3 |
+| mia_sit | Mia | Sit by me! | mia_sit.mp3 |
+| c_newseat | Collins | New seat. That's okay! | c_newseat.mp3 |
+| try_again_lets | Collins | Let's try again! | try_again_lets.mp3 |
+| u_word_lets | Unicorn | Let's find the word school! | u_word_lets.mp3 |
+| u_cat_lets | Unicorn | Let's find the word cat! | u_cat_lets.mp3 |
+| u_word2_lets | Unicorn | Let's find the word unicorn! | u_word2_lets.mp3 |
+| e_word_lets | Elephant | Let's find the word elephant! | e_word_lets.mp3 |
+| u_portal_lets | Unicorn | Let's touch the sparkly door! | u_portal_lets.mp3 |
+| e_sum_2 | Elephant | One plus one is ... two! | e_sum_2.mp3 |
+| e_sum_3 | Elephant | Two plus one is ... three! | e_sum_3.mp3 |
+| e_sum_12 | Unicorn | One plus two is ... three! | e_sum_12.mp3 |
+| e_sum_32 | Elephant | Three plus two is ... five! | e_sum_32.mp3 |
+| e_sum_43 | Elephant | Four plus three is ... seven! | e_sum_43.mp3 |
+| g_my_turn | Collins | My turn! | g_my_turn.mp3 |
+| g_turns_lets | Mia | Let's take turns! | g_turns_lets.mp3 |
+| hello_sam_lets | Sam | Hi! Let's play! | hello_sam_lets.mp3 |
+| hello_elephant_lets | Elephant | Hello, friend! I need help, please. | hello_elephant_lets.mp3 |
+| s_body_mine | Unicorn | My body is mine. | s_body_mine.mp3 |
+| find_letter_me | Collins | A letter! | find_letter_me.mp3 |
+| p_care_i | Collins | I took care of myself! | p_care_i.mp3 |
+| p_feel_i | Collins | I named that feeling! | p_feel_i.mp3 |
+| p_count_i | Collins | I counted! | p_count_i.mp3 |
+| p_letters_i | Collins | I know my letters! | p_letters_i.mp3 |
+| p_brave_i | Collins | I was brave! | p_brave_i.mp3 |
+| p_word_i | Collins | I found the word! | p_word_i.mp3 |
+| p_share_i | Collins | I shared! | p_share_i.mp3 |
+| p_turns_i | Collins | I took turns! | p_turns_i.mp3 |
+| p_kind_i | Collins | I was kind! | p_kind_i.mp3 |
+| p_shells_i | Collins | I counted the shells! | p_shells_i.mp3 |
+| p_help_i | Collins | I helped! | p_help_i.mp3 |
+
+39 more lines. 74 lines in all still need a recording.
+
 When a new line is added, put it here and in `docs/voice-lines-needed.json` before a recording exists. Same id, same words, every time. Do not rename an id that already has a file.

@@ -965,6 +965,570 @@
       "speaker": "Sam",
       "text": "I will stop.",
       "recorded": false
+    },
+    {
+      "id": "c_pack",
+      "speaker": "Collins",
+      "text": "Backpack on!",
+      "recorded": true
+    },
+    {
+      "id": "c_door",
+      "speaker": "Collins",
+      "text": "I open the door!",
+      "recorded": true
+    },
+    {
+      "id": "c_path",
+      "speaker": "Collins",
+      "text": "I walk down the path!",
+      "recorded": true
+    },
+    {
+      "id": "c_line",
+      "speaker": "Collins",
+      "text": "I wait behind the line!",
+      "recorded": true
+    },
+    {
+      "id": "mermaid_hello",
+      "speaker": "Mermaid",
+      "text": "Hello, friend! The water is calm.",
+      "recorded": true
+    },
+    {
+      "id": "teacher_hello",
+      "speaker": "Teacher",
+      "text": "Hi, Collins! Come in.",
+      "recorded": true
+    },
+    {
+      "id": "let_apple",
+      "speaker": "Collins",
+      "text": "A for apple.",
+      "recorded": true
+    },
+    {
+      "id": "let_dog",
+      "speaker": "Collins",
+      "text": "D for dog.",
+      "recorded": true
+    },
+    {
+      "id": "let_egg",
+      "speaker": "Collins",
+      "text": "E for egg.",
+      "recorded": true
+    },
+    {
+      "id": "let_fish",
+      "speaker": "Collins",
+      "text": "F for fish.",
+      "recorded": true
+    },
+    {
+      "id": "let_hat",
+      "speaker": "Collins",
+      "text": "H for hat.",
+      "recorded": true
+    },
+    {
+      "id": "u_cat",
+      "speaker": "Unicorn",
+      "text": "Can you find the word cat?",
+      "recorded": true
+    },
+    {
+      "id": "find_flower",
+      "speaker": "Collins",
+      "text": "A flower!",
+      "recorded": true
+    },
+    {
+      "id": "find_letter",
+      "speaker": "Collins",
+      "text": "A letter for you!",
+      "recorded": true
+    },
+    {
+      "id": "find_shell",
+      "speaker": "Collins",
+      "text": "A shiny shell!",
+      "recorded": true
+    },
+    {
+      "id": "find_ball",
+      "speaker": "Collins",
+      "text": "A red ball!",
+      "recorded": true
+    },
+    {
+      "id": "find_moon",
+      "speaker": "Collins",
+      "text": "The moon is up.",
+      "recorded": true
+    },
+    {
+      "id": "hello_sam",
+      "speaker": "Sam",
+      "text": "Hi Collins! Want to play?",
+      "recorded": true
+    },
+    {
+      "id": "hello_jo",
+      "speaker": "Jo",
+      "text": "Hi! I like your star.",
+      "recorded": true
+    },
+    {
+      "id": "hello_rio",
+      "speaker": "Rio",
+      "text": "Hi! Let's take turns.",
+      "recorded": true
+    },
+    {
+      "id": "hello_elephant",
+      "speaker": "Elephant",
+      "text": "Hello, friend! Can you help me, please?",
+      "recorded": true
+    },
+    {
+      "id": "goal_seat",
+      "speaker": "Collins",
+      "text": "Let's find a seat!",
+      "recorded": false
+    },
+    {
+      "id": "goal_sit",
+      "speaker": "Collins",
+      "text": "Let's sit down!",
+      "recorded": false
+    },
+    {
+      "id": "goal_line",
+      "speaker": "Collins",
+      "text": "Let's line up!",
+      "recorded": false
+    },
+    {
+      "id": "goal_swing",
+      "speaker": "Collins",
+      "text": "Let's take a turn!",
+      "recorded": false
+    },
+    {
+      "id": "goal_moon",
+      "speaker": "Collins",
+      "text": "Let's find the moon!",
+      "recorded": false
+    },
+    {
+      "id": "goal_shells",
+      "speaker": "Dolphin",
+      "text": "Let's count the shells!",
+      "recorded": false
+    },
+    {
+      "id": "goal_star",
+      "speaker": "Mermaid",
+      "text": "Let's find the starfish!",
+      "recorded": false
+    },
+    {
+      "id": "goal_b",
+      "speaker": "Zebra",
+      "text": "Let's find B!",
+      "recorded": false
+    },
+    {
+      "id": "goal_hook",
+      "speaker": "Teacher",
+      "text": "Let's hang up the backpack!",
+      "recorded": false
+    },
+    {
+      "id": "goal_share",
+      "speaker": "Mia",
+      "text": "Let's share!",
+      "recorded": false
+    },
+    {
+      "id": "try_this",
+      "speaker": "Collins",
+      "text": "Let's try this one.",
+      "recorded": false
+    },
+    {
+      "id": "i_did_it",
+      "speaker": "Collins",
+      "text": "I did it!",
+      "recorded": false
+    },
+    {
+      "id": "b_says_b",
+      "speaker": "Collins",
+      "text": "B says /b/.",
+      "recorded": false
+    },
+    {
+      "id": "c_says_k",
+      "speaker": "Collins",
+      "text": "C says /k/.",
+      "recorded": false
+    },
+    {
+      "id": "s_says_s",
+      "speaker": "Collins",
+      "text": "S says /s/.",
+      "recorded": false
+    },
+    {
+      "id": "letter_b",
+      "speaker": "Collins",
+      "text": "B.",
+      "recorded": false
+    },
+    {
+      "id": "letter_c",
+      "speaker": "Collins",
+      "text": "C.",
+      "recorded": false
+    },
+    {
+      "id": "letter_s",
+      "speaker": "Collins",
+      "text": "S.",
+      "recorded": false
+    },
+    {
+      "id": "word_ball",
+      "speaker": "Collins",
+      "text": "Ball.",
+      "recorded": false
+    },
+    {
+      "id": "word_bear",
+      "speaker": "Collins",
+      "text": "Bear.",
+      "recorded": false
+    },
+    {
+      "id": "word_bucket",
+      "speaker": "Collins",
+      "text": "Bucket.",
+      "recorded": false
+    },
+    {
+      "id": "word_shell",
+      "speaker": "Collins",
+      "text": "Shell.",
+      "recorded": false
+    },
+    {
+      "id": "word_star",
+      "speaker": "Collins",
+      "text": "Starfish.",
+      "recorded": false
+    },
+    {
+      "id": "d_splash",
+      "speaker": "Dolphin",
+      "text": "Splash!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_1",
+      "speaker": "Dolphin",
+      "text": "One!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_2",
+      "speaker": "Dolphin",
+      "text": "Two!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_3",
+      "speaker": "Dolphin",
+      "text": "Three!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_4",
+      "speaker": "Dolphin",
+      "text": "Four!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_5",
+      "speaker": "Dolphin",
+      "text": "Five!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_6",
+      "speaker": "Dolphin",
+      "text": "Six!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_7",
+      "speaker": "Dolphin",
+      "text": "Seven!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_8",
+      "speaker": "Dolphin",
+      "text": "Eight!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_9",
+      "speaker": "Dolphin",
+      "text": "Nine!",
+      "recorded": false
+    },
+    {
+      "id": "dolphin_10",
+      "speaker": "Dolphin",
+      "text": "Ten!",
+      "recorded": false
+    },
+    {
+      "id": "goal_morning",
+      "speaker": "Collins",
+      "text": "Let's say good morning!",
+      "recorded": false
+    },
+    {
+      "id": "goal_pack",
+      "speaker": "Collins",
+      "text": "Let's put the backpack on!",
+      "recorded": false
+    },
+    {
+      "id": "goal_door",
+      "speaker": "Collins",
+      "text": "Let's open the door!",
+      "recorded": false
+    },
+    {
+      "id": "goal_path",
+      "speaker": "Collins",
+      "text": "Let's walk down the path!",
+      "recorded": false
+    },
+    {
+      "id": "goal_help",
+      "speaker": "Collins",
+      "text": "Let's help the zebra!",
+      "recorded": false
+    },
+    {
+      "id": "goal_behind",
+      "speaker": "Collins",
+      "text": "Let's wait behind the line!",
+      "recorded": false
+    },
+    {
+      "id": "today_song",
+      "speaker": "Collins",
+      "text": "A song today!",
+      "recorded": false
+    },
+    {
+      "id": "today_cow",
+      "speaker": "Collins",
+      "text": "A cow today!",
+      "recorded": false
+    },
+    {
+      "id": "d_newseat",
+      "speaker": "Driver",
+      "text": "New seat today!",
+      "recorded": false
+    },
+    {
+      "id": "mia_sit",
+      "speaker": "Mia",
+      "text": "Sit by me!",
+      "recorded": false
+    },
+    {
+      "id": "c_newseat",
+      "speaker": "Collins",
+      "text": "New seat. That's okay!",
+      "recorded": false
+    },
+    {
+      "id": "try_again_lets",
+      "speaker": "Collins",
+      "text": "Let's try again!",
+      "recorded": false
+    },
+    {
+      "id": "u_word_lets",
+      "speaker": "Unicorn",
+      "text": "Let's find the word school!",
+      "recorded": false
+    },
+    {
+      "id": "u_cat_lets",
+      "speaker": "Unicorn",
+      "text": "Let's find the word cat!",
+      "recorded": false
+    },
+    {
+      "id": "u_word2_lets",
+      "speaker": "Unicorn",
+      "text": "Let's find the word unicorn!",
+      "recorded": false
+    },
+    {
+      "id": "e_word_lets",
+      "speaker": "Elephant",
+      "text": "Let's find the word elephant!",
+      "recorded": false
+    },
+    {
+      "id": "u_portal_lets",
+      "speaker": "Unicorn",
+      "text": "Let's touch the sparkly door!",
+      "recorded": false
+    },
+    {
+      "id": "e_sum_2",
+      "speaker": "Elephant",
+      "text": "One plus one is ... two!",
+      "recorded": false
+    },
+    {
+      "id": "e_sum_3",
+      "speaker": "Elephant",
+      "text": "Two plus one is ... three!",
+      "recorded": false
+    },
+    {
+      "id": "e_sum_12",
+      "speaker": "Unicorn",
+      "text": "One plus two is ... three!",
+      "recorded": false
+    },
+    {
+      "id": "e_sum_32",
+      "speaker": "Elephant",
+      "text": "Three plus two is ... five!",
+      "recorded": false
+    },
+    {
+      "id": "e_sum_43",
+      "speaker": "Elephant",
+      "text": "Four plus three is ... seven!",
+      "recorded": false
+    },
+    {
+      "id": "g_my_turn",
+      "speaker": "Collins",
+      "text": "My turn!",
+      "recorded": false
+    },
+    {
+      "id": "g_turns_lets",
+      "speaker": "Mia",
+      "text": "Let's take turns!",
+      "recorded": false
+    },
+    {
+      "id": "hello_sam_lets",
+      "speaker": "Sam",
+      "text": "Hi! Let's play!",
+      "recorded": false
+    },
+    {
+      "id": "hello_elephant_lets",
+      "speaker": "Elephant",
+      "text": "Hello, friend! I need help, please.",
+      "recorded": false
+    },
+    {
+      "id": "s_body_mine",
+      "speaker": "Unicorn",
+      "text": "My body is mine.",
+      "recorded": false
+    },
+    {
+      "id": "find_letter_me",
+      "speaker": "Collins",
+      "text": "A letter!",
+      "recorded": false
+    },
+    {
+      "id": "p_care_i",
+      "speaker": "Collins",
+      "text": "I took care of myself!",
+      "recorded": false
+    },
+    {
+      "id": "p_feel_i",
+      "speaker": "Collins",
+      "text": "I named that feeling!",
+      "recorded": false
+    },
+    {
+      "id": "p_count_i",
+      "speaker": "Collins",
+      "text": "I counted!",
+      "recorded": false
+    },
+    {
+      "id": "p_letters_i",
+      "speaker": "Collins",
+      "text": "I know my letters!",
+      "recorded": false
+    },
+    {
+      "id": "p_brave_i",
+      "speaker": "Collins",
+      "text": "I was brave!",
+      "recorded": false
+    },
+    {
+      "id": "p_word_i",
+      "speaker": "Collins",
+      "text": "I found the word!",
+      "recorded": false
+    },
+    {
+      "id": "p_share_i",
+      "speaker": "Collins",
+      "text": "I shared!",
+      "recorded": false
+    },
+    {
+      "id": "p_turns_i",
+      "speaker": "Collins",
+      "text": "I took turns!",
+      "recorded": false
+    },
+    {
+      "id": "p_kind_i",
+      "speaker": "Collins",
+      "text": "I was kind!",
+      "recorded": false
+    },
+    {
+      "id": "p_shells_i",
+      "speaker": "Collins",
+      "text": "I counted the shells!",
+      "recorded": false
+    },
+    {
+      "id": "p_help_i",
+      "speaker": "Collins",
+      "text": "I helped!",
+      "recorded": false
     }
   ],
   "scripts": [

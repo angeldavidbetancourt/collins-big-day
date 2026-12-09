@@ -51,7 +51,7 @@ const HOME_PROPS = [
   { name: 'hedge', x: 7.8, y: 6.55, footprint: { w: 1.6, h: 0.35 }, blocks: true },
   { name: 'gnome', x: 2.6, y: 7.55, footprint: { w: 0.4, h: 0.3 }, blocks: false, line: 'c_hi', label: 'Gnome', id: 'gnome' },
   { name: 'butterfly', x: 4.2, y: 7.2, footprint: { w: 0.3, h: 0.2 }, blocks: false, line: 'c_sparkle', label: 'Butterfly', id: 'butterfly' },
-  { name: 'mailbox', id: 'mail', x: 7.4, y: 6.4, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter', label: 'Mailbox' },
+  { name: 'mailbox', id: 'mail', x: 7.4, y: 6.4, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter_me', label: 'Mailbox' },
   { name: 'cat', id: 'cat', x: 8.6, y: 6.7, footprint: { w: 0.55, h: 0.35 }, blocks: true, line: 'w_cat', label: 'Cat' },
   { name: 'flower_bed', id: 'flower', x: 3.4, y: 9.45, footprint: { w: 0.7, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower' },
   { name: 'bear', id: 'bear', x: 3.3, y: 7.75, footprint: { w: 0.5, h: 0.35 }, blocks: false, line: 'f_hug', label: 'Bear' },
@@ -230,7 +230,7 @@ const NIGHT_YARD = [
   { name: 'tree_round', x: 8.8, y: 4.2, footprint: { w: 0.8, h: 0.45 }, blocks: true },
   { name: 'bush', x: 3.2, y: 6.6, footprint: { w: 0.6, h: 0.35 }, blocks: true },
   { name: 'fence_straight', x: 8.2, y: 7.3, footprint: { w: 1.5, h: 0.28 }, blocks: true },
-  { name: 'mailbox', id: 'mail', x: 7.2, y: 7.5, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter', label: 'Mailbox' },
+  { name: 'mailbox', id: 'mail', x: 7.2, y: 7.5, footprint: { w: 0.45, h: 0.32 }, blocks: true, line: 'find_letter_me', label: 'Mailbox' },
   { name: 'flower_bed', id: 'flower', x: 3.6, y: 7.6, footprint: { w: 0.8, h: 0.35 }, blocks: false, line: 'find_flower', label: 'Flower' },
   { name: 'moon', id: 'moon', x: 2.4, y: 1.5, footprint: { w: 0.6, h: 0.5 }, blocks: false, line: 'find_moon', label: 'Moon' },
   { name: 'window_glow', x: 4.2, y: 4.6, footprint: { w: 0.4, h: 0.3 }, blocks: false },
@@ -1250,7 +1250,7 @@ export function propSpots(area, m, flags) {
       const ch = rows[r][c];
       const x = (c + 0.5) * m.tile;
       const y = (r + 0.7) * m.tile;
-      if (ch === 'm') spots.push({ id: 'mail', x, y, line: 'find_letter', label: 'Mailbox', kind: 'mail' });
+      if (ch === 'm') spots.push({ id: 'mail', x, y, line: 'find_letter_me', label: 'Mailbox', kind: 'mail' });
       if (ch === 'c') spots.push({ id: 'cat', x, y, line: 'w_cat', label: 'Cat', kind: 'cat' });
       if ((ch === ',' || ch === 'o') && area !== 'bus') {
         const shell = area === 'cave';

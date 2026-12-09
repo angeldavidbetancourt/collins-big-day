@@ -69,10 +69,10 @@ const NAMES = {
   lion: 'Lion', driver: 'Bus driver', mia: 'Mia', sam: 'Sam', jo: 'Jo', rio: 'Rio', teacher: 'Teacher', mermaid: 'Mermaid',
 };
 const ADD = [
-  { q: 'e_math', say: 'c_two', sum: 2 },
-  { q: 'e_math2', say: 'c_three', sum: 3 },
-  { q: 'add_32', say: 'c_five', sum: 5 },
-  { q: 'add_43', say: 'c_seven', sum: 7 },
+  { q: 'e_sum_2', say: 'c_two', sum: 2 },
+  { q: 'e_sum_3', say: 'c_three', sum: 3 },
+  { q: 'e_sum_32', say: 'c_five', sum: 5 },
+  { q: 'e_sum_43', say: 'c_seven', sum: 7 },
 ];
 
 let state = loadState();
@@ -82,6 +82,8 @@ let actors = [];
 const away = new Set();
 let morning = null;
 let guideSpot = null;
+let extraGoals = [];
+let seatShift = false;
 let worldOn = false;
 let cameraMode = 'fit';
 const cam = { x: 0, y: 0 };
@@ -127,6 +129,9 @@ function clearWaits() {
 async function say(id, speaker) {
   await waitIfPaused();
   caption.textContent = lineText(id);
+  const log = (window.__lineLog = window.__lineLog || []);
+  log.push(id);
+  if (log.length > 80) log.shift();
   if (SCRIPTS.some((s) => s.id === id) && !state.heard.includes(id)) {
     state.heard.push(id);
     save();
@@ -312,13 +317,13 @@ function layoutWorld() {
     const p = plan.actors[i];
     return {
       id, kind,
-      wx: keep && old ? old.wx : p.wx,
-      wy: keep && old ? old.wy : p.wy,
+      wx: seatShift && id === 'unicorn' ? worldMetrics().tile * 6.15 : (keep && old ? old.wx : p.wx),
+      wy: seatShift && id === 'unicorn' ? worldMetrics().tile * 7.85 : (keep && old ? old.wy : p.wy),
       w: p.w, h: p.h,
       baseX: p.sx, baseY: p.sy, ox: 0, oy: 0,
       dir: old && old.dir ? old.dir : 1,
       facing: old && old.facing ? old.facing : (area === 'bus' && id === 'unicorn' ? 'right' : 'front'),
-      seated: area === 'bus' && (id === 'unicorn' || (old && old.seated)),
+      seated: area === 'bus' && (id === 'unicorn' || (old && old.seated) || (seatShift && id === 'unicorn')),
       step: 0,
       look: old && old.look ? old.look : { x: 0, y: 0 },
       mood: old ? old.mood : 'happy',
@@ -527,6 +532,26 @@ function placeHotspots() {
     hotspots.appendChild(b);
   }
   if ((morning && morning.guide) || guideSpot) syncGuide();
+  for (const s of extraGoals) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hot wait glow-next hand';
+    b.dataset.wait = '1';
+    b.dataset.hit = '';
+    b.dataset.hitId = s.id;
+    b.dataset.goal = '1';
+    b.setAttribute('aria-label', s.label);
+    const size = 72;
+    b.style.left = (s.x - cam.x - size / 2) + 'px';
+    b.style.top = (s.y - cam.y - size / 2) + 'px';
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      finishGuide();
+    });
+    hotspots.appendChild(b);
+  }
   if (decoyPoint) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -704,14 +729,21 @@ function syncGuide() {
   b.style.height = size + 'px';
 }
 
+function clearGuide() {
+  if (morning) morning.guide = null;
+  guideSpot = null;
+  extraGoals = [];
+  hotspots.querySelectorAll('.glow-next').forEach((b) => b.remove());
+}
+
 function finishGuide() {
   const g = currentGuide();
   if (!g) return;
   const done = g.resolve;
   if (morning) morning.guide = null;
   guideSpot = null;
-  const b = hotspots.querySelector('.glow-next');
-  if (b) b.remove();
+  extraGoals = [];
+  hotspots.querySelectorAll('.glow-next').forEach((b) => b.remove());
   done();
 }
 
@@ -801,10 +833,11 @@ async function learnCount(ok, n, pointAt, hint, voice) {
     showMark(String(i));
     await waitGuide('count-' + area + '-' + i, String(i), pointAt(i), { hint });
     hideMark();
+    if (i === n && n > 1) await sleep(1400);
     await say(voice === 'dolphin' ? 'dolphin_' + i : NUM_IDS[i]);
     if (voice === 'dolphin') await say('d_splash');
   }
-  await say('i_did_it');
+  await say(voice === 'dolphin' ? 'p_shells_i' : 'i_did_it');
 }
 
 async function learnLetters(ok, spec) {
@@ -950,13 +983,13 @@ function wordHtml(word) {
 
 const GREET = {
   zebra: ['z_gm', 'c_gm'],
-  mia: ['g_turns', 's_play'],
-  sam: ['hello_sam', 's_play'],
+  mia: ['g_turns_lets', 's_play'],
+  sam: ['hello_sam_lets', 's_play'],
   jo: ['hello_jo', 's_thanks'],
   rio: ['hello_rio', 's_turns'],
   unicorn: ['u_sit', 's_sit'],
   dolphin: ['d_hi', 'c_hi'],
-  elephant: ['hello_elephant', 's_help'],
+  elephant: ['hello_elephant_lets', 's_help'],
   lion: ['l_hi', 'c_lion'],
   driver: ['d_gm', 'c_hidrv'],
   teacher: ['teacher_hello', 'c_hi'],
@@ -986,6 +1019,7 @@ function onActor(id) {
 }
 
 async function approach(id) {
+  clearGuide();
   const who = actor(id);
   const me = actor('collins');
   if (!who || !worldOn) return;
@@ -1084,7 +1118,7 @@ async function feelingsCheck(friend) {
   });
   await runDemo();
   await say('g_how');
-  await say('g_yourturn');
+  await say('g_my_turn');
   const items = FEELINGS.map((f, i) => ({
     id: 'feel-' + f.id,
     label: lineText(f.line),
@@ -1106,11 +1140,11 @@ async function feelingsCheck(friend) {
     if (who) who.mood = 'happy';
     await say('f_happy');
   } else if (f.next === 'f_hug') {
-    await say('p_kind');
-    celebrate('p_kind', 'heart');
+    await say('p_kind_i');
+    celebrate('p_kind_i', 'heart');
   } else {
-    await say(f.praise || 'p_feel');
-    celebrate('p_feel', 'heart');
+    await say(f.praise === 'p_feel' ? 'p_feel_i' : (f.praise || 'p_feel_i'));
+    celebrate('p_feel_i', 'heart');
   }
   if (who) who.mood = 'happy';
 }
@@ -1126,7 +1160,7 @@ async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
     for (const id of modelLines) await say(id);
   });
   await runDemo();
-  await say('g_yourturn');
+  await say('g_my_turn');
   for (let n = 0; n < 3; n++) {
     const pick = await askButtons(items);
     if (pick.correct) {
@@ -1156,8 +1190,8 @@ async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
     await sleep(350);
     choices.innerHTML = '';
     if (r.response === 'reveal') {
-      await say('p_try');
-      celebrate('p_try');
+      await say('try_again_lets');
+      celebrate('try_again_lets');
       return false;
     }
   }
@@ -1208,7 +1242,7 @@ async function countActivity(n, praise, sticker, glyph) {
     if (id) await say(id);
   });
   await runDemo();
-  await say('g_yourturn');
+  await say('g_my_turn');
   let run = 0;
   for (let i = 0; i < groups.length; i++) {
     renderShellButtons(groups, i, glyph);
@@ -1224,7 +1258,7 @@ async function countActivity(n, praise, sticker, glyph) {
   celebrate(praise, sticker);
   const sum = groups.reduce((a, b) => a + b, 0);
   const opts = numberChoices(sum);
-  await practiceChoice('counting', opts, [NUM_IDS[sum] || 'n10'], 'p_count', null);
+  await practiceChoice('counting', opts, [NUM_IDS[sum] || 'n10'], 'p_count_i', null);
   countLayer.hidden = true;
   hotspots.hidden = false;
   setMode('play');
@@ -1256,7 +1290,7 @@ async function addingActivity() {
   const dots = '●'.repeat(r.a) + ' + ' + '●'.repeat(r.b);
   caption.textContent = dots + '  ' + lineText(spec.q);
   const opts = numberChoices(spec.sum).map((o) => ({ ...o, html: `<span>${dots}</span> <strong>${o.label}</strong>` }));
-  await practiceChoice('adding', opts, [spec.q, spec.say], 'praise3', 'star');
+  await practiceChoice('adding', opts, [spec.q, spec.say], 'i_did_it', 'star');
 }
 
 const LETTER_PIC = {
@@ -1292,7 +1326,7 @@ async function letterRound(focus, options) {
       wrong: letter !== focus,
     };
   });
-  await practiceChoice('letters', items, letterDemo(focus), 'p_letters', 'letter');
+  await practiceChoice('letters', items, letterDemo(focus), 'p_letters_i', 'letter');
 }
 
 async function letterActivity() {
@@ -1323,7 +1357,8 @@ async function wordActivity(focus, promptLine) {
     correct: word === row.focus,
     wrong: word !== row.focus,
   }));
-  await practiceChoice('words', items, [promptLine || 'u_word', answer], 'p_word', 'star');
+  const ask = { school: 'u_word_lets', cat: 'u_cat_lets', unicorn: 'u_word2_lets', elephant: 'e_word_lets' };
+  await practiceChoice('words', items, [promptLine || ask[row.focus] || 'u_word_lets', answer], 'p_word_i', 'star');
 }
 
 async function shareChoice(friendName) {
@@ -1337,7 +1372,7 @@ async function shareChoice(friendName) {
     glow(friendName, false);
   });
   await runDemo();
-  await say('g_yourturn');
+  await say('g_my_turn');
   return askButtons([
     { id: 'share-yes', label: "Let's share!", html: '🍎 Let\'s share!', correct: true, wait: true },
     { id: 'share-later', label: "I'm still using it. You can have it next.", html: '🧸 Next turn', correct: true },
@@ -1356,8 +1391,8 @@ async function giveItems(label, count, sticker) {
     if (!item) return;
     if (i % 2 === 0) await say('s_oneeach');
   }
-  await say('p_share');
-  celebrate('p_share', sticker);
+  await say('p_share_i');
+  celebrate('p_share_i', sticker);
 }
 
 function inviteBreak(on) {
@@ -1382,42 +1417,19 @@ async function modeledBreak(friend, ok) {
   await say('f_happy', friendSpeaker(friend));
 }
 
-async function offerLeave(ok, next, label, html) {
+async function offerLeave(ok, next, label) {
   const exit = marker(area, 'exit');
-  let pick;
+  const line = NEXT_LINE[next];
+  if (line) await say(line);
   if (exit && worldOn) {
-    let more = false;
-    choices.innerHTML = '';
-    clearWaits();
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'choice';
-    btn.dataset.hit = '';
-    btn.dataset.hitId = 'onemore-' + next;
-    btn.textContent = 'One more time';
-    btn.setAttribute('aria-label', 'One more time.');
-    btn.addEventListener('click', () => { more = true; });
-    choices.appendChild(btn);
     const tile = worldMetrics().tile;
-    await waitGuide('go-' + next, label, { x: (exit.c + 0.5) * tile, y: (exit.r + 0.72) * tile });
-    pick = { id: more ? 'onemore-' + next : 'go-' + next };
-  } else {
-    pick = await askButtons([
-      { id: 'onemore-' + next, label: 'One more time.', html: 'One more time', correct: true },
-      { id: 'go-' + next, label, html, correct: true, wait: true },
-    ]);
+    await waitGuide('go-' + next, label, { x: (exit.c + 0.5) * tile, y: (exit.r + 0.72) * tile }, { hint: line });
   }
   if (!ok()) return;
-  if (String(pick.id).startsWith('onemore')) {
-    await say('g_onemore');
-    await runDemo();
-    if (!ok()) return;
-  }
   if (!state.visited.includes(area)) {
     state.visited.push(area);
     save();
   }
-  await say(NEXT_LINE[next]);
   buildDaypath(next);
   const main = $('main');
   main.classList.add('fade');
@@ -1470,7 +1482,56 @@ function hideMorningSteps() {
   if (list) { list.hidden = true; list.innerHTML = ''; }
 }
 
+function dayKind() {
+  const n = state.plays | 0;
+  if (n > 0 && n % 3 === 0) return 'seat';
+  if (n % 3 === 2) return 'cow';
+  return 'song';
+}
+
+function newSeatToday() {
+  return dayKind() === 'seat';
+}
+
+async function chooseSeat(ok) {
+  if (newSeatToday()) {
+    seatShift = true;
+    const tile = worldMetrics().tile;
+    const uni = actor('unicorn');
+    if (uni) {
+      uni.wx = 6.15 * tile;
+      uni.wy = 7.85 * tile;
+      uni.seated = true;
+    }
+    await say('d_newseat');
+    await say('mia_sit');
+    const open = [
+      { x: 1.55, y: 5.85 },
+      { x: 1.55, y: 7.85 },
+      { x: 1.55, y: 9.85 },
+      { x: 6.15, y: 5.85 },
+      { x: 6.15, y: 9.85 },
+    ].map((p, i) => ({ id: 'open-seat-' + i, label: 'Seat', ...tileXY(p.x, p.y) }));
+    const first = open[0];
+    extraGoals = open.slice(1);
+    await waitGuide(first.id, 'Seat', first, { hint: 'c_newseat' });
+    extraGoals = [];
+    if (ok && !ok()) return;
+    await say('c_newseat');
+    seatShift = false;
+    return;
+  }
+  seatShift = false;
+  await say('goal_seat');
+  setDemo(async () => { await say('goal_seat'); });
+  await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
+  if (ok && !ok()) return;
+  await say('goal_sit');
+}
+
 async function playHome(ok) {
+  state.plays = (state.plays | 0) + 1;
+  save();
   cameraMode = 'follow';
   const at = (name) => {
     const mk = marker('home', name);
@@ -1487,6 +1548,7 @@ async function playHome(ok) {
     guide: null, pack: false, doorOpen: false, doorOpenBus: false,
     carX: null, busX: null, sparkles: [], walkingId: '',
   };
+  clearGuide();
   const still = () => ok() && morning;
   put('collins', 'wake');
   put('zebra', 'yard');
@@ -1495,9 +1557,8 @@ async function playHome(ok) {
 
   setDemo(async () => { await say('g_watch'); await say('c_gm'); });
   await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Good morning!';
-  await waitGuide('step-wake', 'Say good morning', at('wake'), { tapOnly: true }); if (!ok()) return;
+  await say('goal_morning');
+  await waitGuide('step-wake', 'Say good morning', at('wake'), { tapOnly: true, hint: 'goal_morning' }); if (!ok()) return;
   await say('c_gm');
   await learnLetters(still, {
     hint: 'goal_b',
@@ -1514,11 +1575,11 @@ async function playHome(ok) {
   if (!still()) return;
   showMorningSteps('pack');
 
+  await say('c_school');
   setDemo(async () => { await say('g_watch'); await say('c_school'); await say('c_pack'); });
   await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Backpack on!';
-  await waitGuide('step-pack', 'Put the backpack on', at('pack')); if (!ok()) return;
+  await say('goal_pack');
+  await waitGuide('step-pack', 'Put the backpack on', at('pack'), { hint: 'goal_pack' }); if (!ok()) return;
   await walkTo('collins', at('pack'));
   if (!still()) return;
   morning.pack = true;
@@ -1527,9 +1588,8 @@ async function playHome(ok) {
 
   setDemo(async () => { await say('g_watch'); await say('c_door'); });
   await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Open the door!';
-  await waitGuide('step-door', 'Open the door', at('door')); if (!still()) return;
+  await say('goal_door');
+  await waitGuide('step-door', 'Open the door', at('door'), { hint: 'goal_door' }); if (!still()) return;
   morning.doorOpen = true;
   await walkTo('collins', at('out'));
   await say('c_door');
@@ -1538,9 +1598,8 @@ async function playHome(ok) {
 
   setDemo(async () => { await say('g_watch'); await say('c_path'); });
   await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Walk down the path!';
-  await waitGuide('step-path', 'Walk down the path', at('path')); if (!ok()) return;
+  await say('goal_path');
+  await waitGuide('step-path', 'Walk down the path', at('path'), { hint: 'goal_path' }); if (!ok()) return;
   await walkTo('collins', at('path'));
   await say('c_path');
   showMorningSteps('road');
@@ -1560,20 +1619,19 @@ async function playHome(ok) {
   await say('c_gm');
   setDemo(async () => { await say('g_watch'); await say('c_close'); await say('c_wait'); await say('z_ok'); });
   await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Too close to the road!';
-  await waitGuide('step-road', 'Help the zebra step back', at('road')); if (!ok()) return;
+  await say('goal_help');
+  await waitGuide('step-road', 'Help the zebra step back', at('road'), { hint: 'goal_help' }); if (!ok()) return;
   await say('c_close');
   await say('c_wait');
   await walkTo('zebra', at('yard'));
   await say('z_ok');
+  await say('p_help_i');
   showMorningSteps('wait');
 
   setDemo(async () => { await say('g_watch'); await say('c_line'); });
   await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Wait behind the line!';
-  await waitGuide('step-line', 'Wait behind the line', at('line')); if (!ok()) return;
+  await say('goal_behind');
+  await waitGuide('step-line', 'Wait behind the line', at('line'), { hint: 'goal_behind' }); if (!ok()) return;
   await walkTo('collins', at('line'));
   await say('c_line');
   showMorningSteps('bus');
@@ -1592,9 +1650,7 @@ async function playHome(ok) {
   morning.doorOpenBus = true;
   if (!(reducedMotion() || state.calm) && state.sound) audio.lullaby(true);
   await say('c_bus');
-  await say('g_yourturn');
-  caption.textContent = 'The bus stopped. My turn!';
-  await waitGuide('step-bus', 'The bus stopped. My turn', at('bus')); if (!ok()) return;
+  await waitGuide('step-bus', 'The bus stopped. My turn', at('bus'), { hint: 'c_bus' }); if (!ok()) return;
   await walkTo('collins', at('bus'));
   await say('c_myturn');
   showMorningSteps('steps');
@@ -1603,10 +1659,9 @@ async function playHome(ok) {
   setDemo(async () => { await say('goal_line'); });
   await runDemo(); if (!ok()) return;
   for (let i = 1; i <= 3; i++) {
-    await say('g_yourturn');
-    caption.textContent = 'Step ' + i;
     const stand = { x: at('bus').x + i * 10, y: at('bus').y - i * 6 };
-    await waitGuide('step-up-' + i, 'Step ' + i, stand, { tapOnly: true }); if (!ok()) return;
+    await waitGuide('step-up-' + i, 'Step ' + i, stand, { tapOnly: true, hint: 'goal_line' }); if (!ok()) return;
+    if (i === 3) await sleep(1400);
     await say(NUM_IDS[i]);
     await walkTo('collins', stand);
   }
@@ -1638,7 +1693,8 @@ async function playBus(ok) {
     await say('c_rail');
     await say('c_myturn');
     for (let i = 1; i <= 3; i++) {
-      await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟 ' + i, correct: true, wait: true }]);
+      await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟', correct: true, wait: true }]);
+      if (i === 3) await sleep(1400);
       await say(NUM_IDS[i]);
     }
     await say('c_hidrv');
@@ -1646,29 +1702,39 @@ async function playBus(ok) {
     await say('s_thanks');
   }
   cameraMode = 'follow';
-  await say('goal_seat');
-  setDemo(async () => { await say('goal_seat'); });
-  await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
+  await chooseSeat(ok);
   if (!ok()) return;
-  await say('goal_sit');
-  await say('song_wheels');
+  if (dayKind() === 'song') {
+    await say('today_song');
+    await say('song_star');
+  } else {
+    await say('song_wheels');
+  }
+  if (dayKind() === 'cow') {
+    await say('today_cow');
+    await waitGuide('cow-today', 'Cow', tileXY(4.2, 6.2), { hint: 'today_cow' });
+    if (!ok()) return;
+    await say('d_moo');
+  }
   await say('g_count');
   {
     const n = learnN();
     await learnCount(ok, n, (i) => tileXY(3.3, 5.4 + ((i - 1) % 5) * 0.65), 'goal_seat');
   }
   if (!ok()) return;
-  await approach('unicorn'); if (!ok()) return;
-  await say('u_sit');
-  await say('s_sit');
-  await say('s_thanks');
+  if (!newSeatToday()) {
+    await approach('unicorn'); if (!ok()) return;
+    await say('u_sit');
+    await say('s_sit');
+    await say('s_thanks');
+  }
   await say('c_bump');
   await say('c_rail');
   await modeledBreak('unicorn', ok); if (!ok()) return;
   await say('c_bye2');
   await say('f_happy'); if (!ok()) return;
   await say('c_arrive');
-  await offerLeave(ok, 'school', 'School', 'School');
+  await offerLeave(ok, 'school', 'School');
 }
 
 async function playSchool(ok) {
@@ -1697,7 +1763,7 @@ async function playSchool(ok) {
   await say('c_door2');
   await say('u_magic');
   await say('c_sparkle');
-  await offerLeave(ok, 'cave', 'Go inside', 'Cave');
+  await offerLeave(ok, 'cave', 'Go inside');
 }
 
 async function playCave(ok) {
@@ -1723,8 +1789,8 @@ async function playCave(ok) {
   await say('i_did_it');
   await giveItems('🪨', 2, 'star');
   await say('c_portal');
-  await say('u_portal');
-  await offerLeave(ok, 'meadow', 'Magic door', 'Meadow');
+  await say('u_portal_lets');
+  await offerLeave(ok, 'meadow', 'Magic door');
 }
 
 async function playMeadow(ok) {
@@ -1750,7 +1816,7 @@ async function playMeadow(ok) {
   await say('i_did_it');
   await giveItems('🍎', 6, 'apple');
   await say('day_play');
-  await offerLeave(ok, 'play', 'Playground', 'Play');
+  await offerLeave(ok, 'play', 'Playground');
 }
 
 async function playGround(ok) {
@@ -1764,8 +1830,8 @@ async function playGround(ok) {
   if (!ok()) return;
   await say('s_turnyou');
   await say('s_turns');
-  await say('p_turns');
-  celebrate('p_turns', 'flower');
+  await say('p_turns_i');
+  celebrate('p_turns_i', 'flower');
   if (!ok()) return;
   setDemo(async () => {
     await say('g_watch');
@@ -1779,8 +1845,8 @@ async function playGround(ok) {
   await runDemo();
   await approach('sam'); if (!ok()) return;
   await say('s_stop');
-  await say('p_brave');
-  celebrate('p_brave');
+  await say('p_brave_i');
+  celebrate('p_brave_i');
   if (!ok()) return;
   await modeledBreak('mia', ok); if (!ok()) return;
   await say('s_fair');
@@ -1789,14 +1855,14 @@ async function playGround(ok) {
   if (!ok()) return;
   await addingActivity();
   await say('c_done');
-  await offerLeave(ok, 'night', 'Home', 'Home');
+  await offerLeave(ok, 'night', 'Home');
 }
 
 async function playNight(ok) {
   cameraMode = 'follow';
   await say('goal_moon');
   setDemo(async () => { await say('goal_moon'); });
-  await waitGuide('moon', 'Moon', tileXY(4.6, 4.8), { hint: 'goal_moon' });
+  await waitGuide('moon', 'Moon', tileXY(2.4, 1.5), { hint: 'goal_moon' });
   if (!ok()) return;
   await say('find_moon');
   await say('i_did_it');
@@ -1804,9 +1870,10 @@ async function playNight(ok) {
   await say('f_happy');
   await say('s_bigday');
   await say('s_love');
+  await say('c_yay');
   await say('c_night');
   await say('c_done');
-  celebrate('praise3', 'moon');
+  celebrate('i_did_it', 'moon');
   if (state.stickers.length) {
     const items = state.stickers.map((id, i) => ({
       id: 'place-' + id,
@@ -1840,6 +1907,8 @@ function enter(next, quiet) {
   away.clear();
   morning = null;
   guideSpot = null;
+  extraGoals = [];
+  seatShift = false;
   openMore(false);
   setDemo(null);
   route = [];
@@ -1909,8 +1978,8 @@ async function openBreak(fromStory, friend) {
   $('break').hidden = false;
   $('break-line').textContent = lineText('s_break');
   await say('s_break', 'Collins');
-  await say('p_care', 'Collins');
-  celebrate('p_care', 'heart');
+  await say('p_care_i', 'Collins');
+  celebrate('p_care_i', 'heart');
   inBreakVoice = false;
   audio.lullaby(true);
   const breath = $('breath');
@@ -2316,8 +2385,7 @@ const ACTIVITIES = {
     decoy: { x: 8.4, y: 9.6 },
   }),
   seat: async (ok) => {
-    await say('goal_seat');
-    await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
+    await chooseSeat(ok);
     await say('i_did_it');
   },
   shells: (ok) => learnCount(ok, learnN(), (i) => tileXY(7.2 + ((i - 1) % 5) * 0.55, 8.4), 'goal_shells', 'dolphin'),
@@ -2358,7 +2426,7 @@ const ACTIVITIES = {
   },
   moon: async (ok) => {
     await say('goal_moon');
-    await waitGuide('moon', 'Moon', tileXY(4.6, 4.8), { hint: 'goal_moon' });
+    await waitGuide('moon', 'Moon', tileXY(2.4, 1.5), { hint: 'goal_moon' });
     await say('i_did_it');
   },
 };
@@ -2374,6 +2442,7 @@ window.__collins = {
   enter,
   showMorningSteps,
   playActivity,
+  setPlays(n) { state.plays = n | 0; save(); },
   inspect,
   layout,
   prepare: async (name) => {
@@ -2431,7 +2500,7 @@ window.__collins = {
       { id: 'word-bus', label: 'bus', html: '<strong>bus</strong>', correct: false, wrong: true },
       { id: 'word-tree', label: 'tree', html: '<strong>tree</strong>', correct: false, wrong: true },
     ];
-    practiceChoice('words', items, ['u_word', 'c_schoolw'], 'praise1');
+    practiceChoice('words', items, ['u_word_lets', 'c_schoolw'], 'praise1');
   },
 };
 

@@ -85,16 +85,29 @@ function tts(text, speaker) {
   });
 }
 
-export function speak(id, speaker) {
+function pauseMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, fast ? 0 : ms));
+}
+
+export async function speak(id, speaker) {
   const text = lineText(id);
   const who = speaker || lineSpeaker(id);
   lastId = id;
   lastSpeaker = who;
-  if (!text) return Promise.resolve();
-  if (fast) return Promise.resolve();
-  if (muted || !unlocked) return Promise.resolve();
+  if (!text) return;
+  if (fast) return;
+  if (muted || !unlocked) return;
   stop();
   const file = fileFor(id, who);
+  if (!file && text.includes('...')) {
+    const parts = text.split('...');
+    for (let i = 0; i < parts.length; i++) {
+      const bit = parts[i].trim();
+      if (bit) await tts(bit, who);
+      if (i < parts.length - 1) await pauseMs(1400);
+    }
+    return;
+  }
   if (!file) return tts(text, who);
   return new Promise((resolve) => {
     const audio = new Audio(new URL('../assets/audio/' + file, import.meta.url).href);
