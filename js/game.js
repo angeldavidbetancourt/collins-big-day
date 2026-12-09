@@ -327,11 +327,11 @@ function updateCamera() {
   if (!worldOn) return;
   const m = worldMetrics();
   if (cameraMode === 'arrival') {
-    const door = marker('home', 'door');
     const stop = marker('home', 'bus');
-    if (door && stop) {
-      const cx = ((door.c + stop.c) * 0.5 + 0.6) * m.tile;
-      const cy = (door.r * 0.42 + stop.r * 0.58 + 0.3) * m.tile;
+    if (stop) {
+      const footX = (stop.c + 0.5) * m.tile + ((morning && morning.busX) || 0) - m.tile * 3.75;
+      const cx = footX;
+      const cy = (stop.r + (m.vh < 520 ? 2.2 : 1.55)) * m.tile;
       const next = fitCam(cx, cy, m);
       cam.x = next.x;
       cam.y = next.y;
@@ -1598,23 +1598,30 @@ async function playHome(ok) {
   const me0 = actor('collins');
   if (me0) { me0.pose = 'bed'; me0.packAmt = 0; }
   const lay0 = roomLayout();
-  morning.spot = { ...lay0.bed };
-  const wakeTap = waitGuide('step-wake', 'Good morning', lay0.bed, { tapOnly: true, hint: 'c_gm', screen: true });
+  morning.spot = { ...lay0.wake };
+  const wakeTap = waitGuide('step-wake', 'Good morning', lay0.wake, { tapOnly: true, hint: 'c_gm', screen: true });
+  await sleep(fast ? 40 : 500);
+  if (!still()) return;
+  if (me0) me0.pose = 'wave';
+  morning.spot = { ...lay0.sit };
+  if (morning.guide) {
+    morning.guide.x = lay0.stretch.x;
+    morning.guide.y = lay0.stretch.y;
+  }
   await say('c_gm');
   armStep('c_gm');
   await wakeTap; if (!ok()) return;
   if (me0) me0.pose = '';
-  await showChange(() => {});
   showMorningSteps('pack');
   const lay1 = roomLayout();
-  const packTap = waitGuide('step-pack', 'Put the backpack on', lay1.pack, { hint: 'c_school', screen: true });
+  const packTap = waitGuide('step-pack', 'Put the backpack on', lay1.hook, { hint: 'c_school', screen: true });
   await say('c_school');
   armStep('c_school');
   await packTap; if (!ok()) return;
   await showChange((p) => {
     morning.spot = {
-      x: lay1.bed.x + (lay1.pack.x - lay1.bed.x) * p,
-      y: lay1.bed.y + (lay1.pack.y - lay1.bed.y) * p,
+      x: lay1.sit.x + (lay1.hook.x - lay1.sit.x) * p,
+      y: lay1.sit.y + (lay1.hook.y - lay1.sit.y) * p,
     };
   });
   morning.pack = true;
@@ -1694,12 +1701,15 @@ async function playHome(ok) {
   await say('c_line');
   showMorningSteps('bus');
 
-  cameraMode = 'arrival';
-  updateCamera();
   morning.doorOpenBus = false;
   const m = worldMetrics();
-  const startX = m.tile * 5.2;
+  const sign = { x: 8.15 * m.tile, y: 10.12 * m.tile };
+  await walkTo('collins', sign);
+  if (!ok()) return;
+  const startX = m.tile * 4.6;
   morning.busX = startX;
+  cameraMode = 'arrival';
+  updateCamera();
   await say('c_bus');
   armStep('c_bus');
   const arrive = (reducedMotion() || state.calm || fast) ? 1 : 18;
@@ -1715,15 +1725,14 @@ async function playHome(ok) {
   morning.doorOpenBus = true;
   await sleep(fast ? 20 : 500);
   if (!(reducedMotion() || state.calm) && state.sound) audio.lullaby(true);
-  const driveTap = waitGuide('step-bus', 'The bus stopped. My turn', at('bus'), { hint: 'c_myturn' });
+  const driveTap = waitGuide('step-bus', 'The bus stopped. My turn', sign, { hint: 'c_myturn' });
   await say('c_myturn');
   armStep('c_myturn');
   await driveTap; if (!ok()) return;
   cameraMode = 'follow';
   const climber = actor('collins');
-  const base = at('bus');
   for (let i = 1; i <= 3; i++) {
-    const stand = { x: base.x - 6, y: base.y - i * 26 };
+    const stand = { x: sign.x + 8, y: sign.y + i * 10 };
     if (climber) {
       const x0 = climber.wx;
       const y0 = climber.wy;
@@ -2142,72 +2151,191 @@ function setLevel(key, value) {
   applyLook();
 }
 
+const roomArt = {};
+function loadRoomArt() {
+  for (const name of ['bed', 'rug', 'table', 'doormat', 'backpack_hook']) {
+    const img = new Image();
+    img.src = 'assets/art/world/interior/' + name + '.webp';
+    roomArt[name] = img;
+  }
+}
+loadRoomArt();
+
+function blitArt(img, x, y, w, h) {
+  if (!img || !img.complete || !img.naturalWidth) return;
+  ctx.drawImage(img, x - w / 2, y - h, w, h);
+}
+
 function roomLayout() {
   const w = stage.clientWidth || 390;
   const h = stage.clientHeight || 800;
-  const top = 86;
-  const bot = h - 128;
-  const mid = top + (bot - top) * 0.58;
+  const short = h < 520;
+  const top = 6;
+  const bot = short ? 96 : Math.min(156, Math.max(118, h * 0.16));
+  const packW = Math.min(short ? 110 : 160, w * 0.24);
+  const bedW = Math.min(w * (short ? 0.38 : 0.7), (h - top - bot) * (short ? 0.78 : 0.58));
+  const bedH = bedW * (318 / 332);
+  const bed = {
+    x: short ? w * 0.28 : w * 0.34,
+    y: h - bot - (short ? 6 : 10),
+  };
+  const floorTop = Math.max(top + (short ? 70 : 120), bed.y - bedH - (short ? 8 : 18));
+  const wallH = floorTop - top;
+  const floorH = h - bot - floorTop;
+  const wake = { x: bed.x - bedW * 0.12, y: bed.y - bedH * 0.48 };
+  const sit = { x: bed.x - bedW * 0.06, y: bed.y - bedH * 0.22 };
+  const stretch = { x: sit.x, y: sit.y - bedH * 0.16 };
+  const rugW = Math.min(w * 0.92, bedW * 1.55);
+  const rug = { x: bed.x + bedW * 0.16, y: Math.min(h - bot + 6, bed.y + rugW * 0.02) };
+  const winW = Math.min(short ? w * 0.22 : w * 0.36, Math.max(120, wallH * 0.9));
+  const window = {
+    x: Math.min(w * (short ? 0.55 : 0.46), w - packW - 48),
+    y: top + wallH * 0.62,
+    w: winW,
+    h: Math.max(short ? 64 : 140, Math.min(wallH * 0.78, short ? 100 : wallH - 16)),
+  };
+  const hook = {
+    x: Math.min(w - packW * 0.55, window.x + winW * 0.85),
+    y: 84 + packW,
+    w: packW,
+  };
+  const doorW = Math.min(short ? 84 : 120, w * 0.2);
+  const door = {
+    x: Math.min(w - doorW * 0.62, w * (short ? 0.88 : 0.84)),
+    y: Math.min(h - bot - 4, bed.y - bedH * 0.15),
+    w: doorW,
+  };
+  const tableW = Math.min(w * 0.32, doorW * 1.7, short ? 130 : 220);
+  const table = {
+    x: Math.max(bed.x + bedW * 0.55, door.x - tableW * 0.15),
+    y: Math.min(h - bot - 2, door.y + 6),
+  };
   return {
-    bed: { x: Math.max(110, w * 0.34), y: mid },
-    pack: { x: Math.min(w - 108, Math.max(200, w * 0.68)), y: mid + 8 },
-    door: { x: w * 0.5, y: top + 28 },
+    top, bot, wallH, floorTop, floorH, w, h,
+    window, rug, rugW, bed, bedW, bedH, table, tableW, hook, door, wake, sit, stretch,
   };
 }
 
 function drawBedroom(ctx, w, h) {
   const calm = reducedMotion() || state.calm;
   const lay = roomLayout();
-  ctx.fillStyle = '#f3e2c4';
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#e7c99a';
-  ctx.fillRect(0, 0, w, 74);
-  ctx.fillStyle = '#d7a56a';
-  ctx.fillRect(0, h - 118, w, 118);
-  ctx.fillStyle = '#c9845a';
-  ctx.fillRect(lay.bed.x - 78, lay.bed.y - 36, 156, 18);
-  ctx.fillStyle = '#fff8ee';
-  ctx.fillRect(lay.bed.x - 70, lay.bed.y - 18, 140, 56);
-  ctx.strokeStyle = '#241433';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(lay.bed.x - 70, lay.bed.y - 18, 140, 56);
-  ctx.fillStyle = '#f7d7ea';
-  ctx.fillRect(lay.bed.x - 62, lay.bed.y + 8, 124, 26);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(lay.bed.x - 48, lay.bed.y - 8, 36, 22);
+  ctx.fillStyle = '#f6d7a8';
+  ctx.fillRect(0, lay.floorTop, w, h - lay.floorTop);
+  ctx.fillStyle = '#f3e6cf';
+  ctx.fillRect(0, 0, w, lay.floorTop);
+  ctx.fillStyle = '#e7d3b0';
+  ctx.fillRect(0, lay.floorTop - 10, w, 14);
+  const win = lay.window;
+  const ww = win.w;
+  const wh = win.h;
+  ctx.fillStyle = 'rgba(255, 214, 120, .45)';
+  ctx.beginPath();
+  ctx.ellipse(win.x, lay.floorTop + 8, ww * 0.9, 28, 0, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#9fd4f2';
+  ctx.fillRect(win.x - ww / 2, win.y - wh / 2, ww, wh);
+  ctx.fillStyle = '#fff6c8';
+  ctx.fillRect(win.x - ww / 2, win.y - wh / 2, ww, wh * 0.45);
+  ctx.strokeStyle = '#8a5a3c';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(win.x - ww / 2, win.y - wh / 2, ww, wh);
+  ctx.beginPath();
+  ctx.moveTo(win.x, win.y - wh / 2);
+  ctx.lineTo(win.x, win.y + wh / 2);
+  ctx.moveTo(win.x - ww / 2, win.y);
+  ctx.lineTo(win.x + ww / 2, win.y);
+  ctx.stroke();
+  const rugW = lay.rugW;
+  blitArt(roomArt.rug, lay.rug.x, lay.rug.y + rugW * 0.16, rugW, rugW * 0.55);
+  const bedW = lay.bedW;
+  const bedH = lay.bedH;
+  blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
+  const tableW = lay.tableW;
+  blitArt(roomArt.table, lay.table.x, lay.table.y, tableW, tableW * (200 / 220));
   const me = actor('collins');
   if (me) {
+    const lying = me.pose === 'bed';
     const spot = morning.spot || lay.bed;
-    drawCharacter(ctx, 'collins', spot.x, spot.y, 92, {
-      mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: 64,
-      pose: me.pose || '',
-      pack: wearingPack || !!(morning && morning.pack),
-      packAmt: me.packAmt == null ? 1 : me.packAmt,
-    });
+    if (lying) {
+      ctx.save();
+      ctx.translate(lay.bed.x - bedW * 0.1, lay.bed.y - bedH * 0.38);
+      ctx.rotate(-0.65);
+      const lieTile = Math.max(48, Math.min(bedW * 0.16, 88));
+      drawCharacter(ctx, 'collins', 0, 0, lieTile * 1.4, {
+        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: lieTile, pose: '',
+      });
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(lay.bed.x - bedW * 0.5, lay.bed.y - bedH * 0.28, bedW, bedH * 0.46);
+      ctx.clip();
+      blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
+      ctx.restore();
+    } else if (me.pose === 'wave') {
+      const tile = Math.max(52, Math.min(bedW * 0.2, 110));
+      const drawn = tile * 1.4;
+      drawCharacter(ctx, 'collins', spot.x, spot.y, drawn, {
+        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: tile, pose: '',
+      });
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(lay.bed.x - bedW * 0.52, spot.y - drawn * 0.34, bedW * 1.05, bedH);
+      ctx.clip();
+      blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
+      ctx.restore();
+      ctx.strokeStyle = '#c47a5a';
+      ctx.lineWidth = Math.max(6, drawn * 0.07);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(spot.x - drawn * 0.16, spot.y - drawn * 0.55);
+      ctx.quadraticCurveTo(spot.x - drawn * 0.42, spot.y - drawn * 0.95, spot.x - drawn * 0.04, spot.y - drawn * 1.02);
+      ctx.moveTo(spot.x + drawn * 0.16, spot.y - drawn * 0.55);
+      ctx.quadraticCurveTo(spot.x + drawn * 0.42, spot.y - drawn * 0.95, spot.x + drawn * 0.04, spot.y - drawn * 1.02);
+      ctx.stroke();
+    } else {
+      drawCharacter(ctx, 'collins', spot.x, spot.y, Math.max(84, bedW * 0.36), {
+        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: 68,
+        pose: '',
+        pack: wearingPack || !!(morning && morning.pack),
+        packAmt: me.packAmt == null ? 1 : me.packAmt,
+      });
+    }
   }
-  if (!wearingPack) drawLoosePack(ctx, lay.pack.x, lay.pack.y, 78);
+  if (!wearingPack) {
+    const hw = lay.hook.w;
+    blitArt(roomArt.backpack_hook, lay.hook.x, lay.hook.y, hw, hw * 1.15);
+  }
   const open = morning.doorAmt || 0;
+  const doorW = lay.door.w;
+  const doorH = doorW * 1.55;
   const dx = lay.door.x;
   const dy = lay.door.y;
-  ctx.fillStyle = '#fff6e4';
-  ctx.fillRect(dx - 26, dy, 52, 84);
-  ctx.fillStyle = '#f0c14a';
+  ctx.fillStyle = '#c9845a';
+  ctx.fillRect(dx - doorW * 0.62, dy - 8, doorW * 1.24, 16);
+  ctx.fillStyle = '#fff8ee';
+  ctx.fillRect(dx - doorW / 2, dy - doorH + 8, doorW, doorH);
+  ctx.fillStyle = '#3aa0d8';
+  const leaf = Math.max(12, doorW * (1 - open * 0.84));
+  ctx.fillRect(dx - doorW / 2 + open * doorW * 0.55, dy - doorH + 14, leaf, doorH - 18);
+  ctx.strokeStyle = '#8a5a3c';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(dx - doorW / 2, dy - doorH + 8, doorW, doorH);
   ctx.strokeStyle = '#241433';
-  ctx.lineWidth = 3;
-  const dw = Math.max(10, 44 * (1 - open * 0.82));
-  ctx.fillRect(dx - 22 + open * 28, dy + 4, dw, 76);
-  ctx.strokeRect(dx - 22 + open * 28, dy + 4, dw, 76);
-  ctx.strokeRect(dx - 26, dy, 52, 84);
-  ctx.fillStyle = '#6a4a32';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(dx - 22 + open * 28 + dw - 8, dy + 44, 4, 0, 7);
+  ctx.arc(dx - doorW / 2 + open * doorW * 0.55 + leaf * 0.5, dy - doorH * 0.62, doorW * 0.12, 0, 7);
+  ctx.stroke();
+  ctx.fillStyle = '#ffcf3f';
+  ctx.beginPath();
+  ctx.arc(dx - doorW / 2 + leaf - 8, dy - doorH * 0.42, 4, 0, 7);
   ctx.fill();
+  blitArt(roomArt.doormat, dx, dy + 8, doorW * 0.9, doorW * 0.42);
   const g = morning.guide;
   if (g && g.screen) {
     ctx.strokeStyle = '#ffcf3f';
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.arc(g.x, g.y - 28, 42, 0, Math.PI * 2);
+    ctx.arc(g.x, g.y - 24, 40, 0, Math.PI * 2);
     ctx.stroke();
   }
 }

@@ -982,6 +982,7 @@ function drawMapProp(ctx, prop, m, t, calm, area, flags) {
     return;
   }
   const name = prop.name === 'tree' ? 'tree_round' : prop.name === 'fence' ? 'fence_straight' : prop.name === 'flowers' ? 'flower_bed' : prop.name;
+  if (name === 'car' && flags && typeof flags.busX === 'number') return;
   if (name === 'bus_wall_windows') drawBusGlass(ctx, m, t, calm);
   if (drawKit(ctx, name, x, y, m.tile, area, { flip: !!prop.flip })) {
     if (prop.glow || propGlows(prop, m, flags)) {
@@ -1876,12 +1877,19 @@ export function drawWorld(ctx, spec) {
     props.push({
       sort: y + 8,
       draw: (c) => {
-        const footX = (stop.c + 0.5) * m.tile + (flags.busX || 0);
-        const footY = (stop.r + 1.45) * m.tile;
+        const footX = (stop.c + 0.5) * m.tile + (flags.busX || 0) - m.tile * 3.75;
+        const footY = (stop.r + 2.9) * m.tile;
         if (!drawKit(c, 'school_bus', footX, footY, m.tile, 'home')) drawBusBody(c, x, y, w, h, t, calm, !!flags.doorOpenBus);
         else if (flags.doorOpenBus) {
-          c.fillStyle = '#5c4632';
-          c.fillRect(footX + m.tile * 0.85, footY - m.tile * 1.45, m.tile * 0.42, m.tile * 0.95);
+          const dw = m.tile * 0.38;
+          const dh = m.tile * 0.95;
+          const dx = footX + m.tile * 1.4 - dw / 2;
+          const dy = footY - m.tile * 1.0 - dh / 2;
+          c.fillStyle = '#3a2a22';
+          c.fillRect(dx, dy, dw, dh);
+          c.strokeStyle = '#f0c14a';
+          c.lineWidth = 3;
+          c.strokeRect(dx, dy, dw, dh);
         }
       },
     });
