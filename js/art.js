@@ -365,40 +365,48 @@ export function drawLoosePack(ctx, x, y, size) {
   ctx.restore();
 }
 
+let schoolPackImg = null;
+export function setSchoolPackImage(img) {
+  schoolPackImg = img || null;
+}
+
 function drawSchoolPack(ctx, dw, dh, s, amt) {
   const scale = Math.max(0.15, amt);
-  const bw = Math.max(36, dw * 0.5) * scale;
-  const bh = Math.max(42, dh * 0.38) * scale;
-  const bx = -bw * 0.15;
-  const by = -dh * 0.72;
+  const bw = Math.max(28, dw * 0.52) * scale;
+  const bh = bw * (142 / 104);
+  const bx = -bw * 0.42;
+  const by = -dh * 0.82;
+  const img = schoolPackImg;
+  if (img && img.complete && img.naturalWidth) {
+    ctx.drawImage(img, 6, 34, 104, 142, bx, by, bw, bh);
+    return;
+  }
   ctx.save();
-  ctx.strokeStyle = '#1d4eae';
+  ctx.strokeStyle = '#7a4ea8';
   ctx.lineWidth = Math.max(5, s * 0.05);
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(bx + bw * 0.2, by + 6);
-  ctx.lineTo(-dw * 0.28, by + bh * 0.72);
+  ctx.lineTo(-dw * 0.28, by + bh * 0.55);
   ctx.moveTo(bx + bw * 0.8, by + 6);
-  ctx.lineTo(dw * 0.28, by + bh * 0.72);
+  ctx.lineTo(dw * 0.28, by + bh * 0.55);
   ctx.stroke();
-  ctx.fillStyle = '#2f62d6';
+  ctx.fillStyle = '#b07ad4';
   ctx.strokeStyle = '#241433';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(bx, by, bw, bh, 8);
+  ctx.roundRect(bx, by, bw, bh, 10);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#244eab';
+  ctx.fillStyle = '#f3a0c0';
   ctx.beginPath();
-  ctx.roundRect(bx + 2, by, bw - 4, bh * 0.38, 6);
+  ctx.roundRect(bx + bw * 0.12, by + bh * 0.42, bw * 0.76, bh * 0.36, 8);
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = '#d7e4ff';
-  ctx.strokeRect(bx + bw * 0.18, by + bh * 0.5, bw * 0.64, bh * 0.28);
   ctx.fillStyle = '#ffcf3f';
-  ctx.fillRect(bx + bw * 0.38, by + bh * 0.3, bw * 0.24, bh * 0.14);
-  ctx.strokeStyle = '#241433';
-  ctx.strokeRect(bx + bw * 0.38, by + bh * 0.3, bw * 0.24, bh * 0.14);
+  ctx.beginPath();
+  ctx.arc(bx + bw * 0.5, by + bh * 0.58, Math.max(3, bw * 0.08), 0, 7);
+  ctx.fill();
   ctx.restore();
 }
 

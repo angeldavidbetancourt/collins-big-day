@@ -3,7 +3,7 @@ import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
 import { boxesOverlap, layoutCast, occlusionList, placeFinds, placeProps, rectInside, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
-import { butterfly, busCowSpot, drawBackground, drawCharacter, drawLoosePack, drawProp, drawWorldFind, nightMoonSpot, setSprite } from './art.js';
+import { butterfly, busCowSpot, drawBackground, drawCharacter, drawLoosePack, drawProp, drawWorldFind, nightMoonSpot, setSchoolPackImage, setSprite } from './art.js';
 import {
   critterSpots, drawSwimPool, drawWorld, feetBlocked, findPath, followCam, hasWorld, marker, metricsFor,
   planParty, propSpots, screenToWorld, slide,
@@ -2160,6 +2160,7 @@ function loadRoomArt() {
   }
 }
 loadRoomArt();
+setSchoolPackImage(roomArt.backpack_hook);
 
 function blitArt(img, x, y, w, h) {
   if (!img || !img.complete || !img.naturalWidth) return;
@@ -2182,17 +2183,18 @@ function roomLayout() {
   const floorTop = Math.max(top + (short ? 70 : 120), bed.y - bedH - (short ? 8 : 18));
   const wallH = floorTop - top;
   const floorH = h - bot - floorTop;
-  const wake = { x: bed.x - bedW * 0.12, y: bed.y - bedH * 0.48 };
-  const sit = { x: bed.x - bedW * 0.06, y: bed.y - bedH * 0.22 };
-  const stretch = { x: sit.x, y: sit.y - bedH * 0.16 };
+  const wake = { x: bed.x - bedW * 0.02, y: bed.y - bedH * 0.52 };
+  const sit = { x: bed.x - bedW * 0.02, y: bed.y - bedH * 0.02 };
+  const stretch = { x: sit.x, y: sit.y - Math.min(120, bedH * 0.42) };
   const rugW = Math.min(w * 0.92, bedW * 1.55);
   const rug = { x: bed.x + bedW * 0.16, y: Math.min(h - bot + 6, bed.y + rugW * 0.02) };
-  const winW = Math.min(short ? w * 0.22 : w * 0.36, Math.max(120, wallH * 0.9));
+  const winW = Math.min(short ? w * 0.2 : w * 0.34, Math.max(110, wallH * 0.7));
+  const winH = Math.max(short ? 64 : 120, Math.min(wallH * 0.55, short ? 88 : wallH - 96));
   const window = {
-    x: Math.min(w * (short ? 0.55 : 0.46), w - packW - 48),
-    y: top + wallH * 0.62,
+    x: Math.min(w * (short ? 0.52 : 0.42), w - packW - 56),
+    y: top + (short ? 36 : 78) + winH / 2,
     w: winW,
-    h: Math.max(short ? 64 : 140, Math.min(wallH * 0.78, short ? 100 : wallH - 16)),
+    h: winH,
   };
   const hook = {
     x: Math.min(w - packW * 0.55, window.x + winW * 0.85),
@@ -2216,6 +2218,243 @@ function roomLayout() {
   };
 }
 
+function bedFrame(lay) {
+  const bedW = lay.bedW;
+  const bedH = lay.bedH;
+  const left = lay.bed.x - bedW / 2;
+  const top = lay.bed.y + bedH * 0.08 - bedH;
+  return {
+    left,
+    top,
+    pillow: { x: left + bedW * 0.3, y: top + bedH * 0.36 },
+  };
+}
+
+function coverBedBunny(ctx, lay) {
+  const img = roomArt.bed;
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const bedW = lay.bedW;
+  const bedH = lay.bedH;
+  const frame = bedFrame(lay);
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(frame.left + bedW * 0.56, frame.top + bedH * 0.34, bedW * 0.14, bedH * 0.13, 0.15, 0, 7);
+  ctx.clip();
+  ctx.drawImage(img, 150, 165, 90, 45, frame.left + bedW * 0.42, frame.top + bedH * 0.2, bedW * 0.28, bedH * 0.26);
+  ctx.restore();
+}
+
+function drawSmallBunny(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#f4efe6';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = Math.max(2, s * 0.045);
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.18, -s * 0.42, s * 0.1, s * 0.2, -0.25, 0, 7);
+  ctx.ellipse(s * 0.18, -s * 0.42, s * 0.1, s * 0.2, 0.25, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f6c3d2';
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.18, -s * 0.4, s * 0.04, s * 0.1, -0.25, 0, 7);
+  ctx.ellipse(s * 0.18, -s * 0.4, s * 0.04, s * 0.1, 0.25, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#f4efe6';
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.05, s * 0.26, s * 0.24, 0, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#241433';
+  ctx.beginPath();
+  ctx.arc(-s * 0.08, -s * 0.02, Math.max(1.5, s * 0.035), 0, 7);
+  ctx.arc(s * 0.08, -s * 0.02, Math.max(1.5, s * 0.035), 0, 7);
+  ctx.fill();
+  ctx.restore();
+}
+
+function roundBox(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function drawRoomWindow(ctx, lay) {
+  const win = lay.window;
+  const ww = win.w;
+  const wh = win.h;
+  const x = win.x - ww / 2;
+  const y = win.y - wh / 2;
+  ctx.fillStyle = 'rgba(255, 214, 120, .42)';
+  ctx.beginPath();
+  ctx.ellipse(win.x, lay.floorTop + 10, ww * 0.85, Math.max(18, wh * 0.16), 0, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#c9845a';
+  roundBox(ctx, x - 8, y - 8, ww + 16, wh + 22, 16);
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  const grd = ctx.createLinearGradient(x, y, x, y + wh);
+  grd.addColorStop(0, '#fff1b8');
+  grd.addColorStop(0.45, '#c5e6f8');
+  grd.addColorStop(1, '#8ec8ee');
+  ctx.fillStyle = grd;
+  roundBox(ctx, x, y, ww, wh, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(win.x, y + 4);
+  ctx.lineTo(win.x, y + wh - 4);
+  ctx.moveTo(x + 4, win.y);
+  ctx.lineTo(x + ww - 4, win.y);
+  ctx.stroke();
+  ctx.fillStyle = '#fff6ea';
+  ctx.strokeStyle = '#e7c2b0';
+  ctx.lineWidth = 2;
+  const curtain = (side) => {
+    const cx = side < 0 ? x - 2 : x + ww + 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, y - 4);
+    ctx.quadraticCurveTo(cx + side * ww * 0.22, y + wh * 0.2, cx + side * ww * 0.08, y + wh * 0.92);
+    ctx.quadraticCurveTo(cx + side * ww * 0.02, y + wh * 0.4, cx, y - 4);
+    ctx.fill();
+    ctx.stroke();
+  };
+  curtain(-1);
+  curtain(1);
+  ctx.fillStyle = '#e7b08a';
+  ctx.fillRect(x - 6, y + wh - 2, ww + 12, 10);
+  ctx.strokeStyle = '#8a4e28';
+  ctx.strokeRect(x - 6, y + wh - 2, ww + 12, 10);
+}
+
+function drawTinyBear(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#c4844a';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = Math.max(1.5, s * 0.06);
+  ctx.beginPath();
+  ctx.arc(-s * 0.22, -s * 0.18, s * 0.16, 0, 7);
+  ctx.arc(s * 0.22, -s * 0.18, s * 0.16, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, s * 0.08, s * 0.28, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f3d2b0';
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.14, s * 0.12, s * 0.1, 0, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#241433';
+  ctx.beginPath();
+  ctx.arc(-s * 0.08, s * 0.02, Math.max(1.2, s * 0.035), 0, 7);
+  ctx.arc(s * 0.08, s * 0.02, Math.max(1.2, s * 0.035), 0, 7);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRoomPicture(ctx, px, py, pic) {
+  ctx.fillStyle = '#c9845a';
+  roundBox(ctx, px - pic / 2, py - pic * 0.42, pic, pic * 0.84, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#fff8ee';
+  roundBox(ctx, px - pic * 0.38, py - pic * 0.3, pic * 0.76, pic * 0.6, 4);
+  ctx.fill();
+  drawTinyBear(ctx, px, py + pic * 0.02, pic * 0.32);
+}
+
+function drawRoomKeepsakes(ctx, lay) {
+  const winTop = lay.window.y - lay.window.h / 2;
+  const winLeft = lay.window.x - lay.window.w / 2;
+  const pic = Math.max(42, Math.min(68, lay.w * 0.13));
+  let px = Math.max(pic * 0.6 + 6, Math.min(lay.w * 0.16, winLeft - pic * 0.65));
+  let py = Math.max(lay.top + pic * 0.5, Math.min(winTop - pic * 0.2, lay.top + 48));
+  if (px + pic / 2 > winLeft - 4 || py + pic * 0.42 > winTop - 2) {
+    if (winTop - lay.top < 52) return;
+    px = Math.min(lay.window.x, winLeft - pic * 0.2);
+    py = lay.top + (winTop - lay.top) * 0.5;
+    if (py + pic * 0.45 > winTop) return;
+  }
+  drawRoomPicture(ctx, px, py, pic);
+  const shelfW = Math.min(78, lay.w * 0.16);
+  const sx = px + pic * 0.55 + 8;
+  const sy = py + pic * 0.05;
+  const under = lay.window.y + lay.window.h / 2 + 18;
+  if (under + 20 < lay.floorTop) {
+    const ux = Math.max(16, lay.window.x - lay.window.w * 0.35);
+    ctx.fillStyle = '#c9845a';
+    roundBox(ctx, ux, under, shelfW, 8, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#8a4e28';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawTinyBear(ctx, ux + shelfW * 0.5, under - 4, shelfW * 0.34);
+  }
+}
+
+function drawRoomDoor(ctx, lay) {
+  const open = (morning && morning.doorAmt) || 0;
+  const doorW = lay.door.w;
+  const doorH = doorW * 1.7;
+  const dx = lay.door.x;
+  const dy = lay.door.y;
+  const x = dx - doorW / 2;
+  const y = dy - doorH;
+  ctx.fillStyle = '#c9845a';
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y + doorH * 0.42);
+  ctx.arc(dx, y + doorH * 0.42, doorW * 0.62, Math.PI, 0);
+  ctx.lineTo(x + doorW + 10, y + doorH + 6);
+  ctx.lineTo(x - 10, y + doorH + 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  const leaf = Math.max(doorW * 0.22, doorW * (1 - open * 0.78));
+  const lx = x + open * doorW * 0.55;
+  ctx.fillStyle = '#3d8f98';
+  ctx.beginPath();
+  ctx.moveTo(lx, y + doorH * 0.46);
+  ctx.arc(lx + leaf / 2, y + doorH * 0.46, leaf / 2, Math.PI, 0);
+  ctx.lineTo(lx + leaf, y + doorH);
+  ctx.lineTo(lx, y + doorH);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.strokeStyle = '#7ec8d0';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(lx + leaf * 0.5, y + doorH * 0.34, doorW * 0.1, 0, 7);
+  ctx.moveTo(lx + leaf * 0.5 - doorW * 0.1, y + doorH * 0.34);
+  ctx.lineTo(lx + leaf * 0.5 + doorW * 0.1, y + doorH * 0.34);
+  ctx.moveTo(lx + leaf * 0.5, y + doorH * 0.34 - doorW * 0.1);
+  ctx.lineTo(lx + leaf * 0.5, y + doorH * 0.34 + doorW * 0.1);
+  ctx.stroke();
+  ctx.fillStyle = '#e2b04a';
+  ctx.beginPath();
+  ctx.arc(lx + leaf - doorW * 0.12, y + doorH * 0.62, Math.max(3, doorW * 0.06), 0, 7);
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  blitArt(roomArt.doormat, dx, dy + 6, doorW * 0.95, doorW * 0.42);
+}
+
 function drawBedroom(ctx, w, h) {
   const calm = reducedMotion() || state.calm;
   const lay = roomLayout();
@@ -2225,31 +2464,15 @@ function drawBedroom(ctx, w, h) {
   ctx.fillRect(0, 0, w, lay.floorTop);
   ctx.fillStyle = '#e7d3b0';
   ctx.fillRect(0, lay.floorTop - 10, w, 14);
-  const win = lay.window;
-  const ww = win.w;
-  const wh = win.h;
-  ctx.fillStyle = 'rgba(255, 214, 120, .45)';
-  ctx.beginPath();
-  ctx.ellipse(win.x, lay.floorTop + 8, ww * 0.9, 28, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = '#9fd4f2';
-  ctx.fillRect(win.x - ww / 2, win.y - wh / 2, ww, wh);
-  ctx.fillStyle = '#fff6c8';
-  ctx.fillRect(win.x - ww / 2, win.y - wh / 2, ww, wh * 0.45);
-  ctx.strokeStyle = '#8a5a3c';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(win.x - ww / 2, win.y - wh / 2, ww, wh);
-  ctx.beginPath();
-  ctx.moveTo(win.x, win.y - wh / 2);
-  ctx.lineTo(win.x, win.y + wh / 2);
-  ctx.moveTo(win.x - ww / 2, win.y);
-  ctx.lineTo(win.x + ww / 2, win.y);
-  ctx.stroke();
+  drawRoomWindow(ctx, lay);
+  drawRoomKeepsakes(ctx, lay);
   const rugW = lay.rugW;
   blitArt(roomArt.rug, lay.rug.x, lay.rug.y + rugW * 0.16, rugW, rugW * 0.55);
   const bedW = lay.bedW;
   const bedH = lay.bedH;
   blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
+  coverBedBunny(ctx, lay);
+  const frame = bedFrame(lay);
   const tableW = lay.tableW;
   blitArt(roomArt.table, lay.table.x, lay.table.y, tableW, tableW * (200 / 220));
   const me = actor('collins');
@@ -2257,32 +2480,27 @@ function drawBedroom(ctx, w, h) {
     const lying = me.pose === 'bed';
     const spot = morning.spot || lay.bed;
     if (lying) {
+      const drawn = Math.min(bedW * 0.5, bedH * 0.58);
+      const head = { x: frame.left + bedW * 0.4, y: frame.top + bedH * 0.28 };
       ctx.save();
-      ctx.translate(lay.bed.x - bedW * 0.1, lay.bed.y - bedH * 0.38);
-      ctx.rotate(-0.65);
-      const lieTile = Math.max(48, Math.min(bedW * 0.16, 88));
-      drawCharacter(ctx, 'collins', 0, 0, lieTile * 1.4, {
-        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: lieTile, pose: '',
+      ctx.translate(head.x, head.y);
+      ctx.rotate(-0.7);
+      drawCharacter(ctx, 'collins', 0, drawn, drawn, {
+        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: drawn / 1.4, pose: '',
       });
       ctx.restore();
       ctx.save();
       ctx.beginPath();
-      ctx.rect(lay.bed.x - bedW * 0.5, lay.bed.y - bedH * 0.28, bedW, bedH * 0.46);
+      ctx.rect(frame.left + bedW * 0.58, frame.top + bedH * 0.5, bedW * 0.36, bedH * 0.26);
       ctx.clip();
       blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
       ctx.restore();
     } else if (me.pose === 'wave') {
-      const tile = Math.max(52, Math.min(bedW * 0.2, 110));
+      const tile = Math.max(64, Math.min(bedW * 0.28, 130));
       const drawn = tile * 1.4;
       drawCharacter(ctx, 'collins', spot.x, spot.y, drawn, {
         mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: tile, pose: '',
       });
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(lay.bed.x - bedW * 0.52, spot.y - drawn * 0.34, bedW * 1.05, bedH);
-      ctx.clip();
-      blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
-      ctx.restore();
       ctx.strokeStyle = '#c47a5a';
       ctx.lineWidth = Math.max(6, drawn * 0.07);
       ctx.lineCap = 'round';
@@ -2301,35 +2519,12 @@ function drawBedroom(ctx, w, h) {
       });
     }
   }
+  drawSmallBunny(ctx, frame.left + bedW * 0.8, frame.top + bedH * 0.62, Math.max(20, bedW * 0.1));
   if (!wearingPack) {
     const hw = lay.hook.w;
     blitArt(roomArt.backpack_hook, lay.hook.x, lay.hook.y, hw, hw * 1.15);
   }
-  const open = morning.doorAmt || 0;
-  const doorW = lay.door.w;
-  const doorH = doorW * 1.55;
-  const dx = lay.door.x;
-  const dy = lay.door.y;
-  ctx.fillStyle = '#c9845a';
-  ctx.fillRect(dx - doorW * 0.62, dy - 8, doorW * 1.24, 16);
-  ctx.fillStyle = '#fff8ee';
-  ctx.fillRect(dx - doorW / 2, dy - doorH + 8, doorW, doorH);
-  ctx.fillStyle = '#3aa0d8';
-  const leaf = Math.max(12, doorW * (1 - open * 0.84));
-  ctx.fillRect(dx - doorW / 2 + open * doorW * 0.55, dy - doorH + 14, leaf, doorH - 18);
-  ctx.strokeStyle = '#8a5a3c';
-  ctx.lineWidth = 5;
-  ctx.strokeRect(dx - doorW / 2, dy - doorH + 8, doorW, doorH);
-  ctx.strokeStyle = '#241433';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(dx - doorW / 2 + open * doorW * 0.55 + leaf * 0.5, dy - doorH * 0.62, doorW * 0.12, 0, 7);
-  ctx.stroke();
-  ctx.fillStyle = '#ffcf3f';
-  ctx.beginPath();
-  ctx.arc(dx - doorW / 2 + leaf - 8, dy - doorH * 0.42, 4, 0, 7);
-  ctx.fill();
-  blitArt(roomArt.doormat, dx, dy + 8, doorW * 0.9, doorW * 0.42);
+  drawRoomDoor(ctx, lay);
   const g = morning.guide;
   if (g && g.screen) {
     ctx.strokeStyle = '#ffcf3f';
