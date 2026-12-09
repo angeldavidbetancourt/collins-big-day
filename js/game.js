@@ -3,7 +3,7 @@ import { countSlots, packCount, recordAnswer, rung } from './difficulty.js';
 import { boxesOverlap, layoutCast, occlusionList, placeFinds, placeProps, rectInside, torsoPoint } from './layout.js';
 import { loadState, resetState, saveState } from './state.js';
 import * as audio from './audio.js';
-import { butterfly, busCowSpot, drawBackground, drawCharacter, drawProp, drawWorldFind, nightMoonSpot, setSprite } from './art.js';
+import { butterfly, busCowSpot, drawBackground, drawCharacter, drawLoosePack, drawProp, drawPropPicture, drawWorldFind, nightMoonSpot, setSchoolPackImage, setSprite } from './art.js';
 import {
   critterSpots, drawSwimPool, drawWorld, feetBlocked, findPath, followCam, hasWorld, marker, metricsFor,
   planParty, propSpots, screenToWorld, slide,
@@ -69,10 +69,10 @@ const NAMES = {
   lion: 'Lion', driver: 'Bus driver', mia: 'Mia', sam: 'Sam', jo: 'Jo', rio: 'Rio', teacher: 'Teacher', mermaid: 'Mermaid',
 };
 const ADD = [
-  { q: 'e_math', say: 'c_two', sum: 2 },
-  { q: 'e_math2', say: 'c_three', sum: 3 },
-  { q: 'add_32', say: 'c_five', sum: 5 },
-  { q: 'add_43', say: 'c_seven', sum: 7 },
+  { q: 'e_sum_2', say: 'c_two', sum: 2 },
+  { q: 'e_sum_3', say: 'c_three', sum: 3 },
+  { q: 'e_sum_32', say: 'c_five', sum: 5 },
+  { q: 'e_sum_43', say: 'c_seven', sum: 7 },
 ];
 
 let state = loadState();
@@ -81,11 +81,15 @@ let mode = 'title';
 let actors = [];
 const away = new Set();
 let morning = null;
+let wearingPack = false;
 let guideSpot = null;
+let extraGoals = [];
+let seatShift = false;
 let worldOn = false;
 let cameraMode = 'fit';
 const cam = { x: 0, y: 0 };
 let route = [];
+let walkLocked = false;
 let fromOpening = false;
 let props = [];
 let finds = [];
@@ -127,6 +131,9 @@ function clearWaits() {
 async function say(id, speaker) {
   await waitIfPaused();
   caption.textContent = lineText(id);
+  const log = (window.__lineLog = window.__lineLog || []);
+  log.push(id);
+  if (log.length > 80) log.shift();
   if (SCRIPTS.some((s) => s.id === id) && !state.heard.includes(id)) {
     state.heard.push(id);
     save();
@@ -138,6 +145,36 @@ function setDemo(fn) {
   currentDemo = fn || null;
   const b = $('btn-activity-show');
   if (b) b.hidden = !currentDemo;
+}
+
+function armStep(id) {
+  setDemo(async () => {
+    await say(id);
+    const g = currentGuide();
+    if (g) {
+      g.hand = true;
+      g.trail = true;
+    }
+  });
+}
+
+function motionMs() {
+  return (reducedMotion() || state.calm || fast) ? 0 : 600;
+}
+
+async function showChange(apply) {
+  const ms = motionMs();
+  if (!ms) { apply(1); return; }
+  const t0 = performance.now();
+  await new Promise((resolve) => {
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - t0) / ms);
+      apply(p);
+      if (p < 1) requestAnimationFrame(tick);
+      else resolve();
+    };
+    tick();
+  });
 }
 
 function openMore(on) {
@@ -246,7 +283,12 @@ function scenicSlots(count, lay, w, h) {
 function worldFlags() {
   return {
     doorOpen: area !== 'home' || !morning || !!morning.doorOpen,
+    doorAmt: morning ? morning.doorAmt || 0 : 0,
     doorOpenBus: !!(morning && morning.doorOpenBus),
+    guide: (() => {
+      const g = (morning && morning.guide) || guideSpot;
+      return g ? { x: g.x, y: g.y } : null;
+    })(),
     carX: morning ? morning.carX : null,
     busX: morning ? morning.busX : null,
     puppy: area === 'meadow' && away.has('rio'),
@@ -271,14 +313,88 @@ function rememberParks() {
   }
 }
 
+let frameMoon = false;
+let gift = null;
+
+function clampCam(x, y, m) {
+  const minX = m.mapW <= m.vw ? (m.mapW - m.vw) / 2 : 0;
+  const maxX = m.mapW <= m.vw ? minX : m.mapW - m.vw;
+  const minY = m.mapH <= m.vh ? (m.mapH - m.vh) / 2 : 0;
+  const maxY = m.mapH <= m.vh ? minY : m.mapH - m.vh;
+  return {
+    x: Math.max(minX, Math.min(maxX, x)),
+    y: Math.max(minY, Math.min(maxY, y)),
+  };
+}
+
+const MOON_ZOOM = 0.72;
+
+function moonZoomOn(m) {
+  return frameMoon && m.vh < 520;
+}
+
+function choiceLiftOn() {
+  return worldMetrics().vh < 520 && choices && choices.childElementCount > 0 && !frameMoon;
+}
+
+function worldToScreen(wx, wy) {
+  const m = worldMetrics();
+  let sx = wx - cam.x;
+  let sy = wy - cam.y;
+  if (moonZoomOn(m)) {
+    const ox = m.vw * 0.5;
+    const oy = m.vh * 0.42;
+    sx = ox + (sx - ox) * MOON_ZOOM;
+    sy = oy + (sy - oy) * MOON_ZOOM;
+  }
+  if (choiceLiftOn()) sy -= 64;
+  return { x: sx, y: sy };
+}
+
+/** On a short landscape, shrink the view so Collins and the moon share the middle. */
+function moonFrame(a, g, m) {
+  const focusX = (a.wx + g.x) / 2;
+  const top = Math.min(g.y, a.wy - a.h);
+  const focusY = top * 0.78 + a.wy * 0.22;
+  return clampCam(focusX - m.vw * 0.5, focusY - m.vh * 0.4, m);
+}
+
+function fitCam(x, y, m) {
+  const minX = m.mapW <= m.vw ? (m.mapW - m.vw) / 2 : 0;
+  const maxX = m.mapW <= m.vw ? minX : m.mapW - m.vw;
+  const minY = m.mapH <= m.vh ? (m.mapH - m.vh) / 2 : 0;
+  const maxY = m.mapH <= m.vh ? minY : m.mapH - m.vh;
+  return {
+    x: Math.max(minX, Math.min(maxX, x - m.vw / 2)),
+    y: Math.max(minY, Math.min(maxY, y - m.vh / 2)),
+  };
+}
+
 function updateCamera() {
   if (!worldOn) return;
   const m = worldMetrics();
+  if (cameraMode === 'arrival') {
+    const stop = marker('home', 'bus');
+    if (stop) {
+      const footX = (stop.c + 0.5) * m.tile + ((morning && morning.busX) || 0) - m.tile * 3.75;
+      const cx = footX;
+      const cy = (stop.r + (m.vh < 520 ? 2.2 : 1.55)) * m.tile;
+      const next = fitCam(cx, cy, m);
+      cam.x = next.x;
+      cam.y = next.y;
+      return;
+    }
+  }
   if (cameraMode === 'follow') {
     const a = actor('collins');
     if (!a) return;
     const g = (morning && morning.guide) || guideSpot;
-    const next = followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look);
+    const stepsOpen = $('steps') && !$('steps').hidden;
+    const choiceOpen = choices && choices.childElementCount > 0;
+    const extra = m.vh < 520 ? (choiceOpen ? 72 : (stepsOpen ? 58 : 0)) : 0;
+    const next = frameMoon && m.vh < 520 && g
+      ? moonFrame(a, g, m)
+      : followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look, extra);
     const snap = reducedMotion() || state.calm || fast;
     if (snap) {
       cam.x = next.x;
@@ -312,17 +428,19 @@ function layoutWorld() {
     const p = plan.actors[i];
     return {
       id, kind,
-      wx: keep && old ? old.wx : p.wx,
-      wy: keep && old ? old.wy : p.wy,
+      wx: seatShift && id === 'unicorn' ? worldMetrics().tile * 6.15 : (keep && old ? old.wx : p.wx),
+      wy: seatShift && id === 'unicorn' ? worldMetrics().tile * 7.85 : (keep && old ? old.wy : p.wy),
       w: p.w, h: p.h,
       baseX: p.sx, baseY: p.sy, ox: 0, oy: 0,
       dir: old && old.dir ? old.dir : 1,
       facing: old && old.facing ? old.facing : (area === 'bus' && id === 'unicorn' ? 'right' : 'front'),
-      seated: area === 'bus' && (id === 'unicorn' || (old && old.seated)),
+      seated: area === 'bus' && (id === 'unicorn' || (old && old.seated) || (seatShift && id === 'unicorn')),
       step: 0,
       look: old && old.look ? old.look : { x: 0, y: 0 },
       mood: old ? old.mood : 'happy',
       glow: false,
+      hold: old ? old.hold : null,
+      holdN: old ? old.holdN || 0 : 0,
       away: away.has(id),
       park: old ? old.park : null,
     };
@@ -527,6 +645,26 @@ function placeHotspots() {
     hotspots.appendChild(b);
   }
   if ((morning && morning.guide) || guideSpot) syncGuide();
+  for (const s of extraGoals) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hot wait glow-next hand';
+    b.dataset.wait = '1';
+    b.dataset.hit = '';
+    b.dataset.hitId = s.id;
+    b.dataset.goal = '1';
+    b.setAttribute('aria-label', s.label);
+    const size = 72;
+    b.style.left = (s.x - cam.x - size / 2) + 'px';
+    b.style.top = (s.y - cam.y - size / 2) + 'px';
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      finishGuide();
+    });
+    hotspots.appendChild(b);
+  }
   if (decoyPoint) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -680,8 +818,9 @@ function syncGuide() {
   const size = 72;
   const sw = stage.clientWidth;
   const sh = stage.clientHeight;
-  const sx = g.x - cam.x;
-  const sy = g.y - cam.y;
+  const at = g.screen ? { x: g.x, y: g.y } : worldToScreen(g.x, g.y);
+  const sx = at.x;
+  const sy = at.y;
   const onScreen = sx > size && sy > size && sx < sw - size && sy < sh - size;
   let x = sx - size / 2;
   let y = sy - size / 2;
@@ -704,14 +843,21 @@ function syncGuide() {
   b.style.height = size + 'px';
 }
 
+function clearGuide() {
+  if (morning) morning.guide = null;
+  guideSpot = null;
+  extraGoals = [];
+  hotspots.querySelectorAll('.glow-next').forEach((b) => b.remove());
+}
+
 function finishGuide() {
   const g = currentGuide();
   if (!g) return;
   const done = g.resolve;
   if (morning) morning.guide = null;
   guideSpot = null;
-  const b = hotspots.querySelector('.glow-next');
-  if (b) b.remove();
+  extraGoals = [];
+  hotspots.querySelectorAll('.glow-next').forEach((b) => b.remove());
   done();
 }
 
@@ -721,6 +867,7 @@ function waitGuide(id, label, point, opt) {
       id, label, x: point.x, y: point.y,
       tapOnly: !!(opt && opt.tapOnly),
       hint: opt && opt.hint,
+      screen: !!(opt && opt.screen),
       since: performance.now(),
       hand: false,
       trail: false,
@@ -796,25 +943,32 @@ function clearDecoy() {
 }
 
 async function learnCount(ok, n, pointAt, hint, voice) {
+  cameraMode = 'follow';
   for (let i = 1; i <= n; i++) {
     if (ok && !ok()) return;
     showMark(String(i));
     await waitGuide('count-' + area + '-' + i, String(i), pointAt(i), { hint });
-    hideMark();
+    if (i === n && n > 1) await sleep(fast ? 40 : 1500);
     await say(voice === 'dolphin' ? 'dolphin_' + i : NUM_IDS[i]);
     if (voice === 'dolphin') await say('d_splash');
+    hideMark();
   }
-  await say('i_did_it');
+  await say(voice === 'dolphin' ? 'p_shells_i' : 'i_did_it');
 }
 
 async function learnLetters(ok, spec) {
-  await say(spec.hint);
+  cameraMode = 'follow';
   showMark(spec.mark);
-  if (spec.name) await say(spec.name);
-  await say(spec.sound);
-  setDemo(async () => { await say(spec.hint); });
   if (spec.decoy) showDecoy(tileXY(spec.decoy.x, spec.decoy.y));
-  for (const step of spec.steps) {
+  const first = waitGuide('letter-' + spec.steps[0].line, spec.mark, tileXY(spec.steps[0].x, spec.steps[0].y), { hint: spec.hint });
+  await say(spec.hint);
+  armStep(spec.hint);
+  await first;
+  if (ok && !ok()) return;
+  await say(spec.steps[0].line);
+  if (spec.sound) await say(spec.sound);
+  for (let i = 1; i < spec.steps.length; i++) {
+    const step = spec.steps[i];
     if (ok && !ok()) return;
     await waitGuide('letter-' + step.line, spec.mark, tileXY(step.x, step.y), { hint: spec.hint });
     await say(step.line);
@@ -876,12 +1030,25 @@ async function walkTo(id, point) {
   if (morning) morning.walkingId = '';
 }
 
+function setWalkLocked(on) {
+  walkLocked = !!on;
+  document.body.classList.toggle('walk-locked', walkLocked);
+  if (!walkLocked) return;
+  route = [];
+  joy.dx = 0;
+  joy.dy = 0;
+  joy.pid = null;
+  const knob = $('knob');
+  if (knob) { knob.style.left = '19px'; knob.style.top = '19px'; }
+}
+
 function stepWorld(dt) {
   const a = actor('collins');
   if (!a || mode === 'shells' || mode === 'title' || mode === 'break') return;
   const m = worldMetrics();
-  let vx = joy.dx;
-  let vy = joy.dy;
+  if (walkLocked) { route = []; joy.dx = 0; joy.dy = 0; }
+  let vx = walkLocked ? 0 : joy.dx;
+  let vy = walkLocked ? 0 : joy.dy;
   const speed = (fast ? 640 : 165) * ((reducedMotion() || state.calm) ? 1.15 : 1);
   let moved = false;
   if (vx || vy) {
@@ -890,7 +1057,7 @@ function stepWorld(dt) {
     vx /= len;
     vy /= len;
     moved = true;
-  } else if (route.length) {
+  } else if (!walkLocked && route.length) {
     const p = route[0];
     const dx = p.x - a.wx;
     const dy = p.y - a.wy;
@@ -911,7 +1078,7 @@ function stepWorld(dt) {
     }
   }
   const g = currentGuide();
-  if (g && !g.tapOnly && Math.hypot(a.wx - g.x, a.wy - g.y) < Math.max(46, m.tile * 0.75)) finishGuide();
+  if (g && !g.tapOnly && !g.screen && Math.hypot(a.wx - g.x, a.wy - g.y) < Math.max(46, m.tile * 0.75)) finishGuide();
   if (actorWait) {
     const other = actor(actorWait.id);
     if (other && Math.hypot(a.wx - other.wx, a.wy - other.wy) < 42) {
@@ -945,18 +1112,103 @@ const WORD_ICON = {
 };
 
 function wordHtml(word) {
-  return `<span class="word-pic">${WORD_ICON[word] || ''}<strong>${word}</strong></span>`;
+  return `<span class="pic-card">${WORD_ICON[word] || ''}<strong>${word}</strong></span>`;
+}
+
+const HEART_CARD = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54 C8 36 6 22 16 14 C24 8 32 16 32 16 C32 16 40 8 48 14 C58 22 56 36 32 54Z" fill="#e25b4a" stroke="#241433" stroke-width="3"/></svg>';
+
+const CRAYON_CARD = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="26" y="16" width="12" height="32" rx="3" fill="#f2c14e" stroke="#241433" stroke-width="3"/><path d="M26 16 L32 6 L38 16Z" fill="#e25b4a" stroke="#241433" stroke-width="3"/><rect x="26" y="30" width="12" height="7" fill="#fff6e4" stroke="#241433" stroke-width="3"/></svg>';
+
+function stickerCard(name) {
+  if (name === 'heart') return `<span class="pic-card">${HEART_CARD}<strong>heart</strong></span>`;
+  if (name === 'crayon') return `<span class="pic-card">${CRAYON_CARD}<strong>crayon</strong></span>`;
+  const file = name === 'star' ? 'star_sticker' : name;
+  const pic = WORD_ICON[name] || propIcon(file);
+  return `<span class="pic-card">${pic}<strong>${name}</strong></span>`;
+}
+
+function countCard(n) {
+  const apples = Array.from({ length: Math.min(n, 7) }, () => propIcon('apple')).join('');
+  return `<span class="pic-card"><span class="pic-row">${apples}</span><strong>${n}</strong></span>`;
+}
+
+function drawCrayon(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.45);
+  ctx.fillStyle = '#f2c14e';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-5, -14, 10, 24, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e25b4a';
+  ctx.beginPath();
+  ctx.moveTo(-5, -14);
+  ctx.lineTo(5, -14);
+  ctx.lineTo(0, -22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff6e4';
+  ctx.fillRect(-5, -2, 10, 6);
+  ctx.strokeRect(-5, -2, 10, 6);
+  ctx.restore();
+}
+
+function drawShareThing(ctx, x, y, kind, n) {
+  const count = Math.max(1, Math.min(3, n || 1));
+  for (let i = 0; i < count; i++) {
+    const ox = (i - (count - 1) / 2) * 14;
+    const oy = -i * 8;
+    if (kind === 'crayon') drawCrayon(ctx, x + ox, y + oy);
+    else if (!drawPropPicture(ctx, kind === 'star' ? 'star_sticker' : kind, x + ox, y + oy, 36)) {
+      drawCrayon(ctx, x + ox, y + oy);
+    }
+  }
+}
+
+function paintHold(ctx, a) {
+  if (!a.hold) return;
+  drawShareThing(ctx, a.wx + 16, a.wy - a.h * 0.42, a.hold, a.holdN);
+}
+
+async function passItem(toId, kind) {
+  const from = actor('collins');
+  const to = actor(toId);
+  if (!to) return;
+  if (from) { from.hold = kind; from.holdN = 1; }
+  const frames = (reducedMotion() || state.calm) ? 1 : (fast ? 6 : 12);
+  const x0 = from ? from.wx + 16 : to.wx;
+  const y0 = from ? from.wy - from.h * 0.42 : to.wy - to.h * 0.42;
+  const x1 = to.wx + 16;
+  const y1 = to.wy - to.h * 0.42;
+  for (let i = 1; i <= frames; i++) {
+    const t = i / frames;
+    gift = {
+      kind,
+      n: 1,
+      x: x0 + (x1 - x0) * t,
+      y: y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 34,
+    };
+    await sleep(36);
+  }
+  gift = null;
+  if (from && from.hold === kind) { from.hold = null; from.holdN = 0; }
+  if (to.hold === kind) to.holdN = (to.holdN || 1) + 1;
+  else { to.hold = kind; to.holdN = 1; }
 }
 
 const GREET = {
   zebra: ['z_gm', 'c_gm'],
-  mia: ['g_turns', 's_play'],
-  sam: ['hello_sam', 's_play'],
+  mia: ['g_turns_lets', 's_play'],
+  sam: ['hello_sam_lets', 's_play'],
   jo: ['hello_jo', 's_thanks'],
   rio: ['hello_rio', 's_turns'],
   unicorn: ['u_sit', 's_sit'],
   dolphin: ['d_hi', 'c_hi'],
-  elephant: ['hello_elephant', 's_help'],
+  elephant: ['hello_elephant_lets', 's_help'],
   lion: ['l_hi', 'c_lion'],
   driver: ['d_gm', 'c_hidrv'],
   teacher: ['teacher_hello', 'c_hi'],
@@ -986,6 +1238,7 @@ function onActor(id) {
 }
 
 async function approach(id) {
+  clearGuide();
   const who = actor(id);
   const me = actor('collins');
   if (!who || !worldOn) return;
@@ -1041,7 +1294,7 @@ function askButtons(items) {
     for (const item of items) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'choice' + (item.glow ? ' glow' : '');
+      b.className = 'choice' + (item.card ? ' card' : '') + (item.glow ? ' glow' : '');
       b.dataset.hit = '';
       b.dataset.hitId = item.id;
       if (item.wrong) b.dataset.wrong = '1';
@@ -1075,16 +1328,11 @@ function faceButton(f) {
 }
 
 async function feelingsCheck(friend) {
-  setDemo(async () => {
-    await say('g_watch');
-    glow(friend, true);
-    const a = actor(friend); if (a) a.mood = 'happy';
-    await say('f_happy', NAMES[friend] ? friendSpeaker(friend) : 'Zebra');
-    glow(friend, false);
-  });
-  await runDemo();
+  glow(friend, true);
+  const a = actor(friend); if (a) a.mood = 'happy';
+  await say('f_happy', NAMES[friend] ? friendSpeaker(friend) : 'Zebra');
+  glow(friend, false);
   await say('g_how');
-  await say('g_yourturn');
   const items = FEELINGS.map((f, i) => ({
     id: 'feel-' + f.id,
     label: lineText(f.line),
@@ -1106,11 +1354,11 @@ async function feelingsCheck(friend) {
     if (who) who.mood = 'happy';
     await say('f_happy');
   } else if (f.next === 'f_hug') {
-    await say('p_kind');
-    celebrate('p_kind', 'heart');
+    await say('p_kind_i');
+    celebrate('p_kind_i', 'heart');
   } else {
-    await say(f.praise || 'p_feel');
-    celebrate('p_feel', 'heart');
+    await say(f.praise === 'p_feel' ? 'p_feel_i' : (f.praise || 'p_feel_i'));
+    celebrate('p_feel_i', 'heart');
   }
   if (who) who.mood = 'happy';
 }
@@ -1121,14 +1369,11 @@ function friendSpeaker(id) {
 }
 
 async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
-  setDemo(async () => {
-    await say('g_watch');
-    for (const id of modelLines) await say(id);
-  });
-  await runDemo();
-  await say('g_yourturn');
+  armStep(modelLines[0]);
   for (let n = 0; n < 3; n++) {
-    const pick = await askButtons(items);
+    const pending = askButtons(items);
+    await say(modelLines[0]);
+    const pick = await pending;
     if (pick.correct) {
       const r = recordAnswer(state.skills, skill, true);
       state.skills = r.skills; save();
@@ -1145,7 +1390,7 @@ async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
     for (const item of hinted.filter((it) => it.glow)) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'choice glow';
+      b.className = 'choice' + (item.card ? ' card' : '') + ' glow';
       b.dataset.hit = '';
       b.dataset.hitId = item.id;
       b.setAttribute('aria-label', item.label);
@@ -1156,8 +1401,8 @@ async function practiceChoice(skill, items, modelLines, praiseLine, sticker) {
     await sleep(350);
     choices.innerHTML = '';
     if (r.response === 'reveal') {
-      await say('p_try');
-      celebrate('p_try');
+      await say('try_again_lets');
+      celebrate('try_again_lets');
       return false;
     }
   }
@@ -1191,24 +1436,8 @@ async function countActivity(n, praise, sticker, glyph) {
   const slots = countSlots(shellTray.clientWidth || 200, shellTray.clientHeight || 160, 80);
   const groups = packCount(Math.min(20, n), Math.max(1, slots));
   renderShellButtons(groups, -1, glyph);
-  const buttons = () => [...shellTray.querySelectorAll('button')];
-  setDemo(async () => {
-    await say('g_count');
-    await say('d_count');
-    let run = 0;
-    for (let i = 0; i < groups.length; i++) {
-      buttons().forEach((b, idx) => b.classList.toggle('glow', idx === i));
-      run += groups[i];
-      const id = NUM_IDS[run];
-      if (id) await say(id);
-      else await sleep(200);
-    }
-    buttons().forEach((b) => b.classList.remove('glow'));
-    const id = NUM_IDS[run];
-    if (id) await say(id);
-  });
-  await runDemo();
-  await say('g_yourturn');
+  armStep('g_count');
+  await say('g_count');
   let run = 0;
   for (let i = 0; i < groups.length; i++) {
     renderShellButtons(groups, i, glyph);
@@ -1224,7 +1453,7 @@ async function countActivity(n, praise, sticker, glyph) {
   celebrate(praise, sticker);
   const sum = groups.reduce((a, b) => a + b, 0);
   const opts = numberChoices(sum);
-  await practiceChoice('counting', opts, [NUM_IDS[sum] || 'n10'], 'p_count', null);
+  await practiceChoice('counting', opts, [NUM_IDS[sum] || 'n10'], 'p_count_i', null);
   countLayer.hidden = true;
   hotspots.hidden = false;
   setMode('play');
@@ -1247,16 +1476,14 @@ async function addingActivity() {
   const level = state.skills.adding.level;
   const spec = ADD[Math.min(level, ADD.length - 1)];
   const r = rung('adding', level);
-  setDemo(async () => {
-    await say('g_watch');
-    await say(spec.q);
-    await say(spec.say);
-  });
-  await runDemo();
   const dots = '●'.repeat(r.a) + ' + ' + '●'.repeat(r.b);
   caption.textContent = dots + '  ' + lineText(spec.q);
-  const opts = numberChoices(spec.sum).map((o) => ({ ...o, html: `<span>${dots}</span> <strong>${o.label}</strong>` }));
-  await practiceChoice('adding', opts, [spec.q, spec.say], 'praise3', 'star');
+  const opts = numberChoices(spec.sum).map((o) => ({
+    ...o,
+    html: countCard(Number(o.label)),
+    card: true,
+  }));
+  await practiceChoice('adding', opts, [spec.q, spec.say], 'i_did_it', 'star');
 }
 
 const LETTER_PIC = {
@@ -1292,7 +1519,7 @@ async function letterRound(focus, options) {
       wrong: letter !== focus,
     };
   });
-  await practiceChoice('letters', items, letterDemo(focus), 'p_letters', 'letter');
+  await practiceChoice('letters', items, letterDemo(focus), 'p_letters_i', 'letter');
 }
 
 async function letterActivity() {
@@ -1320,44 +1547,42 @@ async function wordActivity(focus, promptLine) {
     id: 'word-' + word,
     label: word,
     html: wordHtml(word),
+    card: true,
     correct: word === row.focus,
     wrong: word !== row.focus,
   }));
-  await practiceChoice('words', items, [promptLine || 'u_word', answer], 'p_word', 'star');
+  const ask = { school: 'u_word_lets', cat: 'u_cat_lets', unicorn: 'u_word2_lets', elephant: 'e_word_lets' };
+  await practiceChoice('words', items, [promptLine || ask[row.focus] || 'u_word_lets', answer], 'p_word_i', 'star');
 }
 
 async function shareChoice(friendName) {
-  setDemo(async () => {
-    await say('g_watch');
-    glow(friendName, true);
-    await say('s_shareask');
-    await say('s_oneeach');
-    await say('s_share');
-    await say('s_using');
-    glow(friendName, false);
-  });
-  await runDemo();
-  await say('g_yourturn');
-  return askButtons([
+  glow(friendName, true);
+  const pending = askButtons([
     { id: 'share-yes', label: "Let's share!", html: '🍎 Let\'s share!', correct: true, wait: true },
     { id: 'share-later', label: "I'm still using it. You can have it next.", html: '🧸 Next turn', correct: true },
   ]);
+  await say('s_share');
+  const pick = await pending;
+  glow(friendName, false);
+  return pick;
 }
 
-async function giveItems(label, count, sticker) {
+async function giveItems(label, count, sticker, friends, kind) {
   for (let i = 0; i < count; i++) {
     const item = await askButtons([{
       id: 'give-' + i,
       label: label,
-      html: label,
+      html: kind ? stickerCard(kind) : label,
+      card: !!kind,
       correct: true,
       wait: true,
     }]);
     if (!item) return;
+    if (kind && friends && friends.length) await passItem(friends[i % friends.length], kind);
     if (i % 2 === 0) await say('s_oneeach');
   }
-  await say('p_share');
-  celebrate('p_share', sticker);
+  await say('p_share_i');
+  celebrate('p_share_i', sticker);
 }
 
 function inviteBreak(on) {
@@ -1366,15 +1591,10 @@ function inviteBreak(on) {
 
 async function modeledBreak(friend, ok) {
   inviteBreak(true);
-  setDemo(async () => {
-    await say('g_watch');
-    const a = actor(friend);
-    if (a) a.mood = 'sad';
-    await say('f_notgood', friendSpeaker(friend));
-    await say('s_break', friendSpeaker(friend));
-  });
-  await runDemo();
-  if (ok && !ok()) { inviteBreak(false); return; }
+  const a0 = actor(friend);
+  if (a0) a0.mood = 'sad';
+  glow(friend, true);
+  if (ok && !ok()) { inviteBreak(false); glow(friend, false); return; }
   await openBreak(true, friend);
   inviteBreak(false);
   const a = actor(friend);
@@ -1382,42 +1602,29 @@ async function modeledBreak(friend, ok) {
   await say('f_happy', friendSpeaker(friend));
 }
 
-async function offerLeave(ok, next, label, html) {
+async function offerLeave(ok, next, label) {
   const exit = marker(area, 'exit');
-  let pick;
+  const line = NEXT_LINE[next];
+  if (line) await say(line);
   if (exit && worldOn) {
-    let more = false;
-    choices.innerHTML = '';
-    clearWaits();
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'choice';
-    btn.dataset.hit = '';
-    btn.dataset.hitId = 'onemore-' + next;
-    btn.textContent = 'One more time';
-    btn.setAttribute('aria-label', 'One more time.');
-    btn.addEventListener('click', () => { more = true; });
-    choices.appendChild(btn);
     const tile = worldMetrics().tile;
-    await waitGuide('go-' + next, label, { x: (exit.c + 0.5) * tile, y: (exit.r + 0.72) * tile });
-    pick = { id: more ? 'onemore-' + next : 'go-' + next };
-  } else {
-    pick = await askButtons([
-      { id: 'onemore-' + next, label: 'One more time.', html: 'One more time', correct: true },
-      { id: 'go-' + next, label, html, correct: true, wait: true },
-    ]);
+    const footY = (exit.r + 0.72) * tile;
+    const point = area === 'bus'
+      ? { x: 6.05 * tile, y: (worldMetrics().vh < 520 ? 4.15 : 3.35) * tile }
+      : area === 'school'
+        ? { x: 3.9 * tile, y: 7.15 * tile }
+      : area === 'meadow'
+        ? { x: (exit.c + 0.5) * tile, y: footY - tile * 0.7 }
+        : area === 'play'
+          ? { x: (exit.c + 0.5) * tile, y: footY - tile * 0.3 }
+          : { x: (exit.c + 0.5) * tile, y: footY - tile * 0.15 };
+    await waitGuide('go-' + next, label, point, { hint: line, tapOnly: walkLocked });
   }
   if (!ok()) return;
-  if (String(pick.id).startsWith('onemore')) {
-    await say('g_onemore');
-    await runDemo();
-    if (!ok()) return;
-  }
   if (!state.visited.includes(area)) {
     state.visited.push(area);
     save();
   }
-  await say(NEXT_LINE[next]);
   buildDaypath(next);
   const main = $('main');
   main.classList.add('fade');
@@ -1428,36 +1635,43 @@ async function offerLeave(ok, next, label, html) {
 }
 
 const MORNING_STEPS = [
-  { id: 'wake', label: 'Morning' },
-  { id: 'pack', label: 'Backpack' },
-  { id: 'door', label: 'Door' },
-  { id: 'path', label: 'Path' },
-  { id: 'road', label: 'Road' },
-  { id: 'wait', label: 'Wait' },
-  { id: 'bus', label: 'Bus' },
-  { id: 'steps', label: 'Steps' },
+  { id: 'wake', label: 'Morning', icon: DAY_ICON.home },
+  { id: 'pack', label: 'Backpack', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 12 V9 Q11 5 16 5 Q21 5 21 9 V12" fill="none" stroke="#7a4ea8" stroke-width="2"/><rect x="8" y="12" width="16" height="14" rx="3" fill="#b07ad4" stroke="#241433" stroke-width="2"/><rect x="11" y="18" width="10" height="5" rx="1.5" fill="#f3a0c0" stroke="#241433" stroke-width="1.5"/></svg>' },
+  { id: 'door', label: 'Door', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28 V12 Q16 4 24 12 V28Z" fill="#3d8f98" stroke="#241433" stroke-width="2"/><circle cx="16" cy="14" r="3" fill="#fff6e4" stroke="#241433" stroke-width="1.5"/><circle cx="20" cy="20" r="1.4" fill="#e2b04a"/></svg>' },
+  { id: 'path', label: 'Path', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="10" cy="22" rx="5" ry="3" fill="#e7d3a1" stroke="#241433" stroke-width="1.5"/><ellipse cx="18" cy="16" rx="5" ry="3" fill="#f4e2b0" stroke="#241433" stroke-width="1.5"/><ellipse cx="14" cy="10" rx="4" ry="2.4" fill="#fff6e4" stroke="#241433" stroke-width="1.5"/></svg>' },
+  { id: 'road', label: 'Road', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="8" width="20" height="16" rx="2" fill="#6a7482" stroke="#241433" stroke-width="2"/><rect x="14" y="11" width="4" height="3" fill="#ffcf3f"/><rect x="14" y="18" width="4" height="3" fill="#ffcf3f"/></svg>' },
+  { id: 'wait', label: 'Wait', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="20" width="20" height="4" rx="1" fill="#ffcf3f" stroke="#241433" stroke-width="2"/></svg>' },
+  { id: 'bus', label: 'Bus', icon: DAY_ICON.bus },
+  { id: 'steps', label: 'Steps', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26 H14 V20 H22 V14 H28" fill="none" stroke="#241433" stroke-width="3" stroke-linejoin="round"/></svg>' },
 ];
 
-function showMorningSteps(id) {
+const BUS_STEPS = [
+  { id: 'climb', label: 'Climb', icon: MORNING_STEPS.find((s) => s.id === 'steps').icon },
+  { id: 'seat', label: 'Seat', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12 H26 V22 H6Z" fill="#3aa06a" stroke="#241433" stroke-width="2"/><path d="M8 12 V8 H24 V12" fill="none" stroke="#241433" stroke-width="2"/></svg>' },
+  { id: 'ride', label: 'Ride', icon: DAY_ICON.bus },
+  { id: 'off', label: 'Off', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16 H22 M16 10 L24 16 L16 22" fill="none" stroke="#241433" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+];
+
+function showStepCards(steps, id) {
   const list = $('steps');
   if (!list) return;
   list.hidden = false;
-  const idx = Math.max(0, MORNING_STEPS.findIndex((step) => step.id === id));
+  const idx = Math.max(0, steps.findIndex((step) => step.id === id));
   const paint = (radius) => {
     const start = Math.max(0, idx - radius);
-    const end = Math.min(MORNING_STEPS.length, idx + radius + 1);
+    const end = Math.min(steps.length, idx + radius + 1);
     list.replaceChildren();
     for (let i = start; i < end; i++) {
-      const step = MORNING_STEPS[i];
+      const step = steps[i];
       const li = document.createElement('li');
       if (i < idx) li.className = 'done';
       else if (i === idx) li.className = 'on';
       li.dataset.step = step.id;
-      li.textContent = step.label;
+      li.innerHTML = `${step.icon || ''}<span>${step.label}</span>`;
       list.appendChild(li);
     }
   };
-  let radius = MORNING_STEPS.length;
+  let radius = steps.length;
   paint(radius);
   while (radius > 0 && list.clientWidth > 0 && list.scrollWidth > list.clientWidth + 1) {
     radius -= 1;
@@ -1465,12 +1679,75 @@ function showMorningSteps(id) {
   }
 }
 
+function showMorningSteps(id) {
+  showStepCards(MORNING_STEPS, id);
+}
+
+function showBusSteps(id) {
+  showStepCards(BUS_STEPS, id);
+}
+
 function hideMorningSteps() {
   const list = $('steps');
   if (list) { list.hidden = true; list.innerHTML = ''; }
 }
 
+function dayKind() {
+  const n = state.plays | 0;
+  if (n > 0 && n % 3 === 0) return 'seat';
+  if (n % 3 === 2) return 'cow';
+  return 'song';
+}
+
+function newSeatToday() {
+  return dayKind() === 'seat';
+}
+
+async function sitCollins(point) {
+  const me = actor('collins');
+  if (!me || !point) return;
+  const x0 = me.wx;
+  const y0 = me.wy;
+  me.facing = 'front';
+  me.pose = '';
+  await showChange((p) => {
+    me.wx = x0 + (point.x - x0) * p;
+    me.wy = y0 + (point.y - y0) * p;
+  });
+  me.wx = point.x;
+  me.wy = point.y;
+  me.seated = true;
+}
+
+async function chooseSeat(ok) {
+  const fresh = newSeatToday();
+  const seat = fresh ? tileXY(1.55, 7.55) : tileXY(6.15, 7.55);
+  if (fresh) {
+    seatShift = true;
+    const tile = worldMetrics().tile;
+    const uni = actor('unicorn');
+    if (uni) {
+      uni.wx = 6.15 * tile;
+      uni.wy = 7.85 * tile;
+      uni.seated = true;
+    }
+    await say('d_newseat');
+    await say('mia_sit');
+  } else seatShift = false;
+  await say('goal_seat');
+  setDemo(async () => { await say('goal_seat'); });
+  await waitGuide('goal-seat', 'Seat', seat, { hint: fresh ? 'c_newseat' : 'goal_seat', tapOnly: true });
+  if (ok && !ok()) return null;
+  if (fresh) {
+    await say('c_newseat');
+    seatShift = false;
+  } else await say('goal_sit');
+  return seat;
+}
+
 async function playHome(ok) {
+  state.plays = (state.plays | 0) + 1;
+  save();
   cameraMode = 'follow';
   const at = (name) => {
     const mk = marker('home', name);
@@ -1484,21 +1761,66 @@ async function playHome(ok) {
     if (a) { a.wx = p.x; a.wy = p.y; }
   };
   morning = {
-    guide: null, pack: false, doorOpen: false, doorOpenBus: false,
+    guide: null, pack: false, doorOpen: false, doorAmt: 0, doorOpenBus: false,
     carX: null, busX: null, sparkles: [], walkingId: '',
   };
+  clearGuide();
   const still = () => ok() && morning;
-  put('collins', 'wake');
   put('zebra', 'yard');
-  updateCamera();
+  morning.inside = true;
+  wearingPack = false;
   showMorningSteps('wake');
-
-  setDemo(async () => { await say('g_watch'); await say('c_gm'); });
-  await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Good morning!';
-  await waitGuide('step-wake', 'Say good morning', at('wake'), { tapOnly: true }); if (!ok()) return;
+  const me0 = actor('collins');
+  if (me0) { me0.pose = 'bed'; me0.packAmt = 0; }
+  const lay0 = roomLayout();
+  morning.spot = { ...lay0.wake };
+  const wakeTap = waitGuide('step-wake', 'Good morning', lay0.wake, { tapOnly: true, hint: 'c_gm', screen: true });
+  await sleep(fast ? 40 : 500);
+  if (!still()) return;
+  if (me0) me0.pose = 'wave';
+  morning.spot = { ...lay0.sit };
+  if (morning.guide) {
+    morning.guide.x = lay0.stretch.x;
+    morning.guide.y = lay0.stretch.y;
+  }
   await say('c_gm');
+  armStep('c_gm');
+  await wakeTap; if (!ok()) return;
+  if (me0) me0.pose = '';
+  showMorningSteps('pack');
+  const lay1 = roomLayout();
+  const packTap = waitGuide('step-pack', 'Put the backpack on', lay1.hook, { hint: 'c_school', screen: true });
+  await say('c_school');
+  armStep('c_school');
+  await packTap; if (!ok()) return;
+  await showChange((p) => {
+    morning.spot = {
+      x: lay1.sit.x + (lay1.hook.x - lay1.sit.x) * p,
+      y: lay1.sit.y + (lay1.hook.y - lay1.sit.y) * p,
+    };
+  });
+  morning.pack = true;
+  wearingPack = true;
+  if (me0) me0.packAmt = 0;
+  await showChange((p) => { if (me0) me0.packAmt = p; });
+  if (me0) me0.packAmt = 1;
+  await say('c_pack');
+  showMorningSteps('door');
+  const lay2 = roomLayout();
+  const roomDoor = waitGuide('step-door', 'Open the door', lay2.door, { hint: 'goal_door', screen: true });
+  await say('goal_door');
+  armStep('goal_door');
+  await roomDoor; if (!still()) return;
+  morning.doorOpen = true;
+  morning.doorAmt = 0;
+  await showChange((p) => { morning.doorAmt = p; });
+  morning.inside = false;
+  put('collins', 'out');
+  if (me0) me0.pose = '';
+  cameraMode = 'follow';
+  updateCamera();
+  await say('c_door');
+  await say('c_hi');
   await learnLetters(still, {
     hint: 'goal_b',
     mark: 'B',
@@ -1506,41 +1828,18 @@ async function playHome(ok) {
     sound: 'b_says_b',
     steps: [
       { x: 3.3, y: 7.75, line: 'word_bear' },
-      { x: 12.2, y: 9.4, line: 'word_ball' },
+      { x: 6.6, y: 8.55, line: 'word_ball' },
       { x: 2.4, y: 9.5, line: 'word_bucket' },
     ],
     decoy: { x: 8.4, y: 9.6 },
   });
   if (!still()) return;
-  showMorningSteps('pack');
-
-  setDemo(async () => { await say('g_watch'); await say('c_school'); await say('c_pack'); });
-  await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Backpack on!';
-  await waitGuide('step-pack', 'Put the backpack on', at('pack')); if (!ok()) return;
-  await walkTo('collins', at('pack'));
-  if (!still()) return;
-  morning.pack = true;
-  await say('c_pack');
-  showMorningSteps('door');
-
-  setDemo(async () => { await say('g_watch'); await say('c_door'); });
-  await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Open the door!';
-  await waitGuide('step-door', 'Open the door', at('door')); if (!still()) return;
-  morning.doorOpen = true;
-  await walkTo('collins', at('out'));
-  await say('c_door');
-  await say('c_hi');
   showMorningSteps('path');
 
-  setDemo(async () => { await say('g_watch'); await say('c_path'); });
-  await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Walk down the path!';
-  await waitGuide('step-path', 'Walk down the path', at('path')); if (!ok()) return;
+  const pathTap = waitGuide('step-path', 'Walk down the path', at('path'), { hint: 'goal_path' });
+  await say('goal_path');
+  armStep('goal_path');
+  await pathTap; if (!ok()) return;
   await walkTo('collins', at('path'));
   await say('c_path');
   showMorningSteps('road');
@@ -1558,63 +1857,74 @@ async function playHome(ok) {
   morning.carX = null;
   await say('z_gm');
   await say('c_gm');
-  setDemo(async () => { await say('g_watch'); await say('c_close'); await say('c_wait'); await say('z_ok'); });
-  await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Too close to the road!';
-  await waitGuide('step-road', 'Help the zebra step back', at('road')); if (!ok()) return;
+  const roadTap = waitGuide('step-road', 'Help the zebra step back', at('road'), { hint: 'goal_help' });
+  await say('goal_help');
+  armStep('goal_help');
+  await roadTap; if (!ok()) return;
   await say('c_close');
   await say('c_wait');
   await walkTo('zebra', at('yard'));
   await say('z_ok');
+  await say('p_help_i');
   showMorningSteps('wait');
 
-  setDemo(async () => { await say('g_watch'); await say('c_line'); });
-  await runDemo(); if (!ok()) return;
-  await say('g_yourturn');
-  caption.textContent = 'Wait behind the line!';
-  await waitGuide('step-line', 'Wait behind the line', at('line')); if (!ok()) return;
+  const lineTap = waitGuide('step-line', 'Wait behind the line', at('line'), { hint: 'goal_behind' });
+  await say('goal_behind');
+  armStep('goal_behind');
+  await lineTap; if (!ok()) return;
   await walkTo('collins', at('line'));
   await say('c_line');
   showMorningSteps('bus');
 
-  setDemo(async () => { await say('g_watch'); await say('c_bus'); });
-  await runDemo(); if (!still()) return;
-  morning.busX = worldMetrics().mapW;
-  const arrive = (reducedMotion() || state.calm || fast) ? 1 : 12;
+  morning.doorOpenBus = false;
+  const m = worldMetrics();
+  const sign = { x: 8.15 * m.tile, y: 10.12 * m.tile };
+  await walkTo('collins', sign);
+  if (!ok()) return;
+  const startX = m.tile * 4.6;
+  morning.busX = startX;
+  cameraMode = 'arrival';
+  updateCamera();
+  await say('c_bus');
+  armStep('c_bus');
+  const arrive = (reducedMotion() || state.calm || fast) ? 1 : 18;
   for (let i = 0; i < arrive; i++) {
     if (!still()) return;
-    morning.busX = worldMetrics().mapW * (1 - (i + 1) / arrive);
+    const t = (i + 1) / arrive;
+    const ease = 1 - (1 - t) * (1 - t) * (1 - t);
+    morning.busX = startX * (1 - ease);
     await sleep(fast ? 16 : 70);
   }
   if (!still()) return;
   morning.busX = 0;
   morning.doorOpenBus = true;
+  await sleep(fast ? 20 : 500);
   if (!(reducedMotion() || state.calm) && state.sound) audio.lullaby(true);
-  await say('c_bus');
-  await say('g_yourturn');
-  caption.textContent = 'The bus stopped. My turn!';
-  await waitGuide('step-bus', 'The bus stopped. My turn', at('bus')); if (!ok()) return;
-  await walkTo('collins', at('bus'));
+  const driveTap = waitGuide('step-bus', 'The bus stopped. My turn', sign, { hint: 'c_myturn' });
   await say('c_myturn');
-  showMorningSteps('steps');
-
-  await say('goal_line');
-  setDemo(async () => { await say('goal_line'); });
-  await runDemo(); if (!ok()) return;
+  armStep('c_myturn');
+  await driveTap; if (!ok()) return;
+  cameraMode = 'follow';
+  const climber = actor('collins');
   for (let i = 1; i <= 3; i++) {
-    await say('g_yourturn');
-    caption.textContent = 'Step ' + i;
-    const stand = { x: at('bus').x + i * 10, y: at('bus').y - i * 6 };
-    await waitGuide('step-up-' + i, 'Step ' + i, stand, { tapOnly: true }); if (!ok()) return;
+    const stand = { x: sign.x + 8, y: sign.y + i * 10 };
+    if (climber) {
+      const x0 = climber.wx;
+      const y0 = climber.wy;
+      climber.pose = 'step';
+      await showChange((p) => {
+        climber.wx = x0 + (stand.x - x0) * p;
+        climber.wy = y0 + (stand.y - y0) * p;
+      });
+    }
+    if (i === 3) await sleep(1400);
     await say(NUM_IDS[i]);
-    await walkTo('collins', stand);
   }
-  await say('c_rail');
+  if (climber) climber.pose = 'rail';
+  await say('c_rail_safe');
   await say('d_gm');
   await say('c_hidrv');
-  await say('s_sit');
-  await say('s_thanks');
+  if (climber) climber.pose = '';
   audio.lullaby(false);
   hideMorningSteps();
   morning = null;
@@ -1631,44 +1941,67 @@ async function playHome(ok) {
 }
 
 async function playBus(ok) {
-  if (fromOpening) {
-    fromOpening = false;
-  } else {
-    await say('d_gm'); if (!ok()) return;
-    await say('c_rail');
-    await say('c_myturn');
-    for (let i = 1; i <= 3; i++) {
-      await askButtons([{ id: 'step-' + i, label: 'Step ' + i, html: '👟 ' + i, correct: true, wait: true }]);
-      await say(NUM_IDS[i]);
-    }
-    await say('c_hidrv');
-    await say('s_sit');
-    await say('s_thanks');
-  }
+  setWalkLocked(true);
+  clearGuide();
   cameraMode = 'follow';
-  await say('goal_seat');
-  setDemo(async () => { await say('goal_seat'); });
-  await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
-  if (!ok()) return;
-  await say('goal_sit');
-  await say('song_wheels');
-  await say('g_count');
-  {
-    const n = learnN();
-    await learnCount(ok, n, (i) => tileXY(3.3, 5.4 + ((i - 1) % 5) * 0.65), 'goal_seat');
+  try {
+    if (fromOpening) {
+      fromOpening = false;
+      showBusSteps('seat');
+    } else {
+      showBusSteps('climb');
+      await say('c_myturn');
+      if (!ok()) return;
+      const steps = tileXY(6.05, worldMetrics().vh < 520 ? 4.15 : 3.35);
+      await waitGuide('bus-climb', 'Steps', steps, { hint: 'c_myturn', tapOnly: true });
+      if (!ok()) return;
+      const climber = actor('collins');
+      if (climber) {
+        climber.pose = 'step';
+        const x0 = climber.wx;
+        const y0 = climber.wy;
+        await showChange((p) => {
+          climber.wx = x0 + (steps.x - x0) * p * 0.45;
+          climber.wy = y0 + (steps.y - y0) * p * 0.45;
+        });
+        climber.pose = 'rail';
+      }
+      await say('c_rail_safe');
+      await say('d_gm');
+      await say('c_hidrv');
+      if (climber) climber.pose = '';
+      if (!ok()) return;
+      showBusSteps('seat');
+    }
+    const seatPoint = await chooseSeat(ok);
+    if (!seatPoint || !ok()) return;
+    await sitCollins(seatPoint);
+    showBusSteps('ride');
+    if (dayKind() === 'song') {
+      await say('today_song');
+      await say('song_star');
+    } else if (dayKind() === 'cow') {
+      await say('today_cow');
+      await say('d_moo');
+      await say('song_wheels');
+    } else {
+      await say('song_wheels');
+    }
+    if (!ok()) return;
+    showMark('1');
+    await say('n1');
+    showMark('2');
+    await say('n2');
+    showMark('3');
+    await say('n3');
+    hideMark();
+    await say('c_arrive');
+    if (!ok()) return;
+    showBusSteps('off');
+    await offerLeave(ok, 'school', 'School');
+  } finally {
+    if (!ok()) setWalkLocked(false);
   }
-  if (!ok()) return;
-  await approach('unicorn'); if (!ok()) return;
-  await say('u_sit');
-  await say('s_sit');
-  await say('s_thanks');
-  await say('c_bump');
-  await say('c_rail');
-  await modeledBreak('unicorn', ok); if (!ok()) return;
-  await say('c_bye2');
-  await say('f_happy'); if (!ok()) return;
-  await say('c_arrive');
-  await offerLeave(ok, 'school', 'School', 'School');
 }
 
 async function playSchool(ok) {
@@ -1676,7 +2009,7 @@ async function playSchool(ok) {
   await approach('teacher'); if (!ok()) return;
   await say('teacher_hello'); if (!ok()) return;
   await say('goal_hook');
-  setDemo(async () => { await say('goal_hook'); });
+  armStep('goal_hook');
   showMark('C');
   await say('letter_c');
   await waitGuide('hook', 'Hook', tileXY(6.4, 1.25), { hint: 'goal_hook' });
@@ -1686,18 +2019,20 @@ async function playSchool(ok) {
   await say('goal_share');
   await waitGuide('share-mia', 'Mia', tileXY(2.15, 5.15), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('mia', 'crayon');
   await say('s_oneeach');
   await say('n1');
   await waitGuide('share-sam', 'Sam', tileXY(5.55, 5.35), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('sam', 'crayon');
   await say('s_oneeach');
   await say('n2');
   await say('i_did_it');
-  await giveItems('🖍️', 2, 'star');
+  await giveItems('🖍️', 2, 'star', ['mia', 'sam'], 'crayon');
   await say('c_door2');
   await say('u_magic');
   await say('c_sparkle');
-  await offerLeave(ok, 'cave', 'Go inside', 'Cave');
+  await offerLeave(ok, 'cave', 'Go inside');
 }
 
 async function playCave(ok) {
@@ -1706,10 +2041,10 @@ async function playCave(ok) {
   await say('c_cave'); if (!ok()) return;
   await say('mermaid_hello'); if (!ok()) return;
   await say('goal_shells');
-  setDemo(async () => { await say('goal_shells'); });
+  armStep('goal_shells');
+  await walkTo('collins', tileXY(6.0, 8.7));
   {
-    const n = learnN();
-    await learnCount(ok, n, (i) => tileXY(7.2 + ((i - 1) % 5) * 0.55, 8.4), 'goal_shells', 'dolphin');
+    await learnCount(ok, 3, (i) => tileXY(7.2 + (i - 1) * 0.7, 8.4), 'goal_shells', 'dolphin');
   }
   if (!ok()) return;
   await say('goal_star');
@@ -1721,10 +2056,10 @@ async function playCave(ok) {
   await say('word_star');
   hideMark();
   await say('i_did_it');
-  await giveItems('🪨', 2, 'star');
+  await giveItems('🪨', 2, 'star', ['dolphin', 'lion'], 'shell');
   await say('c_portal');
-  await say('u_portal');
-  await offerLeave(ok, 'meadow', 'Magic door', 'Meadow');
+  await say('u_portal_lets');
+  await offerLeave(ok, 'meadow', 'Magic door');
 }
 
 async function playMeadow(ok) {
@@ -1734,69 +2069,67 @@ async function playMeadow(ok) {
   await say('u_welcome');
   await say('c_fairies');
   await say('goal_share');
-  setDemo(async () => { await say('goal_share'); });
+  armStep('goal_share');
   showMark('1');
   await waitGuide('share-jo', 'Jo', tileXY(5.6, 7.4), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('jo', 'apple');
   await say('s_oneeach');
   await say('n1');
   showMark('2');
   await waitGuide('share-rio', 'Rio', tileXY(11.2, 9.2), { hint: 'goal_share' });
   if (!ok()) return;
+  await passItem('rio', 'apple');
   await say('s_oneeach');
   await say('n2');
   hideMark();
   revealPuppy();
   await say('i_did_it');
-  await giveItems('🍎', 6, 'apple');
+  await giveItems('🍎', 6, 'apple', ['jo', 'rio'], 'apple');
   await say('day_play');
-  await offerLeave(ok, 'play', 'Playground', 'Play');
+  await offerLeave(ok, 'play', 'Playground');
 }
 
 async function playGround(ok) {
   cameraMode = 'follow';
   await say('goal_swing');
-  setDemo(async () => { await say('goal_swing'); });
+  armStep('goal_swing');
   await waitGuide('swing', 'Swing', tileXY(6.1, 4.6), { hint: 'goal_swing' });
   if (!ok()) return;
   await say('s_myturn');
   await waitGuide('turn-mia', 'Mia', tileXY(5.6, 8.3), { hint: 'goal_swing' });
   if (!ok()) return;
+  await walkTo('collins', tileXY(6.1, 5.5));
   await say('s_turnyou');
   await say('s_turns');
-  await say('p_turns');
-  celebrate('p_turns', 'flower');
+  await say('p_turns_i');
+  celebrate('p_turns_i', 'flower');
   if (!ok()) return;
-  setDemo(async () => {
-    await say('g_watch');
-    const s = actor('sam'); if (s) s.mood = 'mad';
-    await say('s_stop');
-    await say('g_willstop', 'Sam');
-    await say('s_okay');
-    if (s) s.mood = 'happy';
-    await say('f_happy');
-  });
-  await runDemo();
+  const sam = actor('sam');
+  if (sam) sam.mood = 'mad';
   await approach('sam'); if (!ok()) return;
   await say('s_stop');
-  await say('p_brave');
-  celebrate('p_brave');
+  await say('p_brave_i');
+  celebrate('p_brave_i');
   if (!ok()) return;
   await modeledBreak('mia', ok); if (!ok()) return;
   await say('s_fair');
   await say('s_share');
-  await giveItems('⚽', 2, 'star');
+  await giveItems('⚽', 2, 'star', ['mia', 'sam'], 'ball');
   if (!ok()) return;
   await addingActivity();
   await say('c_done');
-  await offerLeave(ok, 'night', 'Home', 'Home');
+  await offerLeave(ok, 'night', 'Home');
 }
 
 async function playNight(ok) {
   cameraMode = 'follow';
   await say('goal_moon');
-  setDemo(async () => { await say('goal_moon'); });
-  await waitGuide('moon', 'Moon', tileXY(4.6, 4.8), { hint: 'goal_moon' });
+  armStep('goal_moon');
+  if (worldMetrics().vh < 520) await walkTo('collins', tileXY(4.0, 6.5));
+  frameMoon = worldMetrics().vh < 520;
+  await waitGuide('moon', 'Moon', tileXY(2.4, 1.5), { hint: 'goal_moon' });
+  frameMoon = false;
   if (!ok()) return;
   await say('find_moon');
   await say('i_did_it');
@@ -1804,14 +2137,16 @@ async function playNight(ok) {
   await say('f_happy');
   await say('s_bigday');
   await say('s_love');
+  await say('c_yay');
   await say('c_night');
   await say('c_done');
-  celebrate('praise3', 'moon');
+  celebrate('i_did_it', 'moon');
   if (state.stickers.length) {
     const items = state.stickers.map((id, i) => ({
       id: 'place-' + id,
       label: 'Place ' + id,
-      html: id,
+      html: stickerCard(id),
+      card: true,
       correct: true,
       wait: i === 0,
     }));
@@ -1840,9 +2175,12 @@ function enter(next, quiet) {
   away.clear();
   morning = null;
   guideSpot = null;
+  extraGoals = [];
+  seatShift = false;
   openMore(false);
   setDemo(null);
   route = [];
+  setWalkLocked(false);
   cameraMode = 'fit';
   hideMorningSteps();
   area = CAST[next] ? next : 'home';
@@ -1909,8 +2247,8 @@ async function openBreak(fromStory, friend) {
   $('break').hidden = false;
   $('break-line').textContent = lineText('s_break');
   await say('s_break', 'Collins');
-  await say('p_care', 'Collins');
-  celebrate('p_care', 'heart');
+  await say('p_care_i', 'Collins');
+  celebrate('p_care_i', 'heart');
   inBreakVoice = false;
   audio.lullaby(true);
   const breath = $('breath');
@@ -2024,6 +2362,390 @@ function setLevel(key, value) {
   applyLook();
 }
 
+const roomArt = {};
+function loadRoomArt() {
+  for (const name of ['bed', 'rug', 'table', 'doormat', 'backpack_hook']) {
+    const img = new Image();
+    img.src = 'assets/art/world/interior/' + name + '.webp';
+    roomArt[name] = img;
+  }
+}
+loadRoomArt();
+setSchoolPackImage(roomArt.backpack_hook);
+
+function blitArt(img, x, y, w, h) {
+  if (!img || !img.complete || !img.naturalWidth) return;
+  ctx.drawImage(img, x - w / 2, y - h, w, h);
+}
+
+function roomLayout() {
+  const w = stage.clientWidth || 390;
+  const h = stage.clientHeight || 800;
+  const short = h < 520;
+  const top = 6;
+  const bot = short ? 96 : Math.min(156, Math.max(118, h * 0.16));
+  const packW = Math.min(short ? 110 : 160, w * 0.24);
+  const bedW = Math.min(w * (short ? 0.38 : 0.7), (h - top - bot) * (short ? 0.78 : 0.58));
+  const bedH = bedW * (318 / 332);
+  const bed = {
+    x: short ? w * 0.28 : w * 0.34,
+    y: h - bot - (short ? 6 : 10),
+  };
+  const floorTop = Math.max(top + (short ? 70 : 120), bed.y - bedH - (short ? 8 : 18));
+  const wallH = floorTop - top;
+  const floorH = h - bot - floorTop;
+  const wake = { x: bed.x - bedW * 0.02, y: bed.y - bedH * 0.52 };
+  const sit = { x: bed.x - bedW * 0.02, y: bed.y - bedH * 0.02 };
+  const stretch = { x: sit.x, y: sit.y - Math.min(120, bedH * 0.42) };
+  const rugW = Math.min(w * 0.92, bedW * 1.55);
+  const rug = { x: bed.x + bedW * 0.16, y: Math.min(h - bot + 6, bed.y + rugW * 0.02) };
+  const winW = Math.min(short ? w * 0.2 : w * 0.34, Math.max(110, wallH * 0.7));
+  const winH = Math.max(short ? 64 : 120, Math.min(wallH * 0.55, short ? 88 : wallH - 96));
+  const window = {
+    x: Math.min(w * (short ? 0.52 : 0.42), w - packW - 56),
+    y: top + (short ? 36 : 78) + winH / 2,
+    w: winW,
+    h: winH,
+  };
+  const hook = {
+    x: Math.min(w - packW * 0.55, window.x + winW * 0.85),
+    y: 84 + packW,
+    w: packW,
+  };
+  const doorW = Math.min(short ? 84 : 120, w * 0.2);
+  const door = {
+    x: Math.min(w - doorW * 0.62, w * (short ? 0.88 : 0.84)),
+    y: Math.min(h - bot - 4, bed.y - bedH * 0.15),
+    w: doorW,
+  };
+  const tableW = Math.min(w * 0.32, doorW * 1.7, short ? 130 : 220);
+  const table = {
+    x: Math.max(bed.x + bedW * 0.55, door.x - tableW * 0.15),
+    y: Math.min(h - bot - 2, door.y + 6),
+  };
+  return {
+    top, bot, wallH, floorTop, floorH, w, h,
+    window, rug, rugW, bed, bedW, bedH, table, tableW, hook, door, wake, sit, stretch,
+  };
+}
+
+function bedFrame(lay) {
+  const bedW = lay.bedW;
+  const bedH = lay.bedH;
+  const left = lay.bed.x - bedW / 2;
+  const top = lay.bed.y + bedH * 0.08 - bedH;
+  return {
+    left,
+    top,
+    pillow: { x: left + bedW * 0.3, y: top + bedH * 0.36 },
+  };
+}
+
+function coverBedBunny(ctx, lay) {
+  const img = roomArt.bed;
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const bedW = lay.bedW;
+  const bedH = lay.bedH;
+  const frame = bedFrame(lay);
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(frame.left + bedW * 0.56, frame.top + bedH * 0.34, bedW * 0.14, bedH * 0.13, 0.15, 0, 7);
+  ctx.clip();
+  ctx.drawImage(img, 150, 165, 90, 45, frame.left + bedW * 0.42, frame.top + bedH * 0.2, bedW * 0.28, bedH * 0.26);
+  ctx.restore();
+}
+
+function drawSmallBunny(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#f4efe6';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = Math.max(2, s * 0.045);
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.18, -s * 0.42, s * 0.1, s * 0.2, -0.25, 0, 7);
+  ctx.ellipse(s * 0.18, -s * 0.42, s * 0.1, s * 0.2, 0.25, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f6c3d2';
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.18, -s * 0.4, s * 0.04, s * 0.1, -0.25, 0, 7);
+  ctx.ellipse(s * 0.18, -s * 0.4, s * 0.04, s * 0.1, 0.25, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#f4efe6';
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.05, s * 0.26, s * 0.24, 0, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#241433';
+  ctx.beginPath();
+  ctx.arc(-s * 0.08, -s * 0.02, Math.max(1.5, s * 0.035), 0, 7);
+  ctx.arc(s * 0.08, -s * 0.02, Math.max(1.5, s * 0.035), 0, 7);
+  ctx.fill();
+  ctx.restore();
+}
+
+function roundBox(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function drawRoomWindow(ctx, lay) {
+  const win = lay.window;
+  const ww = win.w;
+  const wh = win.h;
+  const x = win.x - ww / 2;
+  const y = win.y - wh / 2;
+  ctx.fillStyle = 'rgba(255, 214, 120, .42)';
+  ctx.beginPath();
+  ctx.ellipse(win.x, lay.floorTop + 10, ww * 0.85, Math.max(18, wh * 0.16), 0, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#c9845a';
+  roundBox(ctx, x - 8, y - 8, ww + 16, wh + 22, 16);
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  const grd = ctx.createLinearGradient(x, y, x, y + wh);
+  grd.addColorStop(0, '#fff1b8');
+  grd.addColorStop(0.45, '#c5e6f8');
+  grd.addColorStop(1, '#8ec8ee');
+  ctx.fillStyle = grd;
+  roundBox(ctx, x, y, ww, wh, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(win.x, y + 4);
+  ctx.lineTo(win.x, y + wh - 4);
+  ctx.moveTo(x + 4, win.y);
+  ctx.lineTo(x + ww - 4, win.y);
+  ctx.stroke();
+  ctx.fillStyle = '#fff6ea';
+  ctx.strokeStyle = '#e7c2b0';
+  ctx.lineWidth = 2;
+  const curtain = (side) => {
+    const cx = side < 0 ? x - 2 : x + ww + 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, y - 4);
+    ctx.quadraticCurveTo(cx + side * ww * 0.22, y + wh * 0.2, cx + side * ww * 0.08, y + wh * 0.92);
+    ctx.quadraticCurveTo(cx + side * ww * 0.02, y + wh * 0.4, cx, y - 4);
+    ctx.fill();
+    ctx.stroke();
+  };
+  curtain(-1);
+  curtain(1);
+  ctx.fillStyle = '#e7b08a';
+  ctx.fillRect(x - 6, y + wh - 2, ww + 12, 10);
+  ctx.strokeStyle = '#8a4e28';
+  ctx.strokeRect(x - 6, y + wh - 2, ww + 12, 10);
+}
+
+function drawTinyBear(ctx, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#c4844a';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = Math.max(1.5, s * 0.06);
+  ctx.beginPath();
+  ctx.arc(-s * 0.22, -s * 0.18, s * 0.16, 0, 7);
+  ctx.arc(s * 0.22, -s * 0.18, s * 0.16, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, s * 0.08, s * 0.28, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f3d2b0';
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.14, s * 0.12, s * 0.1, 0, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = '#241433';
+  ctx.beginPath();
+  ctx.arc(-s * 0.08, s * 0.02, Math.max(1.2, s * 0.035), 0, 7);
+  ctx.arc(s * 0.08, s * 0.02, Math.max(1.2, s * 0.035), 0, 7);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRoomPicture(ctx, px, py, pic) {
+  ctx.fillStyle = '#c9845a';
+  roundBox(ctx, px - pic / 2, py - pic * 0.42, pic, pic * 0.84, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#fff8ee';
+  roundBox(ctx, px - pic * 0.38, py - pic * 0.3, pic * 0.76, pic * 0.6, 4);
+  ctx.fill();
+  drawTinyBear(ctx, px, py + pic * 0.02, pic * 0.32);
+}
+
+function drawRoomKeepsakes(ctx, lay) {
+  const winTop = lay.window.y - lay.window.h / 2;
+  const winLeft = lay.window.x - lay.window.w / 2;
+  const pic = Math.max(42, Math.min(68, lay.w * 0.13));
+  let px = Math.max(pic * 0.6 + 6, Math.min(lay.w * 0.16, winLeft - pic * 0.65));
+  let py = Math.max(lay.top + pic * 0.5, Math.min(winTop - pic * 0.2, lay.top + 48));
+  if (px + pic / 2 > winLeft - 4 || py + pic * 0.42 > winTop - 2) {
+    if (winTop - lay.top < 52) return;
+    px = Math.min(lay.window.x, winLeft - pic * 0.2);
+    py = lay.top + (winTop - lay.top) * 0.5;
+    if (py + pic * 0.45 > winTop) return;
+  }
+  drawRoomPicture(ctx, px, py, pic);
+  const shelfW = Math.min(78, lay.w * 0.16);
+  const sx = px + pic * 0.55 + 8;
+  const sy = py + pic * 0.05;
+  const under = lay.window.y + lay.window.h / 2 + 18;
+  if (under + 20 < lay.floorTop) {
+    const ux = Math.max(16, lay.window.x - lay.window.w * 0.35);
+    ctx.fillStyle = '#c9845a';
+    roundBox(ctx, ux, under, shelfW, 8, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#8a4e28';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawTinyBear(ctx, ux + shelfW * 0.5, under - 4, shelfW * 0.34);
+  }
+}
+
+function drawRoomDoor(ctx, lay) {
+  const open = (morning && morning.doorAmt) || 0;
+  const doorW = lay.door.w;
+  const doorH = doorW * 1.7;
+  const dx = lay.door.x;
+  const dy = lay.door.y;
+  const x = dx - doorW / 2;
+  const y = dy - doorH;
+  ctx.fillStyle = '#c9845a';
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y + doorH * 0.42);
+  ctx.arc(dx, y + doorH * 0.42, doorW * 0.62, Math.PI, 0);
+  ctx.lineTo(x + doorW + 10, y + doorH + 6);
+  ctx.lineTo(x - 10, y + doorH + 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#8a4e28';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  const leaf = Math.max(doorW * 0.22, doorW * (1 - open * 0.78));
+  const lx = x + open * doorW * 0.55;
+  ctx.fillStyle = '#3d8f98';
+  ctx.beginPath();
+  ctx.moveTo(lx, y + doorH * 0.46);
+  ctx.arc(lx + leaf / 2, y + doorH * 0.46, leaf / 2, Math.PI, 0);
+  ctx.lineTo(lx + leaf, y + doorH);
+  ctx.lineTo(lx, y + doorH);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.strokeStyle = '#7ec8d0';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(lx + leaf * 0.5, y + doorH * 0.34, doorW * 0.1, 0, 7);
+  ctx.moveTo(lx + leaf * 0.5 - doorW * 0.1, y + doorH * 0.34);
+  ctx.lineTo(lx + leaf * 0.5 + doorW * 0.1, y + doorH * 0.34);
+  ctx.moveTo(lx + leaf * 0.5, y + doorH * 0.34 - doorW * 0.1);
+  ctx.lineTo(lx + leaf * 0.5, y + doorH * 0.34 + doorW * 0.1);
+  ctx.stroke();
+  ctx.fillStyle = '#e2b04a';
+  ctx.beginPath();
+  ctx.arc(lx + leaf - doorW * 0.12, y + doorH * 0.62, Math.max(3, doorW * 0.06), 0, 7);
+  ctx.fill();
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  blitArt(roomArt.doormat, dx, dy + 6, doorW * 0.95, doorW * 0.42);
+}
+
+function drawBedroom(ctx, w, h) {
+  const calm = reducedMotion() || state.calm;
+  const lay = roomLayout();
+  ctx.fillStyle = '#f6d7a8';
+  ctx.fillRect(0, lay.floorTop, w, h - lay.floorTop);
+  ctx.fillStyle = '#f3e6cf';
+  ctx.fillRect(0, 0, w, lay.floorTop);
+  ctx.fillStyle = '#e7d3b0';
+  ctx.fillRect(0, lay.floorTop - 10, w, 14);
+  drawRoomWindow(ctx, lay);
+  drawRoomKeepsakes(ctx, lay);
+  const rugW = lay.rugW;
+  blitArt(roomArt.rug, lay.rug.x, lay.rug.y + rugW * 0.16, rugW, rugW * 0.55);
+  const bedW = lay.bedW;
+  const bedH = lay.bedH;
+  blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
+  coverBedBunny(ctx, lay);
+  const frame = bedFrame(lay);
+  const tableW = lay.tableW;
+  blitArt(roomArt.table, lay.table.x, lay.table.y, tableW, tableW * (200 / 220));
+  const me = actor('collins');
+  if (me) {
+    const lying = me.pose === 'bed';
+    const spot = morning.spot || lay.bed;
+    if (lying) {
+      const drawn = Math.min(bedW * 0.5, bedH * 0.58);
+      const head = { x: frame.left + bedW * 0.4, y: frame.top + bedH * 0.28 };
+      ctx.save();
+      ctx.translate(head.x, head.y);
+      ctx.rotate(-0.7);
+      drawCharacter(ctx, 'collins', 0, drawn, drawn, {
+        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: drawn / 1.4, pose: '',
+      });
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(frame.left + bedW * 0.58, frame.top + bedH * 0.5, bedW * 0.36, bedH * 0.26);
+      ctx.clip();
+      blitArt(roomArt.bed, lay.bed.x, lay.bed.y + bedH * 0.08, bedW, bedH);
+      ctx.restore();
+    } else if (me.pose === 'wave') {
+      const tile = Math.max(64, Math.min(bedW * 0.28, 130));
+      const drawn = tile * 1.4;
+      drawCharacter(ctx, 'collins', spot.x, spot.y, drawn, {
+        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: tile, pose: '',
+      });
+      ctx.strokeStyle = '#c47a5a';
+      ctx.lineWidth = Math.max(6, drawn * 0.07);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(spot.x - drawn * 0.16, spot.y - drawn * 0.55);
+      ctx.quadraticCurveTo(spot.x - drawn * 0.42, spot.y - drawn * 0.95, spot.x - drawn * 0.04, spot.y - drawn * 1.02);
+      ctx.moveTo(spot.x + drawn * 0.16, spot.y - drawn * 0.55);
+      ctx.quadraticCurveTo(spot.x + drawn * 0.42, spot.y - drawn * 0.95, spot.x + drawn * 0.04, spot.y - drawn * 1.02);
+      ctx.stroke();
+    } else {
+      drawCharacter(ctx, 'collins', spot.x, spot.y, Math.max(84, bedW * 0.36), {
+        mood: 'happy', t: params.t, reduced: calm, facing: 'front', worldTile: 68,
+        pose: '',
+        pack: wearingPack || !!(morning && morning.pack),
+        packAmt: me.packAmt == null ? 1 : me.packAmt,
+      });
+    }
+  }
+  drawSmallBunny(ctx, frame.left + bedW * 0.8, frame.top + bedH * 0.62, Math.max(20, bedW * 0.1));
+  if (!wearingPack) {
+    const hw = lay.hook.w;
+    blitArt(roomArt.backpack_hook, lay.hook.x, lay.hook.y, hw, hw * 1.15);
+  }
+  drawRoomDoor(ctx, lay);
+  const g = morning.guide;
+  if (g && g.screen) {
+    ctx.strokeStyle = '#ffcf3f';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(g.x, g.y - 24, 40, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
 function paint(now) {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
@@ -2057,6 +2779,10 @@ function paint(now) {
     });
     return;
   }
+  if (worldOn && morning && morning.inside) {
+    drawBedroom(ctx, w, h);
+    return;
+  }
   if (worldOn) {
     const drawActors = mode === 'shells' ? [] : actors.filter((a) => !a.away).map((a) => ({
       y: a.seated ? a.wy + 70 : a.wy,
@@ -2071,15 +2797,33 @@ function paint(now) {
           facing: a.facing, step: a.step, worldTile: tile,
           moving: (a.id === 'collins' && (joy.dx || joy.dy || route.length || (morning && morning.walkingId === 'collins')))
             || (morning && morning.walkingId === a.id),
-          pack: a.id === 'collins' && !!(morning && morning.pack),
+          pack: a.id === 'collins' && (wearingPack || !!(morning && morning.pack)),
+          packAmt: a.packAmt == null ? 1 : a.packAmt,
+          pose: a.pose || '',
           seated: !!a.seated,
           swim: swimming,
         });
+        paintHold(ctx, a);
         if (swimming) drawSwimPool(ctx, a.wx, a.wy, tile, params.t, calm, { front: true, snug });
       },
     }));
+    if (gift) {
+      drawActors.push({
+        y: gift.y + 40,
+        draw: () => drawShareThing(ctx, gift.x, gift.y, gift.kind, gift.n),
+      });
+    }
     const g = (morning && morning.guide) || guideSpot;
     const me = actor('collins');
+    const zoom = moonZoomOn(worldMetrics());
+    const lift = choiceLiftOn();
+    if (zoom || lift) ctx.save();
+    if (zoom) {
+      const box = worldMetrics();
+      ctx.translate(box.vw * 0.5, box.vh * 0.42);
+      ctx.scale(MOON_ZOOM, MOON_ZOOM);
+      ctx.translate(-box.vw * 0.5, -box.vh * 0.42);
+    } else if (lift) ctx.translate(0, -64);
     drawWorld(ctx, {
       area, cam, metrics: worldMetrics(), t: params.t, calm, flags: worldFlags(),
       actors: drawActors,
@@ -2088,6 +2832,7 @@ function paint(now) {
         fromX: me ? me.wx : g.x, fromY: me ? me.wy : g.y,
       } : null,
     });
+    if (zoom || lift) ctx.restore();
     drawPortrait();
     drawBreakPal();
     return;
@@ -2107,8 +2852,11 @@ function paint(now) {
         mood: a.mood, glow: a.glow, t: params.t, reduced: calm, dir: a.dir || 1,
         facing: a.facing, step: a.step,
         moving: (a.id === 'collins' && (joy.dx || joy.dy || walk || (morning && morning.walking))) || (morning && morning.walkingId === a.id),
-        pack: a.id === 'collins' && morning && morning.pack,
+        pack: a.id === 'collins' && (wearingPack || (morning && morning.pack)),
+        packAmt: a.packAmt == null ? 1 : a.packAmt,
+        pose: a.pose || '',
       });
+      paintHold(ctx, a);
     }
   }
   drawPortrait();
@@ -2310,17 +3058,16 @@ const ACTIVITIES = {
     hint: 'goal_b', mark: 'B', name: 'letter_b', sound: 'b_says_b',
     steps: [
       { x: 3.3, y: 7.75, line: 'word_bear' },
-      { x: 12.2, y: 9.4, line: 'word_ball' },
+      { x: 6.6, y: 8.55, line: 'word_ball' },
       { x: 2.4, y: 9.5, line: 'word_bucket' },
     ],
     decoy: { x: 8.4, y: 9.6 },
   }),
   seat: async (ok) => {
-    await say('goal_seat');
-    await waitGuide('goal-seat', 'Seat', tileXY(6.15, 7.85), { hint: 'goal_seat' });
+    await chooseSeat(ok);
     await say('i_did_it');
   },
-  shells: (ok) => learnCount(ok, learnN(), (i) => tileXY(7.2 + ((i - 1) % 5) * 0.55, 8.4), 'goal_shells', 'dolphin'),
+  shells: (ok) => learnCount(ok, 3, (i) => tileXY(7.2 + (i - 1) * 0.7, 8.4), 'goal_shells', 'dolphin'),
   star: async (ok) => {
     await say('goal_star');
     showMark('S');
@@ -2343,8 +3090,10 @@ const ACTIVITIES = {
   share: async (ok) => {
     await say('goal_share');
     await waitGuide('share-jo', 'Jo', tileXY(5.6, 7.4), { hint: 'goal_share' });
+    await passItem('jo', 'apple');
     await say('s_oneeach');
     await waitGuide('share-rio', 'Rio', tileXY(11.2, 9.2), { hint: 'goal_share' });
+    await passItem('rio', 'apple');
     await say('s_oneeach');
     await say('i_did_it');
   },
@@ -2358,7 +3107,7 @@ const ACTIVITIES = {
   },
   moon: async (ok) => {
     await say('goal_moon');
-    await waitGuide('moon', 'Moon', tileXY(4.6, 4.8), { hint: 'goal_moon' });
+    await waitGuide('moon', 'Moon', tileXY(2.4, 1.5), { hint: 'goal_moon' });
     await say('i_did_it');
   },
 };
@@ -2374,6 +3123,7 @@ window.__collins = {
   enter,
   showMorningSteps,
   playActivity,
+  setPlays(n) { state.plays = n | 0; save(); },
   inspect,
   layout,
   prepare: async (name) => {
@@ -2431,12 +3181,14 @@ window.__collins = {
       { id: 'word-bus', label: 'bus', html: '<strong>bus</strong>', correct: false, wrong: true },
       { id: 'word-tree', label: 'tree', html: '<strong>tree</strong>', correct: false, wrong: true },
     ];
-    practiceChoice('words', items, ['u_word', 'c_schoolw'], 'praise1');
+    practiceChoice('words', items, ['u_word_lets', 'c_schoolw'], 'praise1');
   },
 };
 
 $('go').addEventListener('click', () => { audio.unlock(); enter(state.lastArea || 'home'); });
-$('btn-home').addEventListener('click', () => {
+
+function goHome() {
+  setWalkLocked(false);
   activeEpoch++;
   breakGen++;
   if (breakResolve) { const fn = breakResolve; breakResolve = null; fn(); }
@@ -2451,7 +3203,50 @@ $('btn-home').addEventListener('click', () => {
   $('break').hidden = true;
   choices.innerHTML = '';
   buildDaypath();
-});
+}
+
+const HOME_HOLD_MS = 1000;
+const HOME_RING = 88;
+function bindHold(button, onDone) {
+  const ring = button.querySelector('.hold-ring circle');
+  let timer = 0;
+  let raf = 0;
+  let start = 0;
+  let armed = false;
+  const paint = (p) => { if (ring) ring.style.strokeDashoffset = String(HOME_RING * (1 - p)); };
+  const stop = () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(raf);
+    armed = false;
+    button.classList.remove('holding');
+    paint(0);
+  };
+  button.addEventListener('pointerdown', (e) => {
+    if (e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    try { button.setPointerCapture(e.pointerId); } catch (err) { /* a mouse tap still fills the ring */ }
+    armed = true;
+    start = performance.now();
+    button.classList.add('holding');
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - start) / HOME_HOLD_MS);
+      paint(p);
+      if (armed && p < 1) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!armed) return;
+      stop();
+      onDone();
+    }, HOME_HOLD_MS);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+    button.addEventListener(ev, () => { if (armed) stop(); });
+  });
+}
+bindHold($('btn-home'), goHome);
+bindHold($('done-home'), goHome);
 $('btn-replay').addEventListener('click', () => {
   audio.unlock();
   const last = audio.lastSpoken();
@@ -2484,18 +3279,13 @@ $('vol-voice').addEventListener('input', (e) => setLevel('voice', Number(e.targe
 $('vol-music').addEventListener('input', (e) => setLevel('music', Number(e.target.value) / 100));
 $('vol-effects').addEventListener('input', (e) => setLevel('effects', Number(e.target.value) / 100));
 $('btn-calm').addEventListener('click', () => { state.calm = !state.calm; save(); applyLook(); showSettings(); });
-$('done-home').addEventListener('click', () => $('btn-home').click());
-
-let resetTimer = 0;
-$('btn-reset').addEventListener('pointerdown', () => {
-  resetTimer = setTimeout(() => {
-    state = resetState();
-    syncSound();
-    $('skill-list').textContent = 'Fresh start';
-  }, 900);
-});
-['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
-  $('btn-reset').addEventListener(ev, () => clearTimeout(resetTimer));
+$('btn-reset').addEventListener('click', () => { $('reset-ask').hidden = false; });
+$('reset-no').addEventListener('click', () => { $('reset-ask').hidden = true; });
+$('reset-yes').addEventListener('click', () => {
+  state = resetState();
+  syncSound();
+  $('skill-list').textContent = 'Fresh start';
+  $('reset-ask').hidden = true;
 });
 
 const joyEl = $('joy');
@@ -2519,6 +3309,7 @@ function joyEnd() {
   knob.style.left = '19px'; knob.style.top = '19px';
 }
 joyEl.addEventListener('pointerdown', (e) => {
+  if (walkLocked) return;
   audio.unlock();
   joy.pid = e.pointerId;
   joyEl.setPointerCapture(e.pointerId);
@@ -2530,7 +3321,7 @@ joyEl.addEventListener('pointercancel', joyEnd);
 
 view.addEventListener('pointerdown', (e) => {
   audio.unlock();
-  if (mode === 'shells' || mode === 'title') return;
+  if (walkLocked || mode === 'shells' || mode === 'title') return;
   const r = view.getBoundingClientRect();
   const sx = e.clientX - r.left;
   const sy = e.clientY - r.top;

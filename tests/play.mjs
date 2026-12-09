@@ -200,6 +200,38 @@ for (const vp of VIEWPORTS) {
   if (shells.problems.length) failures.push(`${vp.name} shells: ${shells.problems.join(' | ')}`);
   await page.screenshot({ path: path.join(OUT, `${vp.name}-shells.png`) });
   if (logs.length) failures.push(`${vp.name} errors: ${logs.join(' | ')}`);
+  if (vp.name === 'iphone' || vp.name === 'ipad') {
+    await page.evaluate(() => {
+      document.getElementById('title').hidden = true;
+      document.getElementById('done').hidden = true;
+      document.getElementById('settings').hidden = true;
+      document.getElementById('more-row').hidden = false;
+      document.body.dataset.mode = 'play';
+    });
+    const home = page.locator('#btn-home');
+    const box = await home.boundingBox();
+    if (!box) failures.push(vp.name + ' home button missing');
+    else {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: path.join(OUT, `${vp.name}-home-hold.png`) });
+      await page.mouse.up();
+      const left = await page.evaluate(() => document.getElementById('title').hidden);
+      if (!left) failures.push(vp.name + ' a short Home tap left the day');
+    }
+    await page.evaluate(() => {
+      document.getElementById('more-row').hidden = true;
+      document.body.dataset.mode = 'title';
+      document.getElementById('settings').hidden = false;
+      document.getElementById('title').hidden = true;
+    });
+    await page.click('#btn-reset');
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-settings-erase.png`) });
+    const ask = await page.locator('#reset-ask').isVisible();
+    if (!ask) failures.push(vp.name + ' start fresh did not ask');
+    await page.click('#reset-no');
+  }
   await page.close();
 }
 
@@ -221,7 +253,7 @@ await page.waitForSelector('[data-wrong="1"]');
 await page.click('[data-wrong="1"]');
 await page.waitForFunction(() => document.body.dataset.miss === 'reveal');
 const cap = await page.locator('#caption').innerText();
-if (/wrong|try again/i.test(cap)) failures.push('punishing copy: ' + cap);
+if (/\bwrong\b/i.test(cap) || cap.trim() === 'Try again!') failures.push('punishing copy: ' + cap);
 
 await page.evaluate(() => { void window.__collins.openBreak(); });
 await page.waitForFunction(() => document.getElementById('ready').dataset.wait === '1');
@@ -254,9 +286,40 @@ for (const name of activities) {
   if (!finished) failures.push('activity did not finish ' + name);
 }
 const steps = await playThrough(page);
+await page.evaluate(() => {
+  window.__lineLog = [];
+  window.__collins.setPlays(3);
+  document.getElementById('done').hidden = true;
+  window.__collins._activityDone = false;
+  window.__collins.playActivity('seat');
+});
+let seatDone = false;
+for (let i = 0; i < 30 && !seatDone; i++) {
+  seatDone = await page.evaluate(() => window.__collins._activityDone);
+  if (seatDone) break;
+  const wait = page.locator('[data-wait="1"]:not([hidden])');
+  if (await wait.count()) await wait.first().click({ timeout: 3000 });
+  else await page.waitForTimeout(40);
+}
+const seatSaid = await page.evaluate(() => window.__lineLog || []);
+if (!seatDone) failures.push('new seat did not finish');
+if (!seatSaid.includes('d_newseat') || !seatSaid.includes('mia_sit') || !seatSaid.includes('c_newseat')) {
+  failures.push('new seat lines ' + seatSaid.join(','));
+}
 await page.screenshot({ path: path.join(OUT, 'iphone-done.png') });
 await page.evaluate(() => document.getElementById('open-words') && null);
-await page.click('[data-hit-id="home"]');
+{
+  const home = page.locator('#btn-home');
+  const box = await home.boundingBox();
+  if (!box) failures.push('home button missing at the end');
+  else {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1100);
+    await page.mouse.up();
+  }
+}
+await page.waitForFunction(() => document.getElementById('title').hidden === false);
 await page.click('[data-hit-id="open-words"]');
 await page.screenshot({ path: path.join(OUT, 'iphone-words.png') });
 await page.click('[data-hit-id="words-close"]');

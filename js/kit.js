@@ -144,8 +144,9 @@ export function drawKit(ctx, name, footX, footY, tile, area, opt) {
   const asset = meta.get(key);
   const img = imgs.get(key);
   if (!asset || !img) return false;
-  const w = asset.size_tiles[0] * tile;
-  const h = asset.size_tiles[1] * tile;
+  const scale = opt && opt.scale ? opt.scale : 1;
+  const w = asset.size_tiles[0] * tile * scale;
+  const h = asset.size_tiles[1] * tile * scale;
   ctx.save();
   ctx.translate(footX, footY);
   if (opt && opt.flip) ctx.scale(-1, 1);

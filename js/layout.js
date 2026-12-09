@@ -143,7 +143,7 @@ export function occlusionList(slots, props) {
 const FINDS = {
   home: [
     { id: 'flower', line: 'find_flower', label: 'Flower', fx: 0.08, fy: 0.8 },
-    { id: 'mail', line: 'find_letter', label: 'Letter', fx: 0.8, fy: 0.72 },
+    { id: 'mail', line: 'find_letter_me', label: 'Letter', fx: 0.8, fy: 0.72 },
     { id: 'bear', line: 'f_hug', label: 'Bear', fx: 0.94, fy: 0.9 },
   ],
   bus: [

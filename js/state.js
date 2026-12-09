@@ -15,6 +15,7 @@ export function freshState() {
     placed: [],
     heard: [],
     visited: [],
+    plays: 0,
     lastArea: 'home',
   };
 }
@@ -32,6 +33,7 @@ export function loadState() {
     base.effects = clampUnit(j.effects, 0.35);
     base.calm = j.calm === true;
     base.visited = Array.isArray(j.visited) ? j.visited.filter((id) => typeof id === 'string').slice(0, 8) : [];
+    base.plays = clampInt(j.plays, 0, 9999);
     base.stickers = Array.isArray(j.stickers) ? j.stickers.slice(0, 40) : [];
     base.placed = Array.isArray(j.placed) ? j.placed.slice(0, 40) : [];
     base.heard = Array.isArray(j.heard) ? j.heard.slice(0, 80) : [];

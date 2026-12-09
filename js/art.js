@@ -9,6 +9,13 @@ function sprite(name) {
   return img && img.complete && img.naturalWidth ? img : null;
 }
 
+export function drawPropPicture(ctx, name, x, y, size) {
+  const img = sprite('prop:' + name);
+  if (!img) return false;
+  ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+  return true;
+}
+
 const BG_FILE = {
   home: 'home', bus: 'bus', school: 'school', cave: 'cave',
   meadow: 'field', play: 'playground', night: 'night',
@@ -358,6 +365,58 @@ function hairBack(ctx, s, color) {
   ctx.fill();
 }
 
+export function drawLoosePack(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  drawSchoolPack(ctx, size, size * 1.25, size, 1);
+  ctx.restore();
+}
+
+let schoolPackImg = null;
+export function setSchoolPackImage(img) {
+  schoolPackImg = img || null;
+}
+
+function drawSchoolPack(ctx, dw, dh, s, amt) {
+  const scale = Math.max(0.15, amt);
+  const bw = Math.max(28, dw * 0.52) * scale;
+  const bh = bw * (142 / 104);
+  const bx = -bw * 0.42;
+  const by = -dh * 0.82;
+  const img = schoolPackImg;
+  if (img && img.complete && img.naturalWidth) {
+    ctx.drawImage(img, 6, 34, 104, 142, bx, by, bw, bh);
+    return;
+  }
+  ctx.save();
+  ctx.strokeStyle = '#7a4ea8';
+  ctx.lineWidth = Math.max(5, s * 0.05);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(bx + bw * 0.2, by + 6);
+  ctx.lineTo(-dw * 0.28, by + bh * 0.55);
+  ctx.moveTo(bx + bw * 0.8, by + 6);
+  ctx.lineTo(dw * 0.28, by + bh * 0.55);
+  ctx.stroke();
+  ctx.fillStyle = '#b07ad4';
+  ctx.strokeStyle = '#241433';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f3a0c0';
+  ctx.beginPath();
+  ctx.roundRect(bx + bw * 0.12, by + bh * 0.42, bw * 0.76, bh * 0.36, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffcf3f';
+  ctx.beginPath();
+  ctx.arc(bx + bw * 0.5, by + bh * 0.58, Math.max(3, bw * 0.08), 0, 7);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function drawCharacter(ctx, kind, x, y, s, opt) {
   const o = opt || {};
   const mood = o.mood || 'happy';
@@ -414,16 +473,31 @@ export function drawCharacter(ctx, kind, x, y, s, opt) {
       ctx.rotate(Math.sin(t * 8) * 0.05);
       if (!posed) ctx.translate((frame ? 1 : -1) * Math.min(3, s * 0.03), 0);
     }
+    if (o.pose === 'bed') ctx.translate(0, s * 0.06);
     ctx.drawImage(photo, -dw / 2, -dh, dw, dh);
-    if (o.pack) {
-      ctx.fillStyle = '#3b6fd6';
-      ctx.strokeStyle = '#241433';
-      ctx.lineWidth = 2;
+    if (o.pose === 'wave') {
+      ctx.strokeStyle = '#e7b08a';
+      ctx.lineWidth = Math.max(4, s * 0.06);
       ctx.beginPath();
-      ctx.roundRect(-dw * 0.2, -s * 0.58, dw * 0.42, s * 0.26, 8);
-      ctx.fill();
+      ctx.moveTo(dw * 0.2, -dh * 0.55);
+      ctx.quadraticCurveTo(dw * 0.55, -dh * 0.95, dw * 0.15, -dh * 1.05);
       ctx.stroke();
     }
+    if (o.pose === 'rail') {
+      ctx.strokeStyle = '#ffcf3f';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(dw * 0.42, -dh * 0.15);
+      ctx.lineTo(dw * 0.42, -dh * 0.85);
+      ctx.stroke();
+      ctx.strokeStyle = '#e7b08a';
+      ctx.lineWidth = Math.max(4, s * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(dw * 0.05, -dh * 0.5);
+      ctx.lineTo(dw * 0.42, -dh * 0.62);
+      ctx.stroke();
+    }
+    if (o.pack) drawSchoolPack(ctx, dw, dh, s, o.packAmt == null ? 1 : o.packAmt);
     ctx.restore();
     return;
   }
