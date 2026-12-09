@@ -1534,7 +1534,7 @@
       "id": "c_rail_safe",
       "speaker": "Collins",
       "text": "I hold the rail. Nice and safe!",
-      "recorded": false
+      "recorded": true
     }
   ],
   "scripts": [
