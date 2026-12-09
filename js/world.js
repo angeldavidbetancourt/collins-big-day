@@ -550,7 +550,7 @@ export function planParty(area, n, vw, vh) {
   return { metrics: m, cam, actors };
 }
 
-export function followCam(wx, wy, spriteW, spriteH, m, guide, look) {
+export function followCam(wx, wy, spriteW, spriteH, m, guide, look, bottomExtra = 0) {
   const aheadX = look && look.x ? look.x : 0;
   const aheadY = look && look.y ? look.y : 0;
   let aimX = wx + aheadX;
@@ -581,7 +581,7 @@ export function followCam(wx, wy, spriteW, spriteH, m, guide, look) {
     const safeL = 16;
     const safeR = m.vw - (short ? 56 : 80);
     const safeT = short ? 48 : 72;
-    const safeB = m.vh - (short ? 84 : 112);
+    const safeB = m.vh - (short ? 84 : 112) - (bottomExtra || 0);
     const sx = guide.x - cam.x;
     const sy = guide.y - cam.y;
     if (sx < safeL + reach) cam.x -= (safeL + reach) - sx;

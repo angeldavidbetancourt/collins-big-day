@@ -1977,5 +1977,188 @@ Yes on phone and tablet. Collins and the friends stay on screen and at least 64p
 
 Clean streak: 1. This pass is clean. The two open items from the last review are done, and the other places still read clearly.
 
+### Pass 31 — 2026-12-08 — the morning steps stay on the screen
+
+After Play at 390×844 the morning chips ran off the right edge. Road was cut. Checked again at 844×390, 820×1180, 1180×820, and 1024×1366.
+
+#### Creator
+On a phone she now sees the step she is on and the ones next to it: Morning, Backpack, Door, and Path, all the way inside the screen. On a tablet the whole row shows: Morning through Steps. The highlighted chip is the one she is doing.
+- Findings: The strip was the thing worth fixing.
+- Verdict: notes
+
+#### Writer
+The chip words are the same: Morning, Backpack, Door, Path, Road, Wait, Bus, Steps. No new sentence.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher
+She can still see which morning step she is on.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+The labels did not change. A phone shows the nearby ones so the words stay big enough to read.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+Every chip sits inside the screen at the five sizes. The current chip is fully visible. The check fails if one sticks out.
+- Findings: None after the fix.
+- Verdict: pass
+
+#### Child Psychologist
+The row does not hide the yard. She is not asked to scroll to find her step.
+- Findings: None.
+- Verdict: pass
+
+#### Sound and Music Director
+No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Play at 390×844 shows Morning, Backpack, Door, and Path above the joystick, none cut off.
+- Monkey: running on this build after the fix.
+- Verdict: notes
+
+#### Parent
+I would have been annoyed that Road was cut off. It is not cut off now.
+- Findings: None left on the strip.
+- Verdict: pass
+
+#### Vibe Coder
+96 steps. The play test now checks every morning chip at all five sizes and fails if one overflows.
+- Findings: None.
+- Verdict: pass
+
+#### Compliance
+No new network.
+- Findings: None.
+- Verdict: pass
+
+#### Teacher checklist
+The morning chips stay inside the phone and the tablet. Collins and the friends are unchanged.
+
+#### Fixes made
+- The morning row uses the width beside the joystick. If the words do not fit, it keeps the current step and only the neighbors that fit.
+- Playwright checks that no chip sticks out of the screen.
+
+Clean streak: 0. The cut-off chip was worth fixing, so the streak starts again after this.
+
+## Picture-card passes — 2026-12-09 — branch cursor/episode-lines-74de
+
+The previous full-day review (`fff498a`) is clean pass 1. Pass 2 found work worth doing, so the streak started over. Passes 3 through 7 each played the day at 390×844, 844×390, and 1024×1366 with no page error and nothing new worth fixing. Clean streak: 5. Stopped.
+
+### Pass 1 — 2026-12-09 — fff498a
+
+Counted clean. Sharing travels, the short moon shot holds Collins and the moon, the bus hand sits on an open rear seat, the last shell pauses then says the number, and the math and bedtime choices are picture cards. No new spoken line.
+
+#### All 12 personas
+- Findings: Nothing new worth fixing in that play.
+- Verdict: pass
+
+### Pass 2 — 2026-12-09 — morning cards, and the landscape taps they covered
+
+#### Creator
+The day strip and the morning chips were plain buttons beside the picture cards.
+- Findings: Restyle them as the same cream cards, picture plus the word.
+- Verdict: notes
+
+#### Writer
+The words stay: Morning, Bus, School, Cave, Meadow, Play, Night, and Morning, Backpack, Door, Path, Road, Wait, Bus, Steps.
+- Findings: None new.
+- Verdict: pass
+
+#### Teacher
+She can still see which part of the morning she is on.
+- Findings: None.
+- Verdict: pass
+
+#### Speech-Language Pathologist
+No spoken line changed.
+- Findings: None.
+- Verdict: pass
+
+#### Occupational Therapist
+On a short landscape the morning row was a wide invisible bar, so "Let's open the door!" did not receive the tap. The ball, the path, and the wait line also sat under that row.
+- Findings: The row no longer eats taps. The camera keeps those targets above the cards.
+- Verdict: notes
+
+#### Child Psychologist
+A tap that does nothing at the door is the thing that makes her give up.
+- Findings: The door tap works after the fix.
+- Verdict: notes
+
+#### Sound and Music Director
+No new sound.
+- Findings: None.
+- Verdict: pass
+
+#### Kid Playtester
+Not this pass. See pass 3.
+- Findings: None yet.
+- Verdict: pass
+
+#### Parent
+The cards match the rest of the day and the words are still there.
+- Findings: None beyond the restyle.
+- Verdict: pass
+
+#### Game Editor
+Looked at the day at all three sizes. The landscape door, the path, the wait line, the open bus seat, the shells, the moon, and the bedtime cards were the shots that mattered.
+- Findings: Door tap blocked. Hands on the chips. Mia's head under the math cards. Fixed in this pass.
+- Verdict: notes
+
+#### Vibe Coder
+The step list was `pointer-events: auto` across its whole width.
+- Findings: It is `none` now, since those chips are not buttons.
+- Verdict: notes
+
+#### Compliance
+No ads, accounts, links, or trackers. Home is still the only hold.
+- Findings: None.
+- Verdict: pass
+
+Fixed: picture-card day strip and morning chips (words kept). Landscape door tap. Guides lifted above the morning cards. Choice moments on a short screen shift the world up so a friend is not only a head under the cards.
+
+### Pass 3 — 2026-12-09 — kid play, then the whole day
+
+Phone 390×844. Random taps in the yard, a 3.5s idle, a short Home press (stayed in the day), a 1.2s Home hold (title came back), Play again (the day restarted). No page error. Then a guided day to bedtime.
+
+#### Kid Playtester
+- Findings: Random taps, the idle, the short Home press, the hold, and the replay did what they should. Nothing confusing showed up.
+- Verdict: pass
+
+#### Other 11 personas
+- Findings: Nothing new worth fixing. The door hit is the button. The path hand is on a stepping stone. The wait hand is on the line. The bus hand is on an empty rear seat.
+- Verdict: pass
+
+### Pass 4 — 2026-12-09 — 844×390
+
+Guided day to bedtime. No page error.
+- Findings: None.
+- Verdict: pass
+
+### Pass 5 — 2026-12-09 — 1024×1366
+
+Guided day to bedtime. No page error.
+- Findings: None.
+- Verdict: pass
+
+### Pass 6 — 2026-12-09 — 390×844 again
+
+Guided day to bedtime. No page error.
+- Findings: None.
+- Verdict: pass
+
+### Pass 7 — 2026-12-09 — 844×390 again
+
+Guided day to bedtime. No page error.
+- Findings: None.
+- Verdict: pass
+
+Clean streak after pass 7: 5 (passes 3, 4, 5, 6, 7). Stopped. Still open: which words stay on the morning chips, the day strip, the caption, and the choice cards. Angel has not decided, so the words stayed.
+
+
 
 

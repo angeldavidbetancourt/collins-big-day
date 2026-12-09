@@ -332,6 +332,10 @@ function moonZoomOn(m) {
   return frameMoon && m.vh < 520;
 }
 
+function choiceLiftOn() {
+  return worldMetrics().vh < 520 && choices && choices.childElementCount > 0 && !frameMoon;
+}
+
 function worldToScreen(wx, wy) {
   const m = worldMetrics();
   let sx = wx - cam.x;
@@ -342,6 +346,7 @@ function worldToScreen(wx, wy) {
     sx = ox + (sx - ox) * MOON_ZOOM;
     sy = oy + (sy - oy) * MOON_ZOOM;
   }
+  if (choiceLiftOn()) sy -= 64;
   return { x: sx, y: sy };
 }
 
@@ -383,9 +388,12 @@ function updateCamera() {
     const a = actor('collins');
     if (!a) return;
     const g = (morning && morning.guide) || guideSpot;
+    const stepsOpen = $('steps') && !$('steps').hidden;
+    const choiceOpen = choices && choices.childElementCount > 0;
+    const extra = m.vh < 520 ? (choiceOpen ? 72 : (stepsOpen ? 58 : 0)) : 0;
     const next = frameMoon && m.vh < 520 && g
       ? moonFrame(a, g, m)
-      : followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look);
+      : followCam(a.wx, a.wy, a.w, a.h, m, g ? { x: g.x, y: g.y } : null, a.look, extra);
     const snap = reducedMotion() || state.calm || fast;
     if (snap) {
       cam.x = next.x;
@@ -1616,14 +1624,14 @@ async function offerLeave(ok, next, label) {
 }
 
 const MORNING_STEPS = [
-  { id: 'wake', label: 'Morning' },
-  { id: 'pack', label: 'Backpack' },
-  { id: 'door', label: 'Door' },
-  { id: 'path', label: 'Path' },
-  { id: 'road', label: 'Road' },
-  { id: 'wait', label: 'Wait' },
-  { id: 'bus', label: 'Bus' },
-  { id: 'steps', label: 'Steps' },
+  { id: 'wake', label: 'Morning', icon: DAY_ICON.home },
+  { id: 'pack', label: 'Backpack', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 12 V9 Q11 5 16 5 Q21 5 21 9 V12" fill="none" stroke="#7a4ea8" stroke-width="2"/><rect x="8" y="12" width="16" height="14" rx="3" fill="#b07ad4" stroke="#241433" stroke-width="2"/><rect x="11" y="18" width="10" height="5" rx="1.5" fill="#f3a0c0" stroke="#241433" stroke-width="1.5"/></svg>' },
+  { id: 'door', label: 'Door', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28 V12 Q16 4 24 12 V28Z" fill="#3d8f98" stroke="#241433" stroke-width="2"/><circle cx="16" cy="14" r="3" fill="#fff6e4" stroke="#241433" stroke-width="1.5"/><circle cx="20" cy="20" r="1.4" fill="#e2b04a"/></svg>' },
+  { id: 'path', label: 'Path', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="10" cy="22" rx="5" ry="3" fill="#e7d3a1" stroke="#241433" stroke-width="1.5"/><ellipse cx="18" cy="16" rx="5" ry="3" fill="#f4e2b0" stroke="#241433" stroke-width="1.5"/><ellipse cx="14" cy="10" rx="4" ry="2.4" fill="#fff6e4" stroke="#241433" stroke-width="1.5"/></svg>' },
+  { id: 'road', label: 'Road', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="8" width="20" height="16" rx="2" fill="#6a7482" stroke="#241433" stroke-width="2"/><rect x="14" y="11" width="4" height="3" fill="#ffcf3f"/><rect x="14" y="18" width="4" height="3" fill="#ffcf3f"/></svg>' },
+  { id: 'wait', label: 'Wait', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="20" width="20" height="4" rx="1" fill="#ffcf3f" stroke="#241433" stroke-width="2"/></svg>' },
+  { id: 'bus', label: 'Bus', icon: DAY_ICON.bus },
+  { id: 'steps', label: 'Steps', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26 H14 V20 H22 V14 H28" fill="none" stroke="#241433" stroke-width="3" stroke-linejoin="round"/></svg>' },
 ];
 
 function showMorningSteps(id) {
@@ -1641,7 +1649,7 @@ function showMorningSteps(id) {
       if (i < idx) li.className = 'done';
       else if (i === idx) li.className = 'on';
       li.dataset.step = step.id;
-      li.textContent = step.label;
+      li.innerHTML = `${step.icon || ''}<span>${step.label}</span>`;
       list.appendChild(li);
     }
   };
@@ -2765,13 +2773,14 @@ function paint(now) {
     const g = (morning && morning.guide) || guideSpot;
     const me = actor('collins');
     const zoom = moonZoomOn(worldMetrics());
+    const lift = choiceLiftOn();
+    if (zoom || lift) ctx.save();
     if (zoom) {
       const box = worldMetrics();
-      ctx.save();
       ctx.translate(box.vw * 0.5, box.vh * 0.4);
       ctx.scale(MOON_ZOOM, MOON_ZOOM);
       ctx.translate(-box.vw * 0.5, -box.vh * 0.4);
-    }
+    } else if (lift) ctx.translate(0, -64);
     drawWorld(ctx, {
       area, cam, metrics: worldMetrics(), t: params.t, calm, flags: worldFlags(),
       actors: drawActors,
@@ -2780,7 +2789,7 @@ function paint(now) {
         fromX: me ? me.wx : g.x, fromY: me ? me.wy : g.y,
       } : null,
     });
-    if (zoom) ctx.restore();
+    if (zoom || lift) ctx.restore();
     drawPortrait();
     drawBreakPal();
     return;
